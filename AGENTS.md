@@ -172,7 +172,7 @@ Note: Unlike the iOS SDK, Android classes do **not** use a `BT` prefix.
 
 ## Testing Conventions
 
-- Use `MockK` for Kotlin classes and `Mockito` for Java interop cases.
+- Use `MockK` for mocking.
 - Use `TestUtils` module helpers (`MockkBraintreeClientBuilder`, `MockkApiClientBuilder`) to construct pre-configured mock clients.
 - Use `Robolectric` for unit tests that require Android context — avoid spinning up an emulator for logic that doesn't need one.
 - Use `kotlinx-coroutines-test` (`runTest`, `TestCoroutineDispatcher`) for testing suspend functions.
@@ -207,7 +207,7 @@ All versions are managed in `gradle/libs.versions.toml`. Do not hardcode version
 - `paypal-messages` (1.1.13) — Pay Later messaging UI
 
 **Development/test only:**
-- `robolectric`, `mockito-core`, `mockk`, `test-parameter-injector`, `jsonassert`, `kotlinx-coroutines-test`
+- `robolectric`, `mockk`, `test-parameter-injector`, `jsonassert`, `kotlinx-coroutines-test`
 
 ## CI / GitHub Actions
 

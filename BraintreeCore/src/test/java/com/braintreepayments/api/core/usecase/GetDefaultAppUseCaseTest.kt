@@ -12,7 +12,6 @@ import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.ArgumentMatchers
 import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
@@ -53,7 +52,7 @@ class GetDefaultAppUseCaseTest {
     fun `when invoke is called and no default browser is found, returns null`() {
         every { packageManager.resolveActivity(any(), PackageManager.MATCH_DEFAULT_ONLY) } returns null
 
-        val result = sut(ArgumentMatchers.any())
+        val result = sut(appLinkReturnUri)
 
         Assert.assertNull(result)
     }
@@ -64,7 +63,7 @@ class GetDefaultAppUseCaseTest {
         resolveInfo.activityInfo = null
         every { packageManager.resolveActivity(any(), PackageManager.MATCH_DEFAULT_ONLY) } returns resolveInfo
 
-        val result = sut(ArgumentMatchers.any())
+        val result = sut(appLinkReturnUri)
 
         Assert.assertNull(result)
     }
@@ -85,7 +84,7 @@ class GetDefaultAppUseCaseTest {
             resolveInfo.activityInfo = activityInfo
             every { packageManager.resolveActivity(any(), PackageManager.MATCH_DEFAULT_ONLY) } returns resolveInfo
 
-            val result = sut(ArgumentMatchers.any())
+            val result = sut(appLinkReturnUri)
 
             Assert.assertEquals(packageName, result)
         }

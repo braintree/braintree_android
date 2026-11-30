@@ -12,16 +12,14 @@ import com.braintreepayments.api.core.AnalyticsClient
 import com.braintreepayments.api.core.AnalyticsEventParams
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
 import io.mockk.verify
-import junit.framework.Assert
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.ArgumentCaptor
-import org.mockito.Mockito
 import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
@@ -257,15 +255,14 @@ class VenmoLauncherUnitTest {
 
     @Test
     fun `showVenmoInGooglePlayStore starts an activity for the venmo play store url`() {
-        val activity = Mockito.mock(
-            ComponentActivity::class.java
-        )
+        val activity: ComponentActivity = mockk(relaxed = true)
+        val intentSlot = slot<Intent>()
 
         sut.showVenmoInGooglePlayStore(activity)
-        val captor = ArgumentCaptor.forClass(Intent::class.java)
-        Mockito.verify(activity).startActivity(captor.capture())
-        Assert.assertEquals(
-            captor.value.data.toString(),
+
+        verify { activity.startActivity(capture(intentSlot)) }
+        assertEquals(
+            intentSlot.captured.data.toString(),
             "https://play.google.com/store/apps/details?id=com.venmo"
         )
     }

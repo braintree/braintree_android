@@ -48,7 +48,6 @@ dependencies {
 
     testImplementation libs.robolectric
     testImplementation libs.androidx.junit
-    testImplementation libs.mockito.core
     testImplementation libs.mockk
     testImplementation libs.kotlin.test
     testImplementation libs.test.parameter.injector
