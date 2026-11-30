@@ -518,10 +518,15 @@ class CardinalThreeDSecureProviderUnitTest {
         assertIs<BraintreeException>(assertIs<ChallengeResult.Failed>(this).error).message
 
     @Test
-    fun `SUCCESS, NOACTION and FAILURE with a server JWT complete with that JWT`() {
-        listOf(CardinalActionCode.SUCCESS, CardinalActionCode.NOACTION, CardinalActionCode.FAILURE).forEach {
-            assertEquals(ChallengeResult.Completed("server-jwt"), map(it))
+    fun `SUCCESS and NOACTION with a server JWT complete as authenticated`() {
+        listOf(CardinalActionCode.SUCCESS, CardinalActionCode.NOACTION).forEach {
+            assertEquals(ChallengeResult.Completed("server-jwt", isAuthenticated = true), map(it))
         }
+    }
+
+    @Test
+    fun `FAILURE with a server JWT completes as not authenticated`() {
+        assertEquals(ChallengeResult.Completed("server-jwt", isAuthenticated = false), map(CardinalActionCode.FAILURE))
     }
 
     @Test
@@ -546,6 +551,7 @@ class CardinalThreeDSecureProviderUnitTest {
         val result = map(CardinalActionCode.ERROR, errorDescription = "Invalid transition")
 
         assertEquals("Invalid transition", result.errorMessage())
+        assertTrue(assertIs<ChallengeResult.Failed>(result).is3DSError)
     }
 
     @Test
@@ -562,6 +568,16 @@ class CardinalThreeDSecureProviderUnitTest {
         val message = map(actionCode = null).errorMessage()
 
         assertTrue(message!!.startsWith(CardinalThreeDSecureProvider.UNRECOGNIZED_ACTION_CODE_MESSAGE))
+    }
+
+    @Test
+    fun `only ERROR is reported as a 3DS error`() {
+        val non3DSErrors = listOf(
+            map(CardinalActionCode.SUCCESS, serverJwt = null),
+            map(actionCode = null),
+        )
+
+        non3DSErrors.forEach { assertFalse(assertIs<ChallengeResult.Failed>(it).is3DSError) }
     }
 
     @Test

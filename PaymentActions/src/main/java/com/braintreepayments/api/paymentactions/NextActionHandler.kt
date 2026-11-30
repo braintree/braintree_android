@@ -1,5 +1,7 @@
 package com.braintreepayments.api.paymentactions
 
+import com.braintreepayments.api.core.AnalyticsEventParams
+import com.braintreepayments.api.core.BraintreeClient
 import com.braintreepayments.api.core.BraintreeException
 import com.braintreepayments.api.paymentactions.NextActionHandler.Companion.MAX_PROCESSING_ATTEMPTS
 import kotlinx.coroutines.delay
@@ -22,11 +24,22 @@ import kotlin.time.Duration.Companion.seconds
  * loop continues on the signal's response, so no extra fetch is needed. Each step runs at most once per
  * [handle] call. An abandoned challenge returns [PaymentActionResult.ThreeDSecureCanceled]; a repeated
  * request, or any other customer action, returns [PaymentActionResult.CustomerActionRequired].
+ *
+ * It sends the device data collection and challenge analytics events, plus `verify:started` and
+ * `verify:canceled`. [PaymentActionsClient] sends `verify:succeeded` and `verify:failed`, as iOS does.
  */
 internal class NextActionHandler(
     private val service: PaymentActionsService,
     private val threeDSecureProvider: ThreeDSecureProvider,
+    private val braintreeClient: BraintreeClient,
 ) {
+
+    /**
+     * Whether the last [handle] call reached a 3D Secure step. Read by [PaymentActionsClient] after
+     * [handle] returns. Safe as instance state because the client allows only one call at a time.
+     */
+    var didStartThreeDSecure = false
+        private set
 
     /**
      * Handles the Payment Action until it reaches a terminal status or a handoff boundary, or the
@@ -38,6 +51,7 @@ internal class NextActionHandler(
      */
     @Suppress("ReturnCount")
     suspend fun handle(serviceResult: PaymentActionServiceResult? = null): PaymentActionResult {
+        didStartThreeDSecure = false
         var lastVersion: Int? = null
         var processingAttempts = 0
         var deviceDataCollected = false
@@ -70,10 +84,12 @@ internal class NextActionHandler(
                     val outcome = when {
                         nextAction is NextAction.ThreeDSecureAuthentication && !deviceDataCollected -> {
                             deviceDataCollected = true
+                            startThreeDSecure()
                             collectDeviceData()
                         }
                         nextAction is NextAction.ThreeDSecureChallenge && !challengePresented -> {
                             challengePresented = true
+                            startThreeDSecure()
                             presentChallenge(paymentAction.id, nextAction)
                         }
                         else -> return PaymentActionResult.CustomerActionRequired(paymentAction.id)
@@ -98,15 +114,33 @@ internal class NextActionHandler(
         }
     }
 
-    private suspend fun collectDeviceData(): CustomerActionOutcome =
-        when (val deviceData = threeDSecureProvider.collectDeviceData()) {
-            is DeviceDataResult.Failed -> CustomerActionOutcome.Stop(PaymentActionResult.Failure(deviceData.error))
-            is DeviceDataResult.Collected -> CustomerActionOutcome.Advanced(
-                service.signalCustomerActionComplete(
-                    CustomerCompletedAction.DeviceDataCollection(deviceData.dfReferenceId)
+    /** Sends [PaymentActionsAnalytics.VERIFY_STARTED] before the first 3D Secure step of a call. */
+    private fun startThreeDSecure() {
+        if (didStartThreeDSecure) return
+        didStartThreeDSecure = true
+        braintreeClient.sendAnalyticsEvent(PaymentActionsAnalytics.VERIFY_STARTED)
+    }
+
+    private suspend fun collectDeviceData(): CustomerActionOutcome {
+        braintreeClient.sendAnalyticsEvent(PaymentActionsAnalytics.DEVICE_DATA_COLLECTION_STARTED)
+        return when (val deviceData = threeDSecureProvider.collectDeviceData()) {
+            is DeviceDataResult.Failed -> {
+                braintreeClient.sendAnalyticsEvent(
+                    PaymentActionsAnalytics.DEVICE_DATA_COLLECTION_FAILED,
+                    AnalyticsEventParams(errorDescription = deviceData.error.message),
                 )
-            )
+                CustomerActionOutcome.Stop(PaymentActionResult.Failure(deviceData.error))
+            }
+            is DeviceDataResult.Collected -> {
+                braintreeClient.sendAnalyticsEvent(PaymentActionsAnalytics.DEVICE_DATA_COLLECTION_SUCCEEDED)
+                CustomerActionOutcome.Advanced(
+                    service.signalCustomerActionComplete(
+                        CustomerCompletedAction.DeviceDataCollection(deviceData.dfReferenceId)
+                    )
+                )
+            }
         }
+    }
 
     private suspend fun presentChallenge(
         paymentActionId: String,
@@ -118,12 +152,32 @@ internal class NextActionHandler(
         )
 
         return when (val result = threeDSecureProvider.presentChallenge(transactionId, challenge.challengePayload)) {
-            is ChallengeResult.Completed -> CustomerActionOutcome.Advanced(
-                service.signalCustomerActionComplete(CustomerCompletedAction.Challenge(result.serverJwt))
-            )
-            ChallengeResult.Abandoned ->
+            is ChallengeResult.Completed -> {
+                braintreeClient.sendAnalyticsEvent(
+                    if (result.isAuthenticated) {
+                        PaymentActionsAnalytics.CHALLENGE_SUCCEEDED
+                    } else {
+                        PaymentActionsAnalytics.CHALLENGE_FAILED
+                    }
+                )
+                CustomerActionOutcome.Advanced(
+                    service.signalCustomerActionComplete(CustomerCompletedAction.Challenge(result.serverJwt))
+                )
+            }
+
+            ChallengeResult.Abandoned -> {
+                braintreeClient.sendAnalyticsEvent(PaymentActionsAnalytics.VERIFY_CANCELED)
                 CustomerActionOutcome.Stop(PaymentActionResult.ThreeDSecureCanceled(paymentActionId))
-            is ChallengeResult.Failed -> CustomerActionOutcome.Stop(PaymentActionResult.Failure(result.error))
+            }
+            is ChallengeResult.Failed -> {
+                if (result.is3DSError) {
+                    braintreeClient.sendAnalyticsEvent(
+                        PaymentActionsAnalytics.CHALLENGE_FAILED,
+                        AnalyticsEventParams(errorDescription = result.error.message),
+                    )
+                }
+                CustomerActionOutcome.Stop(PaymentActionResult.Failure(result.error))
+            }
         }
     }
 

@@ -37,7 +37,7 @@ class PaymentActionsClient internal constructor(
     private val coroutineScope: CoroutineScope = CoroutineScope(dispatcher),
 ) {
 
-    private val nextActionHandler = NextActionHandler(service, threeDSecureProvider)
+    private val nextActionHandler = NextActionHandler(service, threeDSecureProvider, braintreeClient)
 
     /**
      * Tracks whether a [submitForPaymentAction] or [handleNextAction] call is already in flight on
@@ -122,6 +122,7 @@ class PaymentActionsClient internal constructor(
             isHandlingNextAction.set(false)
         }
 
+        sendThreeDSecureOutcome(result)
         // Sent after the try/catch so a wrapped unexpected Exception is reported as FAILED too.
         if (result is PaymentActionResult.Failure) {
             braintreeClient.sendAnalyticsEvent(
@@ -165,13 +166,31 @@ class PaymentActionsClient internal constructor(
         if (!isHandlingNextAction.compareAndSet(false, true)) {
             return PaymentActionResult.Failure(BraintreeException(HANDLE_NEXT_ACTION_IN_PROGRESS_MESSAGE))
         }
-        return try {
+        val result = try {
             nextActionHandler.handle()
         } catch (error: Exception) {
             if (error is CancellationException) throw error
             PaymentActionResult.Failure(error)
         } finally {
             isHandlingNextAction.set(false)
+        }
+        sendThreeDSecureOutcome(result)
+        return result
+    }
+
+    /**
+     * Sends `verify:succeeded` or `verify:failed`, only for a call that reached 3D Secure. An abandoned
+     * challenge already sent `verify:canceled` from the handler.
+     */
+    private fun sendThreeDSecureOutcome(result: PaymentActionResult) {
+        if (!nextActionHandler.didStartThreeDSecure) return
+        when (result) {
+            is PaymentActionResult.Failure -> braintreeClient.sendAnalyticsEvent(
+                PaymentActionsAnalytics.VERIFY_FAILED,
+                AnalyticsEventParams(errorDescription = result.error.message),
+            )
+            is PaymentActionResult.ThreeDSecureCanceled -> Unit
+            else -> braintreeClient.sendAnalyticsEvent(PaymentActionsAnalytics.VERIFY_SUCCEEDED)
         }
     }
 
