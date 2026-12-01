@@ -272,6 +272,10 @@
             android:name="flow"
             android:defaultValue="CARD"
             app:argType="com.braintreepayments.demo.PaymentActionsFlow" />
+        <argument
+            android:name="confirmationMethod"
+            android:defaultValue="AUTOMATIC"
+            app:argType="com.braintreepayments.demo.ConfirmationMethod" />
     </fragment>
     <fragment
         android:id="@+id/paymentActionResultFragment"

@@ -44,6 +44,10 @@
     <string name="payment_actions_flow">Flow</string>
     <string name="payment_actions_flow_card_notice">A real sample-merchant Payment Action. 3DS isn\'t requested.</string>
     <string name="payment_actions_flow_three_d_secure_notice">Real Cardinal and Gateway lookup, with the Payment Actions server stubbed until the backend is ready.</string>
+    <string name="payment_actions_progress_submitting">Submitting payment method…</string>
+    <string name="payment_actions_progress_confirming">Merchant confirming Payment Action…</string>
+    <string name="payment_actions_progress_continuing">Continuing from the Payment Action\'s state…</string>
+    <string name="payment_actions_progress_next_action">Driving the next action…</string>
     <string name="payment_actions_three_d_secure_canceled">3DS challenge canceled. Tap Submit to try again.</string>
 
     <!-- CardActivity -->

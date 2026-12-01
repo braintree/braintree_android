@@ -210,6 +210,7 @@ class PaymentActionsFragment : BaseFragment() {
             .actionPaymentActionsFragmentToPaymentActionsCardFragment(clientToken)
             .setPaymentActionId(state.paymentActionId.orEmpty())
             .setFlow(state.flow)
+            .setConfirmationMethod(state.confirmationMethod)
         findNavController().navigate(action)
     }
 

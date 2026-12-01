@@ -2,10 +2,13 @@ package com.braintreepayments.demo
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 class PaymentActionsCreateViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -24,28 +27,30 @@ class PaymentActionsCreateViewModel(application: Application) : AndroidViewModel
             )
         }
 
-        val confirmationMethod = _uiState.value.confirmationMethod
-        val captureMethod = _uiState.value.captureMethod
+        val state = _uiState.value
 
         // Each create call mints a new single use client token bound to a new payment action.
-        PaymentActionsMerchant.createPaymentAction(
-            getApplication(),
-            confirmationMethod,
-            captureMethod,
-        ) { result ->
-            _uiState.update { state ->
-                when (result) {
-                    is CreatePaymentActionResult.Success -> state.copy(
+        // Any backend failure (network, HTTP, malformed JSON) is shown on screen, not thrown.
+        @Suppress("TooGenericExceptionCaught")
+        viewModelScope.launch {
+            try {
+                val created = state.flow.backend.createPaymentAction(
+                    getApplication(),
+                    state.confirmationMethod,
+                    state.captureMethod,
+                )
+                _uiState.update {
+                    it.copy(
                         isCreating = false,
-                        clientToken = result.clientToken,
-                        paymentActionId = result.paymentActionId,
-                        status = result.paymentActionStatus
-                    )
-                    is CreatePaymentActionResult.Error -> state.copy(
-                        isCreating = false,
-                        errorMessage = result.error.message
+                        clientToken = created.clientToken,
+                        paymentActionId = created.paymentActionId,
+                        status = created.status,
                     )
                 }
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (error: Exception) {
+                _uiState.update { it.copy(isCreating = false, errorMessage = error.message ?: error.toString()) }
             }
         }
     }
