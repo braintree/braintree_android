@@ -1,6 +1,7 @@
 package com.braintreepayments.demo
 
 import android.content.Context
+import androidx.annotation.StringRes
 import com.braintreepayments.demo.models.CreatePaymentActionResponse
 import java.util.Locale
 import retrofit2.Call
@@ -15,6 +16,16 @@ enum class ConfirmationMethod(val label: String) {
 enum class CaptureMethod(val label: String) {
     AUTOMATIC("Auto"),
     MANUAL("Manual"),
+}
+
+/** Which Payment Actions journey the demo runs, mirroring the iOS demo's Card | 3DS picker. */
+enum class PaymentActionsFlow(
+    val label: String,
+    @StringRes val notice: Int,
+    val autofillCardNumber: String,
+) {
+    CARD("Card", R.string.payment_actions_flow_card_notice, "4111111111111111"),
+    THREE_D_SECURE("Card + 3DS", R.string.payment_actions_flow_three_d_secure_notice, "4000000000001091"),
 }
 
 object PaymentActionsMerchant {

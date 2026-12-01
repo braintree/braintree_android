@@ -41,6 +41,10 @@
     <string name="payment_actions_status_placeholder">Status: %s</string>
     <string name="payment_actions_status_with_server_action_placeholder">Status: %1$s - %2$s</string>
     <string name="payment_actions_submit">Submit</string>
+    <string name="payment_actions_flow">Flow</string>
+    <string name="payment_actions_flow_card_notice">A real sample-merchant Payment Action. 3DS isn\'t requested.</string>
+    <string name="payment_actions_flow_three_d_secure_notice">Real Cardinal and Gateway lookup, with the Payment Actions server stubbed until the backend is ready.</string>
+    <string name="payment_actions_three_d_secure_canceled">3DS challenge canceled. Tap Submit to try again.</string>
 
     <!-- CardActivity -->
     <string name="purchase">Purchase</string>

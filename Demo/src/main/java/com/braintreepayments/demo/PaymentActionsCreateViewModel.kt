@@ -50,6 +50,14 @@ class PaymentActionsCreateViewModel(application: Application) : AndroidViewModel
         }
     }
 
+    /** Like the iOS demo, switching flow starts over with a new Payment Action. */
+    fun setFlow(flow: PaymentActionsFlow) {
+        val state = _uiState.value
+        if (state.isCreating || state.flow == flow) return
+        _uiState.update { it.copy(flow = flow) }
+        createPaymentAction()
+    }
+
     fun setConfirmationMethod(method: ConfirmationMethod) {
         _uiState.update { state ->
             if (state.isCreating || state.confirmationMethod == method) {
@@ -84,6 +92,7 @@ class PaymentActionsCreateViewModel(application: Application) : AndroidViewModel
 }
 
 data class PaymentActionsCreateUiState(
+    val flow: PaymentActionsFlow = PaymentActionsFlow.CARD,
     val confirmationMethod: ConfirmationMethod = ConfirmationMethod.AUTOMATIC,
     val captureMethod: CaptureMethod = CaptureMethod.AUTOMATIC,
     val isCreating: Boolean = false,

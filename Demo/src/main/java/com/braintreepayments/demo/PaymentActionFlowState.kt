@@ -13,6 +13,7 @@ sealed class PaymentActionFlowState {
     data object Idle : PaymentActionFlowState()
     data object Submitting : PaymentActionFlowState()
     class PaymentMethodRequired(val id: String) : PaymentActionFlowState()
+    class ThreeDSecureCanceled(val id: String) : PaymentActionFlowState()
     class CustomerActionRequired(val id: String) : PaymentActionFlowState()
     class Processing(val id: String) : PaymentActionFlowState()
 }
@@ -36,6 +37,13 @@ internal fun PaymentActionFlowStatus(
                 text = stringResource(R.string.payment_actions_id_placeholder, state.id)
             )
             Text(text = stringResource(R.string.payment_actions_select_method))
+        }
+        is PaymentActionFlowState.ThreeDSecureCanceled -> {
+            Text(
+                modifier = Modifier.padding(vertical = 8.dp),
+                text = stringResource(R.string.payment_actions_id_placeholder, state.id)
+            )
+            Text(text = stringResource(R.string.payment_actions_three_d_secure_canceled))
         }
         is PaymentActionFlowState.CustomerActionRequired -> {
             Text(

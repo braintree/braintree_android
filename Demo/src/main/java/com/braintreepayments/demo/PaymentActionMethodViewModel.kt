@@ -105,7 +105,7 @@ class PaymentActionMethodViewModel(
             }
             // The customer left the 3DS challenge; submitting the card again retries it.
             is PaymentActionResult.ThreeDSecureCanceled -> {
-                _flowState.value = PaymentActionFlowState.PaymentMethodRequired(result.id)
+                _flowState.value = PaymentActionFlowState.ThreeDSecureCanceled(result.id)
                 _events.send(PaymentActionMethodEvent.PaymentMethodRequired(result.id))
             }
             // TODO: replace manual advance with bounded polling + backoff
