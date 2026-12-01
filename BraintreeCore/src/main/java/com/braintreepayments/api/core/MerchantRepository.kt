@@ -19,11 +19,17 @@ class MerchantRepository {
      * Only read by components without a [BraintreeClient] reference (the PayPal and Venmo launchers,
      * as a fallback); clients must use [BraintreeClient.authorization] instead.
      */
+    @get:Deprecated(
+        "Returns the authorization of the most recently created BraintreeClient, " +
+            "which may not be the caller's. Use BraintreeClient.authorization; " +
+            "components without a client reference may use authorizationOrNull as a fallback."
+    )
     lateinit var authorization: Authorization
 
     /**
      * The most recently created [BraintreeClient]'s authorization, or null if no client exists yet.
      */
+    @Suppress("DEPRECATION")
     val authorizationOrNull: Authorization?
         get() = if (::authorization.isInitialized) authorization else null
 
