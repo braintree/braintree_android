@@ -90,8 +90,9 @@ class CardinalThreeDSecureProviderLaunchOptionsUnitTest {
         withDefaultCategory: Boolean = true,
         exported: Boolean = true,
         permission: String? = null,
+        className: String = "$packageName.ReturnActivity",
     ) {
-        val activity = ComponentName(packageName, "$packageName.ReturnActivity")
+        val activity = ComponentName(packageName, className)
         val activityInfo = ActivityInfo().apply {
             this.packageName = packageName
             name = activity.className
@@ -412,6 +413,20 @@ class CardinalThreeDSecureProviderLaunchOptionsUnitTest {
 
         assertIs<InvalidArgumentException>(assertIs<DeviceDataResult.Failed>(result).error)
         assertTrue(configured.isEmpty())
+    }
+
+    @Test
+    fun `a requestor app URL passes when any matching activity is exported and unprotected`() = runTest {
+        declareReturnActivity(exported = false, className = "${context.packageName}.PrivateReturnActivity")
+        declareReturnActivity(
+            permission = "com.example.merchant.permission.RETURN",
+            className = "${context.packageName}.ProtectedReturnActivity",
+        )
+        declareReturnActivity(className = "${context.packageName}.PublicReturnActivity")
+
+        val result = buildSut(PaymentActionThreeDSecureOptions(requestorAppUrl = REQUESTOR_APP_URL)).collectDeviceData()
+
+        assertIs<DeviceDataResult.Collected>(result)
     }
 
     @Test

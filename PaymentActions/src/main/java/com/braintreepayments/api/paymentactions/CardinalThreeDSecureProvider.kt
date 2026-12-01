@@ -166,7 +166,7 @@ internal class CardinalThreeDSecureProvider(
 
     /**
      * Whether an activity in this app opens [url] from an implicit `VIEW` intent, as a bank app would open it.
-     * The activity must be exported and need no permission, or the bank app can't start it.
+     * At least one matching activity must be exported and need no permission, or the bank app can't start it.
      */
     @SuppressLint("QueryPermissionsNeeded")
     private fun isHandledByThisApp(url: String): Boolean {
@@ -174,9 +174,10 @@ internal class CardinalThreeDSecureProvider(
         // A bank app opens the URL with startActivity(), which only reaches intent filters that declare the
         // DEFAULT category. MATCH_DEFAULT_ONLY applies the same rule here, so this check matches what the
         // bank app will see.
-        val activity = appContext.packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
-            ?.activityInfo ?: return false
-        return activity.exported && activity.permission == null
+        // Query every match, not just the preferred one: another exported, unprotected activity may be able to
+        // receive the URL even when the preferred match can't.
+        return appContext.packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+            .any { it.activityInfo.exported && it.activityInfo.permission == null }
     }
 
     private fun cardinalParameters(braintreeEnvironment: String?): CardinalConfigurationParameters {
