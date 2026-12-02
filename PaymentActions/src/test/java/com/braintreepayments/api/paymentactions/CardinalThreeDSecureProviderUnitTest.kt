@@ -36,6 +36,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
@@ -62,13 +64,13 @@ class CardinalThreeDSecureProviderUnitTest {
         mockkStatic(Cardinal::class)
         every { Cardinal.getInstance() } returns cardinal
         // Each test starts as a new process
-        CardinalThreeDSecureProvider.hasSession = false
+        CardinalThreeDSecureProvider.sessionOptions = null
     }
 
     @After
     fun tearDown() {
         unmockkStatic(Cardinal::class)
-        CardinalThreeDSecureProvider.hasSession = false
+        CardinalThreeDSecureProvider.sessionOptions = null
     }
 
     private fun configuration(environment: String = "sandbox", jwt: String? = "cardinal-jwt") =
@@ -77,9 +79,13 @@ class CardinalThreeDSecureProviderUnitTest {
             every { cardinalAuthenticationJwt } returns jwt
         }
 
-    private fun buildSut(configuration: Configuration = configuration()) = CardinalThreeDSecureProvider(
+    private fun buildSut(
+        configuration: Configuration = configuration(),
+        options: PaymentActionThreeDSecureOptions = PaymentActionThreeDSecureOptions(),
+    ) = CardinalThreeDSecureProvider(
         context,
         MockkBraintreeClientBuilder().configurationSuccess(configuration).build(),
+        launchOptions = options,
         challengeCoordinator = challengeCoordinator,
         createObserver = { activity, receiver ->
             observerActivity = activity
@@ -364,12 +370,45 @@ class CardinalThreeDSecureProviderUnitTest {
     }
 
     @Test
+    fun `a challenge through a new provider with equal options continues on the device data session`() = runTest {
+        stubSetupCompleted()
+        coEvery { challengeCoordinator.startChallenge(any(), any(), any()) } returns ChallengeResult.Completed("server-jwt")
+        // A recreated Activity builds its options again: a different instance with the same values.
+        fun options() = PaymentActionThreeDSecureOptions(uiType = PaymentActionThreeDSecureUiType.NATIVE)
+
+        buildSut(options = options()).collectDeviceData()
+        buildSut(options = options()).presentChallenge("mpi-tx-id", "challenge-payload")
+
+        verify(exactly = 1) { cardinal.init(any(), any<CardinalInitService>()) }
+    }
+
+    @Test
+    fun `a challenge through a provider with other options sets Cardinal up again with its own options`() = runTest {
+        stubSetupCompleted()
+        coEvery { challengeCoordinator.startChallenge(any(), any(), any()) } returns ChallengeResult.Completed("server-jwt")
+        val nativeOnly = buildSut(options = PaymentActionThreeDSecureOptions(uiType = PaymentActionThreeDSecureUiType.NATIVE))
+        val htmlOnly = buildSut(options = PaymentActionThreeDSecureOptions(uiType = PaymentActionThreeDSecureUiType.HTML))
+
+        nativeOnly.collectDeviceData()
+        htmlOnly.presentChallenge("mpi-tx-id", "challenge-payload")
+
+        val parameters = mutableListOf<CardinalConfigurationParameters>()
+        verify(exactly = 2) { cardinal.configure(context, capture(parameters)) }
+        assertEquals(listOf(CardinalUiType.NATIVE, CardinalUiType.HTML), parameters.map { it.uiType })
+        coVerifyOrder {
+            cardinal.init(any(), any<CardinalInitService>())
+            cardinal.init(any(), any<CardinalInitService>())
+            challengeCoordinator.startChallenge("mpi-tx-id", "challenge-payload", htmlOnly)
+        }
+    }
+
+    @Test
     fun `a challenge in a new process sets Cardinal up before presenting`() = runTest {
         stubSetupCompleted()
         coEvery { challengeCoordinator.startChallenge(any(), any(), any()) } returns ChallengeResult.Completed("server-jwt")
         buildSut().collectDeviceData()
         // A new process starts without a session, whatever the previous process had.
-        CardinalThreeDSecureProvider.hasSession = false
+        CardinalThreeDSecureProvider.sessionOptions = null
         val sut = buildSut()
 
         sut.presentChallenge("mpi-tx-id", "challenge-payload")
@@ -398,7 +437,7 @@ class CardinalThreeDSecureProviderUnitTest {
 
             assertSame(outcome, result)
             verify(exactly = 1) { cardinal.cleanup() }
-            assertFalse(CardinalThreeDSecureProvider.hasSession)
+            assertNull(CardinalThreeDSecureProvider.sessionOptions)
             clearMocks(cardinal, answers = false)
         }
     }
@@ -413,7 +452,7 @@ class CardinalThreeDSecureProviderUnitTest {
         assertFailsWith<CancellationException> { sut.presentChallenge("mpi-tx-id", "challenge-payload") }
 
         verify { cardinal.cleanup() }
-        assertFalse(CardinalThreeDSecureProvider.hasSession)
+        assertNull(CardinalThreeDSecureProvider.sessionOptions)
     }
 
     @Test
@@ -458,7 +497,7 @@ class CardinalThreeDSecureProviderUnitTest {
         buildSut().collectDeviceData()
 
         verify(exactly = 0) { cardinal.cleanup() }
-        assertTrue(CardinalThreeDSecureProvider.hasSession)
+        assertNotNull(CardinalThreeDSecureProvider.sessionOptions)
     }
 
     @Test
