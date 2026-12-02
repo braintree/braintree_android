@@ -9,6 +9,7 @@ import com.braintreepayments.api.core.UserCanceledException
 import com.braintreepayments.api.testutils.Fixtures
 import com.braintreepayments.api.threedsecure.ThreeDSecureParams.Companion.fromJson
 import com.cardinalcommerce.cardinalmobilesdk.models.ValidateResponse
+import io.mockk.mockk
 import junit.framework.TestCase.assertEquals
 import junit.framework.TestCase.assertNotNull
 import junit.framework.TestCase.assertSame
@@ -16,7 +17,6 @@ import org.json.JSONException
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.Mockito
 import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
@@ -51,9 +51,7 @@ class ThreeDSecureActivityResultContractUnitTest {
         val successIntent = Intent()
         successIntent.putExtra(ThreeDSecureActivity.EXTRA_THREE_D_SECURE_RESULT, threeDSecureParams)
 
-        val validateResponse = Mockito.mock(
-            ValidateResponse::class.java
-        )
+        val validateResponse = mockk<ValidateResponse>(relaxed = true)
         successIntent.putExtra(ThreeDSecureActivity.EXTRA_VALIDATION_RESPONSE, validateResponse)
 
         val jwt = "sample-jwt"

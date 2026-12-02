@@ -40,7 +40,6 @@ dependencies {
     compileOnly libs.robolectric
     compileOnly libs.json.assert
     compileOnly libs.mockk
-    compileOnly libs.mockito.core
     compileOnly libs.test.parameter.injector
 
     implementation project(':BraintreeCore')

@@ -24,7 +24,6 @@ playServicesWallet = "19.5.0"
 junit = "4.13.2"
 testParameterInjector = "1.18"
 robolectric = "4.14-beta-1"
-mockito = "5.7.0"
 jsonAssert = "1.5.1"
 mockk = "1.13.8"
 detekt = "1.23.6"
@@ -86,7 +85,6 @@ cardinal = { group = "org.jfrog.cardinalcommerce.gradle", name = "cardinalmobile
 paypal-messages = { module = "com.paypal.messages:paypal-messages", version.ref = "paypalMessages" }
 play-services-wallet = { group = "com.google.android.gms", name = "play-services-wallet", version.ref = "playServicesWallet" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
-mockito-core = { group = "org.mockito", name = "mockito-core", version.ref = "mockito" }
 json-assert = { group = "org.skyscreamer", name = "jsonassert", version.ref = "jsonAssert" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 test-parameter-injector = { group = "com.google.testparameterinjector", name = "test-parameter-injector", version.ref = "testParameterInjector" }

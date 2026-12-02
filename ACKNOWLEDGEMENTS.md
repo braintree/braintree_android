@@ -12,7 +12,6 @@ The Braintree SDK uses code from the following libraries:
  * [JSONassert](https://github.com/skyscreamer/JSONassert), Apache License Version 2.0
  * [leakcanary](https://github.com/square/leakcanary), Apache License Version 2.0
  * [mailable-log](https://github.com/lkorth/mailable-log), MIT License
- * [Mockito](https://github.com/mockito/mockito), MIT License
  * [Retrofit](https://github.com/square/retrofit), Apache License Version 2.0
  * [Robolectric](https://github.com/robolectric/robolectric), MIT License
  * [SDK Manager Plugin](https://github.com/JakeWharton/sdk-manager-plugin), Apache License Version 2.0

@@ -60,7 +60,6 @@ dependencies {
     testImplementation libs.androidx.test.rules
     testImplementation libs.androidx.test.runner
     testImplementation libs.play.services.wallet
-    testImplementation libs.mockito.core
     testImplementation libs.robolectric
     testImplementation libs.json.assert
     testImplementation libs.androidx.core.ktx

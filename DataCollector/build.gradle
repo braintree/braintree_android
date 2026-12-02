@@ -53,10 +53,8 @@ dependencies {
     api project(':BraintreeCore')
 
     testImplementation libs.robolectric
-    testImplementation libs.mockito.core
     testImplementation libs.androidx.test.core
     testImplementation libs.json.assert
-    testImplementation libs.mockito.core
     testImplementation libs.mockk
     testImplementation libs.test.parameter.injector
     testImplementation libs.coroutines.test
