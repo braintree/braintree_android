@@ -33,7 +33,7 @@ internal class CreditMessagingLoader(
     // The latest is replayed, so one asked for before the collector starts isn't lost.
     private val requests = MutableSharedFlow<Requested>(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
-    // The request whose message was loaded and is shown; null when none is.
+    // The request whose fetch last settled, loaded or failed; null when none has.
     private var loadedRequest: PayPalSavedPaymentMethodRequest? = null
 
     // The request whose message is being fetched; null when none is.
@@ -49,9 +49,12 @@ internal class CreditMessagingLoader(
         requests.tryEmit(Requested(request, showCreditMessaging))
     }
 
-    /** Like [fetch], but keeps a message already loaded or being fetched for [request] instead of fetching it again. */
+    /** Like [fetch], but keeps a message already shown or being fetched for [request] instead of fetching it again. */
     fun fetchIfNotShown(request: PayPalSavedPaymentMethodRequest, showCreditMessaging: Boolean) {
-        if (!showCreditMessaging || (request != loadedRequest && request != inFlightRequest)) {
+        // After an edit the message stays hidden, so there's nothing to fetch.
+        val isShown = request == loadedRequest &&
+            (state.value.creditMessaging is PayPalCreditMessagingDisplayState.Content || state.value.isEditCompleted)
+        if (!showCreditMessaging || (!isShown && request != inFlightRequest)) {
             fetch(request, showCreditMessaging)
         }
     }
@@ -67,15 +70,17 @@ internal class CreditMessagingLoader(
             return
         }
         val request = requested.request
+        // A retry of the request that last settled; why it can't be shown was already reported.
+        val isRetry = request == loadedRequest
         inFlightRequest = request
         val creditMessaging = try {
             client.fetchCreditPresentmentMessages(request.amount, request.currencyCode).toDisplayState()
         } catch (e: Exception) {
             if (e is CancellationException) throw e
-            // Hidden, and not recorded as loaded, so the next view that binds retries it.
-            loadedRequest = null
+            // Hidden, so the next view that binds retries it.
+            loadedRequest = request
             state.update { it.copy(creditMessaging = hidden) }
-            onSettled(e)
+            if (!isRetry) onSettled(e)
             return
         } finally {
             inFlightRequest = null
@@ -84,12 +89,9 @@ internal class CreditMessagingLoader(
         if (state.value.isEditCompleted) return
         loadedRequest = request
         state.update { it.copy(creditMessaging = creditMessaging) }
-        onSettled(
-            if (creditMessaging is PayPalCreditMessagingDisplayState.Content) {
-                null
-            } else {
-                PayPalSavedPaymentMethodException.MissingPreferredMessage()
-            }
-        )
+        when {
+            creditMessaging is PayPalCreditMessagingDisplayState.Content -> onSettled(null)
+            !isRetry -> onSettled(PayPalSavedPaymentMethodException.MissingPreferredMessage())
+        }
     }
 }

@@ -144,16 +144,15 @@ class PayPalClient internal constructor(
      *
      * @param context               Android Context
      * @param payPalCheckoutRequest a [PayPalCheckoutRequest] used to customize the request.
-     * @param callback              [PayPalPaymentAuthCallback]
      * @param buttonSessionId       the saved payment method component's render ID, sent on the analytics events.
+     * @param callback              [PayPalPaymentAuthCallback]
      */
     @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
-    @JvmOverloads
     fun createPaymentAuthRequestForEditFi(
         context: Context,
         payPalCheckoutRequest: PayPalCheckoutRequest,
-        callback: PayPalPaymentAuthCallback,
-        buttonSessionId: String? = null
+        buttonSessionId: String,
+        callback: PayPalPaymentAuthCallback
     ) {
         coroutineScope.launch {
             val result = createPaymentAuthRequestForEditFi(context, payPalCheckoutRequest, buttonSessionId)
@@ -180,7 +179,7 @@ class PayPalClient internal constructor(
     suspend fun createPaymentAuthRequestForEditFi(
         context: Context,
         payPalCheckoutRequest: PayPalCheckoutRequest,
-        buttonSessionId: String? = null
+        buttonSessionId: String
     ): PayPalPaymentAuthRequest =
         createPaymentAuthRequestInternal(context, payPalCheckoutRequest, editBillingAgreement = true, buttonSessionId)
 

@@ -586,7 +586,7 @@ class PayPalClientUnitTest {
                 MockkBraintreeClientBuilder().configurationSuccess(payPalEnabledConfig).build()
             val sut = testPaypalClient(braintreeClient, payPalInternalClient, testDispatcher, this)
 
-            val result = sut.createPaymentAuthRequestForEditFi(activity, payPalCheckoutRequest)
+            val result = sut.createPaymentAuthRequestForEditFi(activity, payPalCheckoutRequest, "button-session-id")
 
             assertTrue(result is PayPalPaymentAuthRequest.ReadyToLaunch)
             coVerify {
@@ -710,7 +710,7 @@ class PayPalClientUnitTest {
             testDispatcher,
             this
         )
-        sut.createPaymentAuthRequestForEditFi(activity, payPalCheckoutRequest, paymentAuthCallback)
+        sut.createPaymentAuthRequestForEditFi(activity, payPalCheckoutRequest, "button-session-id", paymentAuthCallback)
         advanceUntilIdle()
 
         coVerify {
@@ -747,7 +747,7 @@ class PayPalClientUnitTest {
             testDispatcher,
             this
         )
-        sut.createPaymentAuthRequestForEditFi(activity, payPalCheckoutRequest, paymentAuthCallback)
+        sut.createPaymentAuthRequestForEditFi(activity, payPalCheckoutRequest, "button-session-id", paymentAuthCallback)
         advanceUntilIdle()
 
         val slot = slot<PayPalPaymentAuthRequest>()
@@ -773,7 +773,9 @@ class PayPalClientUnitTest {
             MockkBraintreeClientBuilder().configurationSuccess(payPalEnabledConfig).build()
         val sut = testPaypalClient(braintreeClient, payPalInternalClient, testDispatcher, this)
 
-        sut.createPaymentAuthRequestForEditFi(activity, payPalCheckoutRequest, paymentAuthCallback, "button-session-id")
+        sut.createPaymentAuthRequestForEditFi(activity, payPalCheckoutRequest, "button-session-id") {
+            paymentAuthCallback.onPayPalPaymentAuthRequest(it)
+        }
         advanceUntilIdle()
 
         val slot = slot<PayPalPaymentAuthRequest>()
@@ -804,7 +806,7 @@ class PayPalClientUnitTest {
             testDispatcher,
             this
         )
-        sut.createPaymentAuthRequestForEditFi(activity, payPalCheckoutRequest, paymentAuthCallback)
+        sut.createPaymentAuthRequestForEditFi(activity, payPalCheckoutRequest, "button-session-id", paymentAuthCallback)
         advanceUntilIdle()
 
         val slot = slot<PayPalPaymentAuthRequest>()

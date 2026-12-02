@@ -89,11 +89,6 @@ internal class PayPalSavedPaymentMethodViewModel(
     private var isDefaultFundingInstrumentLoaded = false
     private var updatedFundingInstrumentJob: Job? = null
 
-    // A funding instrument shown since the last render, so each is reported once, not on every re-render.
-    private var isFundingInstrumentUnreported = false
-
-    private var reportedCreditMessage: PayPalCreditMessagingContent? = null
-
     // Why the latest Pay Later message can't be shown, until reported.
     private var unreportedCreditMessagingFailure: Exception? = null
 
@@ -152,15 +147,16 @@ internal class PayPalSavedPaymentMethodViewModel(
         hostLifecycle: Lifecycle
     ): PayPalPendingRequest? {
         if (state.value.isEditing) return null
-        // Queued, so it goes out in the same batch as paypal:tokenize:started and ahead of it. Sent on its own, the
-        // two separate requests can reach FPTI in either order.
+        val activity = context.findActivity() as? ComponentActivity
+        // Queued when paypal:tokenize:started follows, so the two go out in one batch with this one first; sent on
+        // its own, the two separate requests can reach FPTI in either order. Without an activity nothing follows to
+        // send it, so it's sent now.
         client.sendAnalyticsEvent(
             PayPalSavedPaymentMethodAnalytics.FUNDING_INSTRUMENT_EDIT_SELECTED,
             shownPaymentMethod().savedMethodParams(),
-            sendImmediately = false
+            sendImmediately = activity == null
         )
-        val activity = context.findActivity() as? ComponentActivity
-            ?: return PayPalPendingRequest.Failure(BraintreeException(NO_COMPONENT_ACTIVITY_MESSAGE))
+        if (activity == null) return PayPalPendingRequest.Failure(BraintreeException(NO_COMPONENT_ACTIVITY_MESSAGE))
         _state.update { it.copy(isEditing = true) }
         return try {
             val authRequest = client.createEditFundingInstrumentAuthRequest(context, payPalCheckoutRequest)
@@ -245,20 +241,26 @@ internal class PayPalSavedPaymentMethodViewModel(
 
     /**
      * Called by the views each time they render [state]. Reports a newly shown funding instrument and Pay Later message
-     * once each, so re-rendering, for example after rotation, sends nothing new. Loading isn't a render.
+     * once each per `button_session_id`, so re-rendering, for example after rotation or in a view model restored after
+     * process death, sends nothing new. Loading isn't a render.
      */
     fun onRendered(style: PayPalSavedPaymentMethodViewStyle) {
         val current = state.value
         if (current.fundingInstrument == PayPalSavedPaymentMethodDisplayState.Loading) return
-        if (isFundingInstrumentUnreported) {
-            isFundingInstrumentUnreported = false
+        // Kept in saved state, like render_started, so a restored view model doesn't report the same content again.
+        // Only a hash is kept, since the content holds the buyer's details. A new merchant account is a new render.
+        val fundingInstrumentKey =
+            "${current.isEditCompleted}:${inputs?.request?.merchantAccountId}:${current.fundingInstrument}".hashCode()
+        if (fundingInstrumentKey != savedState.get<Int>(REPORTED_FUNDING_INSTRUMENT_KEY)) {
+            savedState[REPORTED_FUNDING_INSTRUMENT_KEY] = fundingInstrumentKey
             sendFundingInstrumentRendered(current, style)
         }
         sendCreditMessagingFailedIfNeeded()
 
         val creditMessage = visibleCreditMessage()
-        if (creditMessage != reportedCreditMessage) {
-            reportedCreditMessage = creditMessage
+        val creditMessageKey = creditMessage?.toString()?.hashCode()
+        if (creditMessageKey != savedState.get<Int>(REPORTED_CREDIT_MESSAGE_KEY)) {
+            savedState[REPORTED_CREDIT_MESSAGE_KEY] = creditMessageKey
             creditMessage?.let {
                 client.sendAnalyticsEvent(
                     PayPalSavedPaymentMethodAnalytics.CREDIT_MESSAGING_PRESENTED,
@@ -347,9 +349,7 @@ internal class PayPalSavedPaymentMethodViewModel(
         return (creditMessaging as? PayPalCreditMessagingDisplayState.Content)?.content
     }
 
-    // A changed funding instrument is reported on the next render.
     private fun showFundingInstrument(fundingInstrument: PayPalSavedPaymentMethodDisplayState) {
-        if (fundingInstrument != state.value.fundingInstrument) isFundingInstrumentUnreported = true
         _state.update { it.copy(fundingInstrument = fundingInstrument) }
     }
 
@@ -483,6 +483,8 @@ internal class PayPalSavedPaymentMethodViewModel(
         private const val RESULT_KEY_KEY = "result_key"
         private const val BUTTON_SESSION_ID_KEY = "button_session_id"
         private const val RENDER_STARTED_KEY = "render_started"
+        private const val REPORTED_FUNDING_INSTRUMENT_KEY = "reported_funding_instrument"
+        private const val REPORTED_CREDIT_MESSAGE_KEY = "reported_credit_message"
     }
 }
 

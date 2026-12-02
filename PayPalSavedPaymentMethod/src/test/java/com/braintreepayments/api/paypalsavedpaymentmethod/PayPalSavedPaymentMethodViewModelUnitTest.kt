@@ -151,6 +151,29 @@ class PayPalSavedPaymentMethodViewModelUnitTest {
     }
 
     @Test
+    fun `the same funding instrument for a new merchant account is reported again`() = runTest(dispatcher) {
+        loadAndSettle()
+        sut.onRendered(STYLE)
+        events.clear()
+
+        sut.onRequestChanged(PayPalSavedPaymentMethodRequest(AMOUNT, "USD", "ma-2"), showCreditMessaging = true)
+        advanceUntilIdle()
+        sut.onRendered(STYLE)
+
+        assertEquals(1, eventsNamed(PayPalSavedPaymentMethodAnalytics.FUNDING_INSTRUMENT_PRESENTED).size)
+    }
+
+    @Test
+    fun `the reported content is kept in saved state without the buyer's details`() = runTest(dispatcher) {
+        loadAndSettle()
+        sut.onRendered(STYLE)
+
+        val saved = savedState.keys().joinToString { "$it=${savedState.get<Any>(it)}" }
+        assertFalse(saved.contains(CARD.label))
+        assertFalse(saved.contains("buyer@example.com"))
+    }
+
+    @Test
     fun `binding again while the loads are running doesn't restart them`() = runTest(dispatcher) {
         val fundingInstrument = CompletableDeferred<PayPalSavedPaymentMethodSummary>()
         val message = CompletableDeferred<PayPalCreditMessagingResult>()
@@ -441,6 +464,9 @@ class PayPalSavedPaymentMethodViewModelUnitTest {
             (result as PayPalPendingRequest.Failure).error.message
         )
         coVerify(exactly = 0) { client.createEditFundingInstrumentAuthRequest(any(), any()) }
+        // Nothing follows to send it, so it isn't queued.
+        assertEquals(1, eventsNamed(PayPalSavedPaymentMethodAnalytics.FUNDING_INSTRUMENT_EDIT_SELECTED).size)
+        assertTrue(queuedEvents.isEmpty())
     }
 
     @Test
@@ -805,6 +831,37 @@ class PayPalSavedPaymentMethodViewModelUnitTest {
         }
 
     @Test
+    fun `a view model restored after process death doesn't send the same presented events again`() =
+        runTest(dispatcher) {
+            loadAndSettle()
+            sut.onRendered(STYLE)
+            events.clear()
+
+            sut = newViewModel()
+            loadAndSettle()
+            sut.onRendered(STYLE)
+
+            assertTrue(eventsNamed(PayPalSavedPaymentMethodAnalytics.RENDER_PRESENTED).isEmpty())
+            assertTrue(eventsNamed(PayPalSavedPaymentMethodAnalytics.FUNDING_INSTRUMENT_PRESENTED).isEmpty())
+            assertTrue(eventsNamed(PayPalSavedPaymentMethodAnalytics.CREDIT_MESSAGING_PRESENTED).isEmpty())
+        }
+
+    @Test
+    fun `a view model restored after an edit doesn't send the edited funding instrument again`() = runTest(dispatcher) {
+        loadAndSettle()
+        sut.onRendered(STYLE)
+        completeReturn()
+        sut.onRendered(STYLE)
+        events.clear()
+
+        sut = newViewModel()
+        loadAndSettle()
+        sut.onRendered(STYLE)
+
+        assertTrue(eventsNamed(PayPalSavedPaymentMethodAnalytics.FUNDING_INSTRUMENT_PRESENTED).isEmpty())
+    }
+
+    @Test
     fun `render started is sent once per view model, not on every load`() = runTest(dispatcher) {
         loadAndSettle()
         loadAndSettle()
@@ -1075,6 +1132,34 @@ class PayPalSavedPaymentMethodViewModelUnitTest {
         val params = eventsNamed(PayPalSavedPaymentMethodAnalytics.CREDIT_MESSAGING_FAILED).single()
         assertEquals("boom", params.errorDescription)
     }
+
+    @Test
+    fun `a failed Pay Later load retried on each bind sends credit messaging failed once`() = runTest(dispatcher) {
+        coEvery { client.fetchCreditPresentmentMessages(any(), any()) } throws BraintreeException("boom")
+        loadAndSettle()
+        sut.onRendered(STYLE)
+
+        loadAndSettle()
+        sut.onRendered(STYLE)
+        loadAndSettle()
+        sut.onRendered(STYLE)
+
+        coVerify(exactly = 3) { client.fetchCreditPresentmentMessages(any(), any()) }
+        assertEquals(1, eventsNamed(PayPalSavedPaymentMethodAnalytics.CREDIT_MESSAGING_FAILED).size)
+    }
+
+    @Test
+    fun `a Pay Later message with no main text retried on each bind sends credit messaging failed once`() =
+        runTest(dispatcher) {
+            coEvery { client.fetchCreditPresentmentMessages(any(), any()) } returns messageResult("")
+            loadAndSettle()
+            sut.onRendered(STYLE)
+
+            loadAndSettle()
+            sut.onRendered(STYLE)
+
+            assertEquals(1, eventsNamed(PayPalSavedPaymentMethodAnalytics.CREDIT_MESSAGING_FAILED).size)
+        }
 
     @Test
     fun `a Pay Later message with no main text sends credit messaging failed`() = runTest(dispatcher) {
