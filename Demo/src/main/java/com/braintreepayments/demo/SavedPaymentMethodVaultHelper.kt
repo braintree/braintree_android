@@ -116,6 +116,7 @@ class SavedPaymentMethodVaultHelper(
             vault(nonce, customerId)
             return
         }
+        // Deliberately a new throwaway customer on each vault, since the server doesn't tie the token to a customer.
         val newCustomerId = UUID.randomUUID().toString()
         DemoApplication.getApiClient(context).createCustomer(newCustomerId).enqueue(object : Callback<ResponseBody> {
             override fun onResponse(call: Call<ResponseBody>, response: Response<ResponseBody>) {
