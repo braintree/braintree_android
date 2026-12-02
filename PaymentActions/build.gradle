@@ -64,6 +64,7 @@ dependencies {
     androidTestImplementation libs.androidx.test.rules
     androidTestImplementation libs.androidx.test.runner
     androidTestImplementation libs.androidx.junit
+    androidTestImplementation libs.okhttp.mockwebserver
 }
 
 project.ext.name = "payment-actions"
