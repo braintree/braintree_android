@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
       - name: Setup Java
         uses: ./.github/actions/setup
       # After decoding the secret key, place the file in ~ /. Gradle/ secring.gpg
@@ -35,7 +35,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
       - name: Setup Java
         uses: ./.github/actions/setup
       - name: Run Unit Tests
@@ -47,7 +47,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
       - name: Setup Java
         uses: ./.github/actions/setup
       - name: Run Unit Tests
@@ -59,7 +59,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
       - name: Setup Java
         uses: ./.github/actions/setup
       - name: Run Unit Tests
@@ -71,7 +71,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
       - name: Setup Java
         uses: ./.github/actions/setup
       - name: Run Unit Tests
@@ -83,7 +83,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
       - name: Setup Java
         uses: ./.github/actions/setup
       - name: Run Unit Tests
@@ -95,7 +95,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
       - name: Setup Java
         uses: ./.github/actions/setup
       - name: Run Unit Tests
@@ -107,7 +107,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
       - name: Setup Java
         uses: ./.github/actions/setup
       - name: Run Unit Tests
@@ -119,7 +119,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
       - name: Setup Java 8
         uses: ./.github/actions/setup
       - name: Run Unit Tests
@@ -131,7 +131,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
       - name: Setup Java 8
         uses: ./.github/actions/setup
       - name: Run Unit Tests
@@ -143,7 +143,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
       - name: Setup Java
         uses: ./.github/actions/setup
       - name: Run Unit Tests
@@ -155,7 +155,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
       - name: Setup Java
         uses: ./.github/actions/setup
       - name: Run Unit Tests
@@ -167,7 +167,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
       - name: Setup Java
         uses: ./.github/actions/setup
       - name: Run Unit Tests
@@ -179,7 +179,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
       - name: Setup Java
         uses: ./.github/actions/setup
       - name: Run Unit Tests
@@ -217,7 +217,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
       - name: Setup Java
         uses: ./.github/actions/setup
       - name: Decode Signing Key
