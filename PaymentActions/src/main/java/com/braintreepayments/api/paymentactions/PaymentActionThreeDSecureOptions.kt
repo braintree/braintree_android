@@ -30,7 +30,6 @@ class PaymentActionThreeDSecureOptions @JvmOverloads constructor(
     val uiCustomization: PaymentActionThreeDSecureUiCustomization? = null,
     val requestorAppUrl: String? = null,
 ) {
-
     override fun equals(other: Any?): Boolean =
         other is PaymentActionThreeDSecureOptions &&
             uiType == other.uiType &&
@@ -77,7 +76,6 @@ class PaymentActionThreeDSecureUiCustomization @JvmOverloads constructor(
     val textBoxCustomization: PaymentActionThreeDSecureTextBoxCustomization? = null,
     val toolbarCustomization: PaymentActionThreeDSecureToolbarCustomization? = null,
 ) {
-
     override fun equals(other: Any?): Boolean =
         other is PaymentActionThreeDSecureUiCustomization &&
             buttonCustomizations == other.buttonCustomizations &&
@@ -116,7 +114,6 @@ class PaymentActionThreeDSecureButtonCustomization @JvmOverloads constructor(
     val backgroundColor: String? = null,
     val cornerRadius: Int = 0,
 ) {
-
     override fun equals(other: Any?): Boolean =
         other is PaymentActionThreeDSecureButtonCustomization &&
             textFontName == other.textFontName &&
@@ -147,7 +144,6 @@ class PaymentActionThreeDSecureLabelCustomization @JvmOverloads constructor(
     val headingTextFontName: String? = null,
     val headingTextFontSize: Int = 0,
 ) {
-
     override fun equals(other: Any?): Boolean =
         other is PaymentActionThreeDSecureLabelCustomization &&
             textFontName == other.textFontName &&
@@ -179,7 +175,6 @@ class PaymentActionThreeDSecureTextBoxCustomization @JvmOverloads constructor(
     val borderColor: String? = null,
     val cornerRadius: Int = 0,
 ) {
-
     override fun equals(other: Any?): Boolean =
         other is PaymentActionThreeDSecureTextBoxCustomization &&
             textFontName == other.textFontName &&
@@ -211,7 +206,6 @@ class PaymentActionThreeDSecureToolbarCustomization @JvmOverloads constructor(
     val headerText: String? = null,
     val buttonText: String? = null,
 ) {
-
     override fun equals(other: Any?): Boolean =
         other is PaymentActionThreeDSecureToolbarCustomization &&
             textFontName == other.textFontName &&
