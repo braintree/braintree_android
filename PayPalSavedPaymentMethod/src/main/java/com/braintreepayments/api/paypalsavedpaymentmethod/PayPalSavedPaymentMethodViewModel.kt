@@ -258,7 +258,8 @@ internal class PayPalSavedPaymentMethodViewModel(
         sendCreditMessagingFailedIfNeeded()
 
         val creditMessage = visibleCreditMessage()
-        val creditMessageKey = creditMessage?.toString()?.hashCode()
+        // Only what's shown: PayPal can return a new messageId and impressionUrl for the same message on each fetch.
+        val creditMessageKey = creditMessage?.copy(messageId = null, impressionUrl = null)?.toString()?.hashCode()
         if (creditMessageKey != savedState.get<Int>(REPORTED_CREDIT_MESSAGE_KEY)) {
             savedState[REPORTED_CREDIT_MESSAGE_KEY] = creditMessageKey
             creditMessage?.let {

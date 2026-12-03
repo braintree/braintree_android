@@ -832,6 +832,24 @@ class PayPalSavedPaymentMethodViewModelUnitTest {
         }
 
     @Test
+    fun `a restored view model doesn't resend a message refetched with a new message ID`() =
+        runTest(dispatcher) {
+            coEvery { client.fetchCreditPresentmentMessages(any(), any()) } returns
+                TYPED_MESSAGE_RESULT.copy(messageId = "m-1")
+            loadAndSettle()
+            sut.onRendered(STYLE)
+            events.clear()
+            coEvery { client.fetchCreditPresentmentMessages(any(), any()) } returns
+                TYPED_MESSAGE_RESULT.copy(messageId = "m-2")
+
+            sut = newViewModel()
+            loadAndSettle()
+            sut.onRendered(STYLE)
+
+            assertTrue(eventsNamed(PayPalSavedPaymentMethodAnalytics.CREDIT_MESSAGING_PRESENTED).isEmpty())
+        }
+
+    @Test
     fun `a view model restored after process death doesn't send the same presented events again`() =
         runTest(dispatcher) {
             loadAndSettle()
