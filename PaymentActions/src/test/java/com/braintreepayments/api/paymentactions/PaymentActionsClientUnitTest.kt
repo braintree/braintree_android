@@ -14,6 +14,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
@@ -257,7 +258,7 @@ class PaymentActionsClientUnitTest {
                 )
             )
             coEvery { threeDSecureProvider.presentChallenge("mpi-tx-id", "challenge-payload") } returnsMany listOf(
-                ChallengeResult.Abandoned,
+                ChallengeResult.Abandoned(),
                 ChallengeResult.Completed("server-jwt"),
             )
             coEvery {
@@ -475,7 +476,7 @@ class PaymentActionsClientUnitTest {
     @Test
     fun `handleNextAction sends no verify outcome for an abandoned challenge`() = runTest(testDispatcher) {
         coEvery { service.getPaymentAction() } returns threeDSecureChallenge
-        coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns ChallengeResult.Abandoned
+        coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns ChallengeResult.Abandoned()
 
         buildClient().handleNextAction()
 
@@ -579,7 +580,7 @@ class PaymentActionsClientUnitTest {
     fun `handleNextAction sends each event once, ending with verify canceled`() = runTest(testDispatcher) {
         val events = recordEvents()
         coEvery { service.getPaymentAction() } returns threeDSecureChallenge
-        coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns ChallengeResult.Abandoned
+        coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns ChallengeResult.Abandoned()
 
         buildClient().handleNextAction()
 
@@ -589,4 +590,65 @@ class PaymentActionsClientUnitTest {
             events,
         )
     }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `handleNextAction sends verify failed and no verify succeeded for a timed-out challenge`() =
+        runTest(testDispatcher) {
+            val events = recordEvents()
+            coEvery { service.getPaymentAction() } returns threeDSecureChallenge
+            coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns
+                ChallengeResult.Abandoned(isTimedOut = true)
+
+            val result = buildClient().handleNextAction()
+
+            assertIs<PaymentActionResult.ThreeDSecureCanceled>(result)
+            assertEquals(
+                listOf(PaymentActionsAnalytics.VERIFY_STARTED, PaymentActionsAnalytics.VERIFY_FAILED),
+                events,
+            )
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `handleNextAction holds the in-flight guard until the verify outcome is sent`() = runTest(testDispatcher) {
+        val sut = buildClient()
+        var concurrentResult: PaymentActionResult? = null
+        // A second call made while the outcome is being sent must still be rejected.
+        every { braintreeClient.sendAnalyticsEvent(PaymentActionsAnalytics.VERIFY_SUCCEEDED, any()) } answers {
+            concurrentResult = runBlocking { sut.handleNextAction() }
+        }
+        coEvery { service.getPaymentAction() } returns threeDSecureChallenge
+        coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns ChallengeResult.Completed("server-jwt")
+        coEvery { service.signalCustomerActionComplete(challengeSignal) } returns
+            PaymentActionServiceResult.Success(paymentAction(PaymentActionStatus.READY_FOR_CONFIRMATION))
+
+        sut.handleNextAction()
+
+        val failure = assertIs<PaymentActionResult.Failure>(concurrentResult)
+        assertEquals(PaymentActionsClient.HANDLE_NEXT_ACTION_IN_PROGRESS_MESSAGE, failure.error.message)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `submitForPaymentAction holds the in-flight guard until the verify outcome is sent`() =
+        runTest(testDispatcher) {
+            val sut = buildClient()
+            var concurrentResult: PaymentActionResult? = null
+            every { braintreeClient.sendAnalyticsEvent(PaymentActionsAnalytics.VERIFY_SUCCEEDED, any()) } answers {
+                concurrentResult = runBlocking { sut.handleNextAction() }
+            }
+            coEvery { service.setPaymentActionPaymentMethod(any()) } returns threeDSecureChallenge
+            coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns
+                ChallengeResult.Completed("server-jwt")
+            coEvery { service.signalCustomerActionComplete(challengeSignal) } returns
+                PaymentActionServiceResult.Success(paymentAction(PaymentActionStatus.READY_FOR_CONFIRMATION))
+
+            val creditCard = CreditCard(number = "4111111111111111", expirationMonth = "12", expirationYear = "2028")
+
+            sut.submitForPaymentAction(creditCard)
+
+            val failure = assertIs<PaymentActionResult.Failure>(concurrentResult)
+            assertEquals(PaymentActionsClient.HANDLE_NEXT_ACTION_IN_PROGRESS_MESSAGE, failure.error.message)
+        }
 }

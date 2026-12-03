@@ -54,7 +54,7 @@ class CardinalThreeDSecureProviderUnitTest {
     /** Every way a challenge can end, including the coordinator's watchdog. */
     private val challengeOutcomes = listOf(
         ChallengeResult.Completed("server-jwt"),
-        ChallengeResult.Abandoned,
+        ChallengeResult.Abandoned(),
         ChallengeResult.Failed(BraintreeException("Cardinal reported an error")),
         ChallengeResult.Failed(BraintreeException(ChallengeCoordinator.CHALLENGE_TIMED_OUT_MESSAGE)),
     )
@@ -542,8 +542,8 @@ class CardinalThreeDSecureProviderUnitTest {
 
     @Test
     fun `CANCEL and TIMEOUT mean the customer abandoned the challenge`() {
-        assertSame(ChallengeResult.Abandoned, map(CardinalActionCode.CANCEL, serverJwt = null))
-        assertSame(ChallengeResult.Abandoned, map(CardinalActionCode.TIMEOUT, serverJwt = null))
+        assertEquals(ChallengeResult.Abandoned(), map(CardinalActionCode.CANCEL, serverJwt = null))
+        assertEquals(ChallengeResult.Abandoned(isTimedOut = true), map(CardinalActionCode.TIMEOUT, serverJwt = null))
     }
 
     @Test

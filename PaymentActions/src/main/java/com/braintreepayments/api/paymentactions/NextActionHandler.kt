@@ -165,8 +165,15 @@ internal class NextActionHandler(
                 )
             }
 
-            ChallengeResult.Abandoned -> {
-                braintreeClient.sendAnalyticsEvent(PaymentActionsAnalytics.VERIFY_CANCELED)
+            is ChallengeResult.Abandoned -> {
+                if (result.isTimedOut) {
+                    braintreeClient.sendAnalyticsEvent(
+                        PaymentActionsAnalytics.VERIFY_FAILED,
+                        AnalyticsEventParams(errorDescription = ChallengeCoordinator.CHALLENGE_TIMED_OUT_MESSAGE),
+                    )
+                } else {
+                    braintreeClient.sendAnalyticsEvent(PaymentActionsAnalytics.VERIFY_CANCELED)
+                }
                 CustomerActionOutcome.Stop(PaymentActionResult.ThreeDSecureCanceled(paymentActionId))
             }
             is ChallengeResult.Failed -> {

@@ -53,7 +53,7 @@ class PendingChallengeUnitTest {
 
     @Test
     fun `attaching to a challenge that already ended fails`() {
-        sut.complete(ChallengeResult.Abandoned)
+        sut.complete(ChallengeResult.Abandoned())
 
         assertFalse(sut.attach())
         assertEquals(PendingChallenge.State.COMPLETED, sut.state)
@@ -85,7 +85,7 @@ class PendingChallengeUnitTest {
     @Test
     fun `tryIssue fails after the challenge ended`() {
         sut.attach()
-        sut.complete(ChallengeResult.Abandoned)
+        sut.complete(ChallengeResult.Abandoned())
 
         assertFalse(sut.tryIssue())
         assertEquals(PendingChallenge.State.COMPLETED, sut.state)
@@ -96,7 +96,7 @@ class PendingChallengeUnitTest {
         val first = ChallengeResult.Completed("server-jwt")
 
         assertTrue(sut.complete(first))
-        assertFalse(sut.complete(ChallengeResult.Abandoned))
+        assertFalse(sut.complete(ChallengeResult.Abandoned()))
 
         assertSame(first, sut.awaitOutcome())
     }
@@ -115,7 +115,7 @@ class PendingChallengeUnitTest {
     fun `completeIfNotAttached leaves a challenge the shell attached to running`() {
         sut.attach()
 
-        assertFalse(sut.completeIfNotAttached(ChallengeResult.Abandoned))
+        assertFalse(sut.completeIfNotAttached(ChallengeResult.Abandoned()))
 
         assertEquals(PendingChallenge.State.ATTACHED, sut.state)
     }

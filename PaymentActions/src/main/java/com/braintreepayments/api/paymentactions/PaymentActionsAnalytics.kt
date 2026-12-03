@@ -16,9 +16,10 @@ internal object PaymentActionsAnalytics {
      * a failed authentication (Cardinal FAILURE) still ends here, since the server makes the final call.
      */
     const val VERIFY_SUCCEEDED = "payment-actions:verify:succeeded"
+
+    /** Includes a Cardinal TIMEOUT, which still returns ThreeDSecureCanceled to the merchant. */
     const val VERIFY_FAILED = "payment-actions:verify:failed"
 
-    /** Includes Cardinal TIMEOUT, which some devices report for a back press. iOS reports a timeout as failed. */
     const val VERIFY_CANCELED = "payment-actions:verify:canceled"
 
     // Device Data Collection Events

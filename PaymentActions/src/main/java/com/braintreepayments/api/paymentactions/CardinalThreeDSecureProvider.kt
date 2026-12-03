@@ -268,7 +268,8 @@ internal class CardinalThreeDSecureProvider(
                 }
 
             // A back press reports CANCEL or TIMEOUT depending on the device.
-            CardinalActionCode.CANCEL, CardinalActionCode.TIMEOUT -> ChallengeResult.Abandoned
+            CardinalActionCode.CANCEL -> ChallengeResult.Abandoned()
+            CardinalActionCode.TIMEOUT -> ChallengeResult.Abandoned(isTimedOut = true)
 
             CardinalActionCode.ERROR -> ChallengeResult.Failed(
                 BraintreeException(errorDescription?.takeIf { it.isNotBlank() } ?: CHALLENGE_ERROR_MESSAGE),

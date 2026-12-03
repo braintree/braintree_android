@@ -521,7 +521,7 @@ class NextActionHandlerUnitTest {
     fun `handle with an abandoned challenge returns ThreeDSecureCanceled without signaling`() =
         runTest(testDispatcher) {
             coEvery { service.getPaymentAction() } returns requiresChallenge()
-            coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns ChallengeResult.Abandoned
+            coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns ChallengeResult.Abandoned()
 
             val result = sut.handle()
 
@@ -534,7 +534,7 @@ class NextActionHandlerUnitTest {
         runTest(testDispatcher) {
             coEvery { service.getPaymentAction() } returns requiresChallenge()
             coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returnsMany listOf(
-                ChallengeResult.Abandoned,
+                ChallengeResult.Abandoned(),
                 ChallengeResult.Completed("server-jwt"),
             )
             coEvery { service.signalCustomerActionComplete(challengeSignal) } returns
@@ -679,7 +679,7 @@ class NextActionHandlerUnitTest {
     fun `handle sends verify canceled and no challenge event for an abandoned challenge`() =
         runTest(testDispatcher) {
             coEvery { service.getPaymentAction() } returns requiresChallenge()
-            coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns ChallengeResult.Abandoned
+            coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns ChallengeResult.Abandoned()
 
             sut.handle()
 
@@ -687,6 +687,28 @@ class NextActionHandlerUnitTest {
                 listOf(PaymentActionsAnalytics.VERIFY_STARTED, PaymentActionsAnalytics.VERIFY_CANCELED),
                 sentEvents,
             )
+        }
+
+    @Test
+    fun `handle sends verify failed with the timeout message for a timed-out challenge`() =
+        runTest(testDispatcher) {
+            coEvery { service.getPaymentAction() } returns requiresChallenge()
+            coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns
+                ChallengeResult.Abandoned(isTimedOut = true)
+
+            val result = sut.handle()
+
+            assertIs<PaymentActionResult.ThreeDSecureCanceled>(result)
+            assertEquals(
+                listOf(PaymentActionsAnalytics.VERIFY_STARTED, PaymentActionsAnalytics.VERIFY_FAILED),
+                sentEvents,
+            )
+            verify {
+                braintreeClient.sendAnalyticsEvent(
+                    PaymentActionsAnalytics.VERIFY_FAILED,
+                    AnalyticsEventParams(errorDescription = ChallengeCoordinator.CHALLENGE_TIMED_OUT_MESSAGE),
+                )
+            }
         }
 
     @Test
@@ -726,7 +748,7 @@ class NextActionHandlerUnitTest {
             requiresChallenge(),
             success(PaymentActionStatus.SUCCEEDED),
         )
-        coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns ChallengeResult.Abandoned
+        coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns ChallengeResult.Abandoned()
 
         sut.handle()
         sut.handle()

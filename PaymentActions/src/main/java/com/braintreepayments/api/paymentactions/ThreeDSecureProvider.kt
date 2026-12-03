@@ -49,8 +49,12 @@ internal sealed class ChallengeResult {
      */
     data class Completed(val serverJwt: String, val isAuthenticated: Boolean = true) : ChallengeResult()
 
-    /** The customer left before a verdict. The server wasn't signaled. */
-    data object Abandoned : ChallengeResult()
+    /**
+     * The customer left before a verdict. The server wasn't signaled.
+     *
+     * @param isTimedOut true when the provider reported a timeout rather than a cancel
+     */
+    data class Abandoned(val isTimedOut: Boolean = false) : ChallengeResult()
 
     /**
      * The challenge couldn't be shown, or the provider reported an error.

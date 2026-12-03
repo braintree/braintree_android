@@ -111,28 +111,31 @@ class PaymentActionsClient internal constructor(
         if (!isHandlingNextAction.compareAndSet(false, true)) {
             return PaymentActionResult.Failure(BraintreeException(SUBMIT_FOR_PAYMENT_ACTION_IN_PROGRESS_MESSAGE))
         }
-        val result = try {
-            braintreeClient.sendAnalyticsEvent(PaymentActionsAnalytics.SET_PAYMENT_ACTION_PAYMENT_METHOD_STARTED)
-            val serviceResult = service.setPaymentActionPaymentMethod(request)
-            nextActionHandler.handle(serviceResult)
-        } catch (error: Exception) {
-            if (error is CancellationException) throw error
-            PaymentActionResult.Failure(error)
+        // The outer try releases the guard only after the outcome is sent, since that reads handler state.
+        return try {
+            val result = try {
+                braintreeClient.sendAnalyticsEvent(PaymentActionsAnalytics.SET_PAYMENT_ACTION_PAYMENT_METHOD_STARTED)
+                val serviceResult = service.setPaymentActionPaymentMethod(request)
+                nextActionHandler.handle(serviceResult)
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                PaymentActionResult.Failure(error)
+            }
+
+            sendThreeDSecureOutcome(result)
+            // Sent after the inner try/catch so a wrapped unexpected Exception is reported as FAILED too.
+            if (result is PaymentActionResult.Failure) {
+                braintreeClient.sendAnalyticsEvent(
+                    PaymentActionsAnalytics.SET_PAYMENT_ACTION_PAYMENT_METHOD_FAILED,
+                    AnalyticsEventParams(errorDescription = result.error.message),
+                )
+            } else {
+                braintreeClient.sendAnalyticsEvent(PaymentActionsAnalytics.SET_PAYMENT_ACTION_PAYMENT_METHOD_SUCCEEDED)
+            }
+            result
         } finally {
             isHandlingNextAction.set(false)
         }
-
-        sendThreeDSecureOutcome(result)
-        // Sent after the try/catch so a wrapped unexpected Exception is reported as FAILED too.
-        if (result is PaymentActionResult.Failure) {
-            braintreeClient.sendAnalyticsEvent(
-                PaymentActionsAnalytics.SET_PAYMENT_ACTION_PAYMENT_METHOD_FAILED,
-                AnalyticsEventParams(errorDescription = result.error.message),
-            )
-        } else {
-            braintreeClient.sendAnalyticsEvent(PaymentActionsAnalytics.SET_PAYMENT_ACTION_PAYMENT_METHOD_SUCCEEDED)
-        }
-        return result
     }
 
     /**
@@ -166,16 +169,19 @@ class PaymentActionsClient internal constructor(
         if (!isHandlingNextAction.compareAndSet(false, true)) {
             return PaymentActionResult.Failure(BraintreeException(HANDLE_NEXT_ACTION_IN_PROGRESS_MESSAGE))
         }
-        val result = try {
-            nextActionHandler.handle()
-        } catch (error: Exception) {
-            if (error is CancellationException) throw error
-            PaymentActionResult.Failure(error)
+        // The outer try releases the guard only after the outcome is sent, since that reads handler state.
+        return try {
+            val result = try {
+                nextActionHandler.handle()
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                PaymentActionResult.Failure(error)
+            }
+            sendThreeDSecureOutcome(result)
+            result
         } finally {
             isHandlingNextAction.set(false)
         }
-        sendThreeDSecureOutcome(result)
-        return result
     }
 
     /**
