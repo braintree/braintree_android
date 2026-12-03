@@ -55,6 +55,22 @@ class PaymentActionsFragment : BaseFragment() {
                 .verticalScroll(rememberScrollState())
                 .padding(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 16.dp)
         ) {
+            PaymentActionsMethodSelector(
+                modifier = Modifier.fillMaxWidth(),
+                label = stringResource(R.string.payment_actions_flow),
+                options = PaymentActionsFlow.entries,
+                optionLabel = PaymentActionsFlow::label,
+                selected = state.flow,
+                enabled = !state.isCreating,
+                onSelected = viewModel::setFlow,
+            )
+            Text(
+                modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
+                text = stringResource(state.flow.notice),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
             Row(modifier = Modifier.fillMaxWidth()) {
                 PaymentActionsMethodSelector(
                     modifier = Modifier.weight(1f),
@@ -193,6 +209,8 @@ class PaymentActionsFragment : BaseFragment() {
         val action = PaymentActionsFragmentDirections
             .actionPaymentActionsFragmentToPaymentActionsCardFragment(clientToken)
             .setPaymentActionId(state.paymentActionId.orEmpty())
+            .setFlow(state.flow)
+            .setConfirmationMethod(state.confirmationMethod)
         findNavController().navigate(action)
     }
 

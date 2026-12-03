@@ -1,8 +1,13 @@
 package com.braintreepayments.demo
 
 import android.content.Context
+import androidx.annotation.StringRes
 import com.braintreepayments.demo.models.CreatePaymentActionResponse
+import com.braintreepayments.demo.paymentactions.mock.HybridPaymentActionsBackend
 import java.util.Locale
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+import kotlinx.coroutines.suspendCancellableCoroutine
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -17,7 +22,46 @@ enum class CaptureMethod(val label: String) {
     MANUAL("Manual"),
 }
 
-object PaymentActionsMerchant {
+/** Which Payment Actions journey the demo runs, mirroring the iOS demo's Card | 3DS picker. */
+enum class PaymentActionsFlow(
+    val label: String,
+    @StringRes val notice: Int,
+    val autofillCardNumber: String,
+    val backend: PaymentActionsBackend,
+) {
+    CARD("Card", R.string.payment_actions_flow_card_notice, "4111111111111111", PaymentActionsMerchant),
+
+    // TODO: Once the Payment Actions backend is ready, delete the `paymentactions/mock` package,
+    //  remove every line tagged MOCK-REMOVAL, and point this at PaymentActionsMerchant.
+    THREE_D_SECURE(
+        "Card + 3DS",
+        R.string.payment_actions_flow_three_d_secure_notice,
+        "4000000000001091",
+        HybridPaymentActionsBackend, // MOCK-REMOVAL
+    ),
+}
+
+object PaymentActionsMerchant : PaymentActionsBackend {
+
+    override suspend fun createPaymentAction(
+        context: Context,
+        confirmationMethod: ConfirmationMethod,
+        captureMethod: CaptureMethod,
+    ): CreatedPaymentAction = suspendCancellableCoroutine { continuation ->
+        createPaymentAction(context, confirmationMethod, captureMethod) { result ->
+            when (result) {
+                is CreatePaymentActionResult.Success -> continuation.resume(
+                    CreatedPaymentAction(result.clientToken, result.paymentActionId, result.paymentActionStatus)
+                )
+                is CreatePaymentActionResult.Error -> continuation.resumeWithException(result.error)
+            }
+        }
+    }
+
+    // Same as the iOS demo: neither demo calls the sample merchant's confirm route yet.
+    override suspend fun confirm(context: Context, paymentActionId: String) {
+        throw UnsupportedOperationException("The sample merchant's confirm route isn't available yet.")
+    }
 
     fun createPaymentAction(
         context: Context,

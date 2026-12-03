@@ -22,12 +22,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.navArgs
 import com.braintreepayments.api.paymentactions.CreditCard
 import com.braintreepayments.cardform.view.CardForm
 
 class PaymentActionsCardFragment : PaymentActionMethodFragment() {
 
     override val viewModel: PaymentActionMethodViewModel by viewModels()
+
+    private val args: PaymentActionsCardFragmentArgs by navArgs()
 
     private var cardForm: CardForm? = null
 
@@ -103,7 +106,7 @@ class PaymentActionsCardFragment : PaymentActionMethodFragment() {
     private fun onAutofill() {
         val form = cardForm ?: return
         val autofillHelper = AutofillHelper(form)
-        autofillHelper.fillCardNumber("4111111111111111")
+        autofillHelper.fillCardNumber(args.flow.autofillCardNumber)
         autofillHelper.fillExpirationDate("01/27")
         autofillHelper.fillCVV("123")
         autofillHelper.fillPostalCode("12345")
