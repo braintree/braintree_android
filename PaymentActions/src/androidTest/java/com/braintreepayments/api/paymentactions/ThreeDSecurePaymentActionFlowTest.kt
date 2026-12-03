@@ -45,7 +45,11 @@ class ThreeDSecurePaymentActionFlowTest {
     private lateinit var mockWebServer: MockWebServer
     private val graphQL = FakeGraphQLApi()
 
-    /** Fakes keyed by the fingerprint a client authorizes with, for tests that use several client tokens. */
+    /**
+     * Extra [FakeGraphQLApi]s, one per client token, keyed by the token's fingerprint (the value sent in the
+     * `Authorization` header). Lets a test script different responses per client. Requests whose fingerprint
+     * isn't registered here fall back to [graphQL].
+     */
     private val graphQLByFingerprint = ConcurrentHashMap<String, FakeGraphQLApi>()
     private val provider = FakeThreeDSecureProvider()
     private val card = CreditCard(number = "4000000000001091", expirationMonth = "12", expirationYear = "2030")
@@ -139,7 +143,7 @@ class ThreeDSecurePaymentActionFlowTest {
     fun abandonedChallenge_returnsThreeDSecureCanceled_thenRetryCompletes() = runFlow {
         graphQL.submitResponse = paymentAction("REQUIRES_CUSTOMER_ACTION", 1, authentication)
         graphQL.signalResponses += paymentAction("REQUIRES_CUSTOMER_ACTION", 2, challenge)
-        provider.challengeResult = ChallengeResult.Abandoned
+        provider.challengeResult = ChallengeResult.Abandoned()
 
         val canceled = assertResult<PaymentActionResult.ThreeDSecureCanceled>(submitForPaymentAction(card))
 
@@ -204,9 +208,6 @@ class ThreeDSecurePaymentActionFlowTest {
     @Ignore()
     @Test(timeout = TEST_TIMEOUT_MS)
     fun concurrentPaymentActions_signalUnderOwnAuthorization() = runBlocking {
-        // Two merchants/tokens run 3DS at the same time. Each fake only receives requests that carry
-        // its own fingerprint, so a signal sent under the wrong authorization would land in the wrong
-        // fake (or the default one) and fail the assertions below.
         val flows = listOf("A", "B").map { name ->
             val fingerprint = "fingerprint-$name-${UUID.randomUUID()}"
             val api = FakeGraphQLApi().apply {
