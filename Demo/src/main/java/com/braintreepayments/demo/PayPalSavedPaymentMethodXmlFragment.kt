@@ -57,6 +57,10 @@ class PayPalSavedPaymentMethodXmlFragment : BaseFragment() {
     private var styleConfig by mutableStateOf(PayPalSavedPaymentMethodStyleConfig())
     private var isStyleEditorOpen by mutableStateOf(false)
 
+    // Each Load uses a new view with a new id, since the view keeps the first client token it's initialized with.
+    // Kept across recreation, so an id, and the edit state saved under it, is never reused.
+    private var loadCount = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         vaultHelper = SavedPaymentMethodVaultHelper(this) { result ->
@@ -79,6 +83,8 @@ class PayPalSavedPaymentMethodXmlFragment : BaseFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         savedPaymentMethodView = view.findViewById(R.id.saved_payment_method_view)
+        loadCount = savedInstanceState?.getInt(KEY_LOAD_COUNT) ?: 0
+        if (loadCount > 0) savedPaymentMethodView.id = LOADED_VIEW_ID_BASE + loadCount
         nonceView = view.findViewById(R.id.nonce)
         createTransactionButton = view.findViewById(R.id.create_transaction)
         val clientTokenField = view.findViewById<EditText>(R.id.client_token)
@@ -93,6 +99,9 @@ class PayPalSavedPaymentMethodXmlFragment : BaseFragment() {
         vaultButton = view.findViewById(R.id.vault)
         vaultButton.setOnClickListener {
             vaultButton.showBusy(isBusy = true, VAULTING_TEXT, VAULT_TEXT)
+            // Hidden until Load: the vault's PayPalClient replaces the shared authorization with a token without a JWT.
+            loadedClientToken = null
+            savedPaymentMethodView.isVisible = false
             vaultHelper.start()
         }
 
@@ -114,6 +123,9 @@ class PayPalSavedPaymentMethodXmlFragment : BaseFragment() {
                     is FetchClientTokenResult.Success -> {
                         nonceView.isVisible = false
                         createTransactionButton.isVisible = false
+                        loadCount++
+                        savedPaymentMethodView =
+                            savedPaymentMethodView.replaceWithNewView(LOADED_VIEW_ID_BASE + loadCount)
                         load(it.clientToken, amount, currency)
                     }
                     is FetchClientTokenResult.Error -> handleError(it.error)
@@ -154,6 +166,7 @@ class PayPalSavedPaymentMethodXmlFragment : BaseFragment() {
         outState.putString(KEY_AMOUNT, loadedAmount)
         outState.putString(KEY_CURRENCY, loadedCurrency)
         outState.putSerializable(KEY_STYLE_CONFIG, styleConfig)
+        outState.putInt(KEY_LOAD_COUNT, loadCount)
     }
 
     private fun setUpStyleEditor(view: View) {
@@ -243,7 +256,26 @@ class PayPalSavedPaymentMethodXmlFragment : BaseFragment() {
         const val KEY_AMOUNT = "amount"
         const val KEY_CURRENCY = "currency"
         const val KEY_STYLE_CONFIG = "style_config"
+        const val KEY_LOAD_COUNT = "load_count"
+
+        // Above the ids View.generateViewId() hands out and below the app's resource ids.
+        const val LOADED_VIEW_ID_BASE = 0x00F00000
     }
+}
+
+// Puts a new view with the same layout and style, and the given id, in this one's place.
+@OptIn(ExperimentalBetaApi::class)
+private fun PayPalSavedPaymentMethodView.replaceWithNewView(newId: Int): PayPalSavedPaymentMethodView {
+    val parent = parent as ViewGroup
+    val index = parent.indexOfChild(this)
+    val newView = PayPalSavedPaymentMethodView(context).also {
+        it.id = newId
+        it.layoutParams = layoutParams
+        it.style = style
+    }
+    parent.removeViewAt(index)
+    parent.addView(newView, index)
+    return newView
 }
 
 // Disables the button and shows busyText while the action runs.

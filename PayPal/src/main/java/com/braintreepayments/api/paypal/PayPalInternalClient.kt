@@ -267,6 +267,6 @@ internal class PayPalInternalClient(
         private const val SETUP_BILLING_AGREEMENT_ENDPOINT = "paypal_hermes/setup_billing_agreement"
         private const val BYTES_PER_MB = 1024L * 1024L
         const val MISSING_PAYMENT_METHOD_ID_JWT_MESSAGE =
-            "The View/Edit Funding Instrument flow requires a client token with a payment method ID JWT."
+            "The client token is missing a payment method ID JWT. Generate it with a payment method ID."
     }
 }

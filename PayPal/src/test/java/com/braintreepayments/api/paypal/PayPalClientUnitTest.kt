@@ -696,6 +696,36 @@ class PayPalClientUnitTest {
         }
 
     @Test
+    fun `createPaymentAuthRequestForEditFi without a payment method ID JWT fails and sends tokenization failed`() =
+        runTest(testDispatcher) {
+            // The internal client checks the shared authorization when it builds the body, so one replaced by a
+            // token without a JWT after setup fails here.
+            val error = BraintreeException(PayPalInternalClient.MISSING_PAYMENT_METHOD_ID_JWT_MESSAGE)
+            val payPalInternalClient = MockkPayPalInternalClientBuilder().sendRequestError(error).build()
+            val braintreeClient = MockkBraintreeClientBuilder().configurationSuccess(payPalEnabledConfig).build()
+            val sut = testPaypalClient(braintreeClient, payPalInternalClient, testDispatcher, this)
+
+            sut.createPaymentAuthRequestForEditFi(
+                activity,
+                PayPalCheckoutRequest("1.00", true),
+                "button-session-id",
+                paymentAuthCallback
+            )
+            advanceUntilIdle()
+
+            val slot = slot<PayPalPaymentAuthRequest>()
+            verify { paymentAuthCallback.onPayPalPaymentAuthRequest(capture(slot)) }
+            assertEquals(error, (slot.captured as PayPalPaymentAuthRequest.Failure).error)
+            val params = AnalyticsEventParams(
+                isVaultRequest = false,
+                errorDescription = PayPalInternalClient.MISSING_PAYMENT_METHOD_ID_JWT_MESSAGE,
+                isEditFiFlow = true,
+                buttonSessionId = "button-session-id"
+            )
+            verify { braintreeClient.sendAnalyticsEvent(PayPalAnalytics.TOKENIZATION_FAILED, params, true) }
+        }
+
+    @Test
     fun `when createPaymentAuthRequestForEditFi is called, internal client sendRequest is invoked with that request`() = runTest(testDispatcher) {
         val payPalInternalClient = MockkPayPalInternalClientBuilder().build()
 

@@ -118,6 +118,9 @@ class PayPalSavedPaymentMethodComposeFragment : BaseFragment() {
             OutlinedButton(
                 onClick = {
                     isVaulting.value = true
+                    // Hidden while the vault runs: its PayPalClient replaces the SDK's shared authorization with a
+                    // token that has no payment method ID JWT, so the component can't edit until Load sets it up again.
+                    loadedClientToken = ""
                     vaultHelper.start()
                 },
                 enabled = !isVaulting.value,
