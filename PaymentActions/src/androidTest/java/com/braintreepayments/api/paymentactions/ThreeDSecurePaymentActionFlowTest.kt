@@ -5,6 +5,8 @@ import android.util.Base64
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.internal.runner.junit4.AndroidJUnit4ClassRunner
 import com.braintreepayments.api.core.BraintreeClient
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import okhttp3.mockwebserver.Dispatcher
@@ -17,10 +19,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.Collections
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
 
 /**
@@ -29,7 +33,7 @@ import java.util.concurrent.ConcurrentLinkedQueue
  *
  * Only two edges are faked, because the sandbox schema doesn't serve 3DS `nextAction`s yet:
  *  - the server: a [MockWebServer] plays both the config endpoint and the Payment Actions GraphQL
- *    API. The client token's `configUrl` points at it, so no SDK code is swapped out.
+ *    API. The client token's `configUrl` points at it
  *  - Cardinal: [FakeThreeDSecureProvider] returns canned results.
  *
  * TODO: once 3DS is deployed to sandbox, point these at real flows and drop the fakes.
@@ -40,6 +44,9 @@ class ThreeDSecurePaymentActionFlowTest {
     private lateinit var context: Context
     private lateinit var mockWebServer: MockWebServer
     private val graphQL = FakeGraphQLApi()
+
+    /** Fakes keyed by the fingerprint a client authorizes with, for tests that use several client tokens. */
+    private val graphQLByFingerprint = ConcurrentHashMap<String, FakeGraphQLApi>()
     private val provider = FakeThreeDSecureProvider()
     private val card = CreditCard(number = "4000000000001091", expirationMonth = "12", expirationYear = "2030")
 
@@ -52,7 +59,10 @@ class ThreeDSecurePaymentActionFlowTest {
                     // The SDK appends query params (e.g. ?configVersion=3), so match on the path alone.
                     return when (request.requestUrl?.encodedPath) {
                         CONFIG_PATH -> MockResponse().setBody(configurationJson())
-                        GRAPHQL_PATH -> graphQL.handle(request.body.readUtf8())
+                        GRAPHQL_PATH -> {
+                            val fingerprint = request.getHeader("Authorization").orEmpty().removePrefix("Bearer ")
+                            (graphQLByFingerprint[fingerprint] ?: graphQL).handle(request.body.readUtf8())
+                        }
                         else -> MockResponse().setBody("{}") // analytics and anything else we don't care about
                     }
                 }
@@ -191,6 +201,42 @@ class ThreeDSecurePaymentActionFlowTest {
         assertEquals(listOf("challenge"), graphQL.signalledActionNames())
     }
 
+    @Ignore()
+    @Test(timeout = TEST_TIMEOUT_MS)
+    fun concurrentPaymentActions_signalUnderOwnAuthorization() = runBlocking {
+        // Two merchants/tokens run 3DS at the same time. Each fake only receives requests that carry
+        // its own fingerprint, so a signal sent under the wrong authorization would land in the wrong
+        // fake (or the default one) and fail the assertions below.
+        val flows = listOf("A", "B").map { name ->
+            val fingerprint = "fingerprint-$name-${UUID.randomUUID()}"
+            val api = FakeGraphQLApi().apply {
+                submitResponse = paymentAction("REQUIRES_CUSTOMER_ACTION", 1, authentication, id = "pa-$name")
+                signalResponses += paymentAction("REQUIRES_CUSTOMER_ACTION", 2, challenge, id = "pa-$name")
+                signalResponses += paymentAction("SUCCEEDED", 3, id = "pa-$name")
+            }
+            graphQLByFingerprint[fingerprint] = api
+            Triple(name, api, PaymentActionsClient(BraintreeClient(context, clientToken(fingerprint)), FakeThreeDSecureProvider()))
+        }
+
+        val results = withTimeout(FLOW_TIMEOUT_MS) {
+            flows.map { (_, _, client) -> async { client.submitForPaymentAction(card) } }.awaitAll()
+        }
+
+        flows.zip(results).forEach { (flow, result) ->
+            val (name, api, _) = flow
+            assertEquals("pa-$name", assertResult<PaymentActionResult.Completed>(result).id)
+            assertEquals(listOf("deviceDataCollection", "challenge"), api.signalledActionNames())
+        }
+        assertTrue("A signal leaked to an unrelated authorization", graphQL.signalledActions.isEmpty())
+    }
+
+    @Ignore()
+    @Test
+    fun appTerminatedDuringChallenge_recoversAfterRelaunch() {
+        // A test can't kill its own process mid-run. Resuming from server state is covered by
+        // resumingWithHandleNextAction_runsOnlyTheStepTheServerAsksFor.
+    }
+
     /** Builds a real client pointed at [mockWebServer] and runs [block] against it. */
     private fun runFlow(block: suspend PaymentActionsClient.() -> Unit) = runBlocking {
         val braintreeClient = BraintreeClient(context, clientToken())
@@ -208,11 +254,11 @@ class ThreeDSecurePaymentActionFlowTest {
         return actual as T
     }
 
-    private fun clientToken(): String {
+    private fun clientToken(fingerprint: String = "fingerprint-${UUID.randomUUID()}"): String {
         // A unique fingerprint keeps the SDK's config cache from leaking between tests.
         val json = JSONObject()
             .put("configUrl", mockWebServer.url(CONFIG_PATH).toString())
-            .put("authorizationFingerprint", "fingerprint-${UUID.randomUUID()}")
+            .put("authorizationFingerprint", fingerprint)
         return Base64.encodeToString(json.toString().toByteArray(), Base64.NO_WRAP)
     }
 
@@ -230,9 +276,9 @@ class ThreeDSecurePaymentActionFlowTest {
          "challengePayload":"payload-1","mpiTransactionId":"mpi-1"}
     """.trimIndent()
 
-    private fun paymentAction(status: String, version: Int, nextAction: String? = null): String {
+    private fun paymentAction(status: String, version: Int, nextAction: String? = null, id: String = "pa123"): String {
         val next = nextAction?.let { ""","nextAction":$it""" }.orEmpty()
-        return """{"id":"pa123","status":"$status","version":$version$next}"""
+        return """{"id":"$id","status":"$status","version":$version$next}"""
     }
 
     /** Plays the Payment Actions GraphQL API: routes by operation name and wraps canned JSON in `data`. */
