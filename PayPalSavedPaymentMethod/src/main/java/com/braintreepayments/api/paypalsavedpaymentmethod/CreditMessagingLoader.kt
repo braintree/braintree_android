@@ -15,7 +15,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Fetches the Pay Later message and puts it in [state]. Only the latest [fetch] counts, so an older amount's message
- * can't land last. The message stays hidden after an edit, since the offer no longer applies.
+ * can't land last. The message stays hidden after an edit, since the offer no longer applies. Calls [onSettled] with
+ * why the message can't be shown, or `null` when it can.
  */
 @OptIn(ExperimentalBetaApi::class)
 // The client reports failures by throwing, so its calls catch Exception and rethrow cancellation, as CardClient does.
@@ -23,7 +24,8 @@ import kotlinx.coroutines.launch
 internal class CreditMessagingLoader(
     private val client: PayPalSavedPaymentMethodClient,
     private val state: MutableStateFlow<PayPalSavedPaymentMethodUiState>,
-    scope: CoroutineScope
+    scope: CoroutineScope,
+    private val onSettled: (failure: Exception?) -> Unit = {}
 ) {
 
     private data class Requested(val request: PayPalSavedPaymentMethodRequest, val showCreditMessaging: Boolean)
@@ -31,7 +33,7 @@ internal class CreditMessagingLoader(
     // The latest is replayed, so one asked for before the collector starts isn't lost.
     private val requests = MutableSharedFlow<Requested>(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
-    // The request whose message was loaded and is shown; null when none is.
+    // The request whose fetch last settled, loaded or failed; null when none has.
     private var loadedRequest: PayPalSavedPaymentMethodRequest? = null
 
     // The request whose message is being fetched; null when none is.
@@ -47,9 +49,12 @@ internal class CreditMessagingLoader(
         requests.tryEmit(Requested(request, showCreditMessaging))
     }
 
-    /** Like [fetch], but keeps a message already loaded or being fetched for [request] instead of fetching it again. */
+    /** Like [fetch], but keeps a message already shown or being fetched for [request] instead of fetching it again. */
     fun fetchIfNotShown(request: PayPalSavedPaymentMethodRequest, showCreditMessaging: Boolean) {
-        if (!showCreditMessaging || (request != loadedRequest && request != inFlightRequest)) {
+        // After an edit the message stays hidden, so there's nothing to fetch.
+        val isShown = request == loadedRequest &&
+            (state.value.creditMessaging is PayPalCreditMessagingDisplayState.Content || state.value.isEditCompleted)
+        if (!showCreditMessaging || (!isShown && request != inFlightRequest)) {
             fetch(request, showCreditMessaging)
         }
     }
@@ -61,17 +66,21 @@ internal class CreditMessagingLoader(
             // Nothing is shown any more, so turning the message back on fetches it.
             loadedRequest = null
             state.update { it.copy(creditMessaging = hidden) }
+            onSettled(null)
             return
         }
         val request = requested.request
+        // A retry of the request that last settled; why it can't be shown was already reported.
+        val isRetry = request == loadedRequest
         inFlightRequest = request
         val creditMessaging = try {
             client.fetchCreditPresentmentMessages(request.amount, request.currencyCode).toDisplayState()
         } catch (e: Exception) {
             if (e is CancellationException) throw e
-            // Hidden, and not recorded as loaded, so the next view that binds retries it.
-            loadedRequest = null
+            // Hidden, so the next view that binds retries it.
+            loadedRequest = request
             state.update { it.copy(creditMessaging = hidden) }
+            if (!isRetry) onSettled(e)
             return
         } finally {
             inFlightRequest = null
@@ -80,5 +89,9 @@ internal class CreditMessagingLoader(
         if (state.value.isEditCompleted) return
         loadedRequest = request
         state.update { it.copy(creditMessaging = creditMessaging) }
+        when {
+            creditMessaging is PayPalCreditMessagingDisplayState.Content -> onSettled(null)
+            !isRetry -> onSettled(PayPalSavedPaymentMethodException.MissingPreferredMessage())
+        }
     }
 }

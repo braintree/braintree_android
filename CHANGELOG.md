@@ -4,6 +4,10 @@
 
 * ThreeDSecure
   * Add `savedInstanceState` check to prevent orientation change bug that results in a failed challenge
+* PayPal
+  * Send `paypal:tokenize:handle-return:*` events with the `context_id` from the return URL, including when the return arrives through an Auth Tab
+  * Send `app_switch_url` on the `paypal:tokenize:handle-return:*` events from the return URL
+  * Send `is_edit_fi` (`false` outside the View/Edit FI flow) on the `paypal:tokenize:*` events
 * PayPalSavedPaymentMethod (BETA)
   * Add `PayPalSavedPaymentMethodView` Compose component that shows the buyer's saved PayPal funding instrument, with an optional Pay Later message, and lets the buyer change it in the PayPal paysheet
     * Requires the host activity to call `setIntent(intent)` in `onNewIntent`, so a return from PayPal isn't reported as a cancel (see [App Link setup](APP_LINK_SETUP.md#receive-the-return-in-a-running-activity))
