@@ -67,6 +67,9 @@ class SavedPaymentMethodVaultHelper(
         clearPendingRequest()
         val intent = fragment.requireActivity().intent
         val authResult = payPalLauncher.handleReturnToApp(PayPalPendingRequest.Started(pendingRequest), intent)
+        // Safe to clear whatever the result: this runs before the component's return in onResume, and the vault's
+        // pending request is cleared on the first resume after the vault, before Edit can be tapped, so it never
+        // takes an edit return.
         intent.data = null
         when {
             authResult is PayPalPaymentAuthResult.Success && authorization != null ->
