@@ -86,6 +86,7 @@ class PayPalSavedPaymentMethodViewModelUnitTest {
         every { activity.isFinishing } returns false
         every { activity.isDestroyed } returns false
         every { client.buttonSessionId } returns BUTTON_SESSION_ID
+        every { client.editPreconditionFailure() } returns null
         every { client.sendAnalyticsEvent(any(), any(), any()) } answers {
             events += firstArg<String>() to secondArg<AnalyticsEventParams>()
             if (!thirdArg<Boolean>()) queuedEvents += firstArg<String>()
@@ -883,6 +884,19 @@ class PayPalSavedPaymentMethodViewModelUnitTest {
         // Queued, so it's sent in the same batch as, and ahead of, paypal:tokenize:started.
         assertEquals(listOf(PayPalSavedPaymentMethodAnalytics.FUNDING_INSTRUMENT_EDIT_SELECTED), queuedEvents)
     }
+
+    @Test
+    fun `edit selected is sent now when the edit can't start, since no tokenize started follows`() =
+        runTest(dispatcher) {
+            every { client.editPreconditionFailure() } returns PayPalSavedPaymentMethodException.InvalidAuthorization()
+            coEvery { client.createEditFundingInstrumentAuthRequest(any(), any()) } returns
+                PayPalSavedPaymentMethodAuthRequest.Failure(PayPalSavedPaymentMethodException.InvalidAuthorization())
+
+            sut.startEdit(activity, launcher, CHECKOUT, hostLifecycle)
+
+            assertEquals(1, eventsNamed(PayPalSavedPaymentMethodAnalytics.FUNDING_INSTRUMENT_EDIT_SELECTED).size)
+            assertTrue(queuedEvents.isEmpty())
+        }
 
     @Test
     fun `tapping Learn more sends learn more selected with the presentment message type`() = runTest(dispatcher) {

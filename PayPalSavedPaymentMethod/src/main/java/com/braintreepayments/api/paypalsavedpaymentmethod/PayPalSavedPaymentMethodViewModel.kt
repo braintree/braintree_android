@@ -149,12 +149,12 @@ internal class PayPalSavedPaymentMethodViewModel(
         if (state.value.isEditing) return null
         val activity = context.findActivity() as? ComponentActivity
         // Queued when paypal:tokenize:started follows, so the two go out in one batch with this one first; sent on
-        // its own, the two separate requests can reach FPTI in either order. Without an activity nothing follows to
-        // send it, so it's sent now.
+        // its own, the two separate requests can reach FPTI in either order. Without an activity, or with an edit
+        // that can't start, nothing follows to send it, so it's sent now.
         client.sendAnalyticsEvent(
             PayPalSavedPaymentMethodAnalytics.FUNDING_INSTRUMENT_EDIT_SELECTED,
             shownPaymentMethod().savedMethodParams(),
-            sendImmediately = activity == null
+            sendImmediately = activity == null || client.editPreconditionFailure() != null
         )
         if (activity == null) return PayPalPendingRequest.Failure(BraintreeException(NO_COMPONENT_ACTIVITY_MESSAGE))
         _state.update { it.copy(isEditing = true) }

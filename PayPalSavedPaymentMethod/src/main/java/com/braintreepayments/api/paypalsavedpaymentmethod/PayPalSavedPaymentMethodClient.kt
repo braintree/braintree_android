@@ -83,19 +83,26 @@ internal class PayPalSavedPaymentMethodClient internal constructor(
         context: Context,
         payPalCheckoutRequest: PayPalCheckoutRequest
     ): PayPalSavedPaymentMethodAuthRequest {
-        val clientToken = merchantRepository.authorization as? ClientToken
-            ?: return PayPalSavedPaymentMethodAuthRequest.Failure(
-                PayPalSavedPaymentMethodException.InvalidAuthorization()
-            )
-        if (clientToken.paymentMethodIdJwt == null) {
-            return PayPalSavedPaymentMethodAuthRequest.Failure(
-                PayPalSavedPaymentMethodException.MissingPaymentMethodIdJwt()
-            )
-        }
+        editPreconditionFailure()?.let { return PayPalSavedPaymentMethodAuthRequest.Failure(it) }
         val request = payPalClient.createPaymentAuthRequestForEditFi(context, payPalCheckoutRequest, buttonSessionId)
         return when (request) {
             is PayPalPaymentAuthRequest.ReadyToLaunch -> PayPalSavedPaymentMethodAuthRequest.ReadyToLaunch(request)
             is PayPalPaymentAuthRequest.Failure -> PayPalSavedPaymentMethodAuthRequest.Failure(request.error)
+        }
+    }
+
+    /**
+     * Why an edit can't start, or `null` when it can: the authorization must be a client token that carries a payment
+     * method ID JWT. [createEditFundingInstrumentAuthRequest] fails with it before any request, so no
+     * `paypal:tokenize:started` follows.
+     */
+    fun editPreconditionFailure(): PayPalSavedPaymentMethodException? {
+        val clientToken = merchantRepository.authorization as? ClientToken
+            ?: return PayPalSavedPaymentMethodException.InvalidAuthorization()
+        return if (clientToken.paymentMethodIdJwt == null) {
+            PayPalSavedPaymentMethodException.MissingPaymentMethodIdJwt()
+        } else {
+            null
         }
     }
 

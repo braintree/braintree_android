@@ -429,6 +429,22 @@ class PayPalSavedPaymentMethodClientUnitTest {
         }
 
     @Test
+    fun `editPreconditionFailure is null for a client token with a JWT and names the failure otherwise`() {
+        val braintreeClient = mockk<BraintreeClient>(relaxed = true)
+
+        assertNull(PayPalSavedPaymentMethodClient(braintreeClient, payPalClient, clientTokenRepository)
+            .editPreconditionFailure())
+        assertIs<PayPalSavedPaymentMethodException.MissingPaymentMethodIdJwt>(
+            PayPalSavedPaymentMethodClient(braintreeClient, payPalClient, clientTokenWithoutJwtRepository)
+                .editPreconditionFailure()
+        )
+        assertIs<PayPalSavedPaymentMethodException.InvalidAuthorization>(
+            PayPalSavedPaymentMethodClient(braintreeClient, payPalClient, tokenizationKeyRepository)
+                .editPreconditionFailure()
+        )
+    }
+
+    @Test
     fun `both fetch types send the component's buttonSessionId`() = runTest {
         PayPalFundingInstrumentFetchType.entries.forEach { fetchType ->
             val braintreeClient = graphQLClient(INSTRUMENT_RESPONSE)
