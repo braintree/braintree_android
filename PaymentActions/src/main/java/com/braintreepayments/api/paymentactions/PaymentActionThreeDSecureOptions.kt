@@ -1,5 +1,7 @@
 package com.braintreepayments.api.paymentactions
 
+import java.util.Objects
+
 /**
  * Options for how the SDK presents the 3D Secure challenge during [PaymentActionsClient.handleNextAction].
  *
@@ -19,13 +21,24 @@ package com.braintreepayments.api.paymentactions
  *   an activity with `android:exported="true"` and no `android:permission`, so the other app can open it.
  *   Otherwise [PaymentActionsClient.handleNextAction] returns a [PaymentActionResult.Failure] with an
  *   [com.braintreepayments.api.core.InvalidArgumentException] before 3D Secure starts.
+ *
+ * Options, and the customizations they hold, are equal when all their values are equal.
  */
 class PaymentActionThreeDSecureOptions @JvmOverloads constructor(
     val uiType: PaymentActionThreeDSecureUiType = PaymentActionThreeDSecureUiType.BOTH,
     val renderTypes: List<PaymentActionThreeDSecureRenderType>? = null,
     val uiCustomization: PaymentActionThreeDSecureUiCustomization? = null,
     val requestorAppUrl: String? = null,
-)
+) {
+    override fun equals(other: Any?): Boolean =
+        other is PaymentActionThreeDSecureOptions &&
+            uiType == other.uiType &&
+            renderTypes == other.renderTypes &&
+            uiCustomization == other.uiCustomization &&
+            requestorAppUrl == other.requestorAppUrl
+
+    override fun hashCode(): Int = Objects.hash(uiType, renderTypes, uiCustomization, requestorAppUrl)
+}
 
 /**
  * The interfaces the device supports for displaying the 3D Secure challenge.
@@ -62,7 +75,16 @@ class PaymentActionThreeDSecureUiCustomization @JvmOverloads constructor(
     val labelCustomization: PaymentActionThreeDSecureLabelCustomization? = null,
     val textBoxCustomization: PaymentActionThreeDSecureTextBoxCustomization? = null,
     val toolbarCustomization: PaymentActionThreeDSecureToolbarCustomization? = null,
-)
+) {
+    override fun equals(other: Any?): Boolean =
+        other is PaymentActionThreeDSecureUiCustomization &&
+            buttonCustomizations == other.buttonCustomizations &&
+            labelCustomization == other.labelCustomization &&
+            textBoxCustomization == other.textBoxCustomization &&
+            toolbarCustomization == other.toolbarCustomization
+
+    override fun hashCode(): Int = Objects.hash(buttonCustomizations, labelCustomization, textBoxCustomization, toolbarCustomization)
+}
 
 /**
  * The buttons on the 3D Secure challenge screens that can be customized.
@@ -91,7 +113,17 @@ class PaymentActionThreeDSecureButtonCustomization @JvmOverloads constructor(
     val textFontSize: Int = 0,
     val backgroundColor: String? = null,
     val cornerRadius: Int = 0,
-)
+) {
+    override fun equals(other: Any?): Boolean =
+        other is PaymentActionThreeDSecureButtonCustomization &&
+            textFontName == other.textFontName &&
+            textColor == other.textColor &&
+            textFontSize == other.textFontSize &&
+            backgroundColor == other.backgroundColor &&
+            cornerRadius == other.cornerRadius
+
+    override fun hashCode(): Int = Objects.hash(textFontName, textColor, textFontSize, backgroundColor, cornerRadius)
+}
 
 /**
  * Label customization for the 3D Secure challenge screens. Colors are hex codes, such as "#999999". A
@@ -111,7 +143,18 @@ class PaymentActionThreeDSecureLabelCustomization @JvmOverloads constructor(
     val headingTextColor: String? = null,
     val headingTextFontName: String? = null,
     val headingTextFontSize: Int = 0,
-)
+) {
+    override fun equals(other: Any?): Boolean =
+        other is PaymentActionThreeDSecureLabelCustomization &&
+            textFontName == other.textFontName &&
+            textColor == other.textColor &&
+            textFontSize == other.textFontSize &&
+            headingTextColor == other.headingTextColor &&
+            headingTextFontName == other.headingTextFontName &&
+            headingTextFontSize == other.headingTextFontSize
+
+    override fun hashCode(): Int = Objects.hash(textFontName, textColor, textFontSize, headingTextColor, headingTextFontName, headingTextFontSize)
+}
 
 /**
  * Text box customization for the 3D Secure challenge screens. Colors are hex codes, such as "#999999". A
@@ -131,7 +174,18 @@ class PaymentActionThreeDSecureTextBoxCustomization @JvmOverloads constructor(
     val borderWidth: Int = 0,
     val borderColor: String? = null,
     val cornerRadius: Int = 0,
-)
+) {
+    override fun equals(other: Any?): Boolean =
+        other is PaymentActionThreeDSecureTextBoxCustomization &&
+            textFontName == other.textFontName &&
+            textColor == other.textColor &&
+            textFontSize == other.textFontSize &&
+            borderWidth == other.borderWidth &&
+            borderColor == other.borderColor &&
+            cornerRadius == other.cornerRadius
+
+    override fun hashCode(): Int = Objects.hash(textFontName, textColor, textFontSize, borderWidth, borderColor, cornerRadius)
+}
 
 /**
  * Toolbar customization for the 3D Secure challenge screens. Colors are hex codes, such as "#999999". A
@@ -151,4 +205,15 @@ class PaymentActionThreeDSecureToolbarCustomization @JvmOverloads constructor(
     val backgroundColor: String? = null,
     val headerText: String? = null,
     val buttonText: String? = null,
-)
+) {
+    override fun equals(other: Any?): Boolean =
+        other is PaymentActionThreeDSecureToolbarCustomization &&
+            textFontName == other.textFontName &&
+            textColor == other.textColor &&
+            textFontSize == other.textFontSize &&
+            backgroundColor == other.backgroundColor &&
+            headerText == other.headerText &&
+            buttonText == other.buttonText
+
+    override fun hashCode(): Int = Objects.hash(textFontName, textColor, textFontSize, backgroundColor, headerText, buttonText)
+}

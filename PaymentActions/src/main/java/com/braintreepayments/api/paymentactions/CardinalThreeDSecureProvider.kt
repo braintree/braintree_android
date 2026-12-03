@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import androidx.annotation.VisibleForTesting
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import com.braintreepayments.api.core.BraintreeClient
@@ -40,7 +41,8 @@ import kotlin.time.Duration.Companion.minutes
  *
  * Cardinal on Android is a process-wide singleton. [collectDeviceData] starts a new Cardinal session and
  * [presentChallenge] continues on it, as the legacy flow does. [presentChallenge] sets Cardinal up again
- * only when this provider has no session in this process, e.g. after process death.
+ * only when this process has no session set up with equal launch options, e.g. after process death, and
+ * cleans Cardinal up once the challenge ends.
  *
  * @param launchOptions the merchant's options for presenting the challenge, applied at every setup.
  * @param createObserver replaced in tests; the real constructor needs a set-up Cardinal SDK.
@@ -55,22 +57,23 @@ internal class CardinalThreeDSecureProvider(
         ::CardinalChallengeObserver,
 ) : ThreeDSecureProvider, ChallengeRegistrar {
 
-    /** Whether the live Cardinal session in this process is one this provider set up. */
-    @Volatile
-    private var hasSession = false
-
     override suspend fun collectDeviceData(): DeviceDataResult = setUp()
 
     override suspend fun presentChallenge(transactionId: String, payload: String): ChallengeResult {
-        // Continue on the device data session. Without one (e.g. after process death), cca_continue throws, so set Cardinal up first.
-        if (!hasSession) {
+        // Continue on the device data session. Without one (e.g. after process death), cca_continue throws, so set
+        // Cardinal up first. Also set it up when the session has other options, so these options apply.
+        if (sessionOptions != launchOptions) {
             val setup = setUp()
             if (setup is DeviceDataResult.Failed) return ChallengeResult.Failed(setup.error)
         }
-        val result = challengeCoordinator.startChallenge(transactionId, payload, this)
-        // The session may be gone (e.g. another module called Cardinal.cleanup()), so set up again next time.
-        if (result is ChallengeResult.Failed) hasSession = false
-        return result
+        try {
+            return challengeCoordinator.startChallenge(transactionId, payload, this)
+        } finally {
+            // Release Cardinal after every outcome. This drops its references to the
+            // observer and the shell Activity. The next challenge sets Cardinal up again.
+            sessionOptions = null
+            Cardinal.getInstance().cleanup()
+        }
     }
 
     override fun register(activity: FragmentActivity, onResult: (ChallengeResult) -> Unit): ChallengeStarter {
@@ -125,9 +128,9 @@ internal class CardinalThreeDSecureProvider(
 
         return try {
             // A new setup replaces any earlier session; there's no session until this one completes.
-            hasSession = false
+            sessionOptions = null
             Cardinal.getInstance().configure(appContext, parameters)
-            setUpSession(jwt).also { hasSession = it is DeviceDataResult.Collected }
+            setUpSession(jwt).also { if (it is DeviceDataResult.Collected) sessionOptions = launchOptions }
         } catch (error: RuntimeException) {
             if (error is CancellationException) throw error
             DeviceDataResult.Failed(BraintreeException(cardinalSetupErrorMessage(error), error))
@@ -202,6 +205,15 @@ internal class CardinalThreeDSecureProvider(
     }
 
     companion object {
+        /**
+         * The launch options of the Cardinal session this SDK set up in this process, or `null` if there is
+         * none. Process-wide, like Cardinal's session, so a provider built for a recreated Activity with
+         * equal options continues on the device data session.
+         */
+        @Volatile
+        @VisibleForTesting
+        internal var sessionOptions: PaymentActionThreeDSecureOptions? = null
+
         private const val PRODUCTION_ENVIRONMENT = "production"
         internal const val REQUEST_TIMEOUT_MS = 8_000
 

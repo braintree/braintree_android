@@ -57,6 +57,8 @@ class CardinalThreeDSecureProviderLaunchOptionsUnitTest {
     fun setUp() {
         mockkStatic(Cardinal::class)
         every { Cardinal.getInstance() } returns cardinal
+        // Each test starts as a new process
+        CardinalThreeDSecureProvider.sessionOptions = null
         every { cardinal.configure(any(), capture(configured)) } just Runs
         every { cardinal.init(any(), any<CardinalInitService>()) } answers {
             secondArg<CardinalInitService>().onSetupCompleted("df-ref")
@@ -66,6 +68,7 @@ class CardinalThreeDSecureProviderLaunchOptionsUnitTest {
     @After
     fun tearDown() {
         unmockkStatic(Cardinal::class)
+        CardinalThreeDSecureProvider.sessionOptions = null
     }
 
     private fun buildSut(options: PaymentActionThreeDSecureOptions) = CardinalThreeDSecureProvider(
@@ -375,6 +378,19 @@ class CardinalThreeDSecureProviderLaunchOptionsUnitTest {
         val error = assertIs<InvalidArgumentException>(assertIs<DeviceDataResult.Failed>(result).error)
         assertEquals(CardinalThreeDSecureProvider.requestorAppUrlNotHandledMessage(REQUESTOR_APP_URL), error.message)
         assertTrue(configured.isEmpty())
+    }
+
+    @Test
+    fun `a challenge through a provider with other options validates its own requestor app URL`() = runTest {
+        // Another client set up the session with options that pass validation.
+        configureWith(PaymentActionThreeDSecureOptions())
+        val sut = buildSut(PaymentActionThreeDSecureOptions(requestorAppUrl = REQUESTOR_APP_URL))
+
+        val result = sut.presentChallenge("mpi-tx-id", "challenge-payload")
+
+        val error = assertIs<InvalidArgumentException>(assertIs<ChallengeResult.Failed>(result).error)
+        assertEquals(CardinalThreeDSecureProvider.requestorAppUrlNotHandledMessage(REQUESTOR_APP_URL), error.message)
+        assertEquals(1, configured.size)
     }
 
     @Test
