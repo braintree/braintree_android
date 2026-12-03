@@ -42,12 +42,24 @@ internal sealed class DeviceDataResult {
 /** Outcome of [ThreeDSecureProvider.presentChallenge]. */
 internal sealed class ChallengeResult {
 
-    /** A verdict for the server to decide on, including a failed authentication. */
-    data class Completed(val serverJwt: String) : ChallengeResult()
+    /**
+     * A verdict for the server to decide on, including a failed authentication.
+     *
+     * @param isAuthenticated false when the provider reported a failed authentication
+     */
+    data class Completed(val serverJwt: String, val isAuthenticated: Boolean = true) : ChallengeResult()
 
-    /** The customer left before a verdict. The server wasn't signaled. */
-    data object Abandoned : ChallengeResult()
+    /**
+     * The customer left before a verdict. The server wasn't signaled.
+     *
+     * @param isTimedOut true when the provider reported a timeout rather than a cancel
+     */
+    data class Abandoned(val isTimedOut: Boolean = false) : ChallengeResult()
 
-    /** The challenge couldn't be shown, or the provider reported an error. */
-    data class Failed(val error: Exception) : ChallengeResult()
+    /**
+     * The challenge couldn't be shown, or the provider reported an error.
+     *
+     * @param is3DSError true when the 3D Secure provider reported an error during the challenge.
+     */
+    data class Failed(val error: Exception, val is3DSError: Boolean = false) : ChallengeResult()
 }

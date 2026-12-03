@@ -99,7 +99,7 @@ class ChallengeCoordinatorUnitTest {
         onShellStarted = { challenge ->
             registered = challenge
             challenge.attach()
-            challenge.complete(ChallengeResult.Abandoned)
+            challenge.complete(ChallengeResult.Abandoned())
         }
 
         startChallenge()
@@ -112,7 +112,7 @@ class ChallengeCoordinatorUnitTest {
 
     @Test
     fun `present starts the shell from the application context as a new task`() = runTest {
-        shellReporting(ChallengeResult.Abandoned)
+        shellReporting(ChallengeResult.Abandoned())
 
         startChallenge()
 
@@ -137,7 +137,7 @@ class ChallengeCoordinatorUnitTest {
 
     @Test
     fun `present unregisters the challenge once it ends`() = runTest {
-        shellReporting(ChallengeResult.Abandoned)
+        shellReporting(ChallengeResult.Abandoned())
 
         startChallenge()
 

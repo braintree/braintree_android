@@ -180,7 +180,7 @@ class ChallengeShellActivityUnitTest {
         controller.get().finish()
         controller.pause().stop().destroy()
 
-        assertSame(ChallengeResult.Abandoned, challenge.outcome())
+        assertEquals(ChallengeResult.Abandoned(), challenge.outcome())
     }
 
     @Test
@@ -194,7 +194,7 @@ class ChallengeShellActivityUnitTest {
         controller.destroy()
 
         assertTrue(registrar.starts.isEmpty())
-        assertSame(ChallengeResult.Abandoned, challenge.outcome())
+        assertEquals(ChallengeResult.Abandoned(), challenge.outcome())
     }
 
     @Test

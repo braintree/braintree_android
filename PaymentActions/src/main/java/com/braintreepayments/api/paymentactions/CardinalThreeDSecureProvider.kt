@@ -264,14 +264,16 @@ internal class CardinalThreeDSecureProvider(
                 if (serverJwt.isNullOrEmpty()) {
                     ChallengeResult.Failed(BraintreeException(MISSING_SERVER_JWT_MESSAGE))
                 } else {
-                    ChallengeResult.Completed(serverJwt)
+                    ChallengeResult.Completed(serverJwt, isAuthenticated = actionCode != CardinalActionCode.FAILURE)
                 }
 
             // A back press reports CANCEL or TIMEOUT depending on the device.
-            CardinalActionCode.CANCEL, CardinalActionCode.TIMEOUT -> ChallengeResult.Abandoned
+            CardinalActionCode.CANCEL -> ChallengeResult.Abandoned()
+            CardinalActionCode.TIMEOUT -> ChallengeResult.Abandoned(isTimedOut = true)
 
             CardinalActionCode.ERROR -> ChallengeResult.Failed(
-                BraintreeException(errorDescription?.takeIf { it.isNotBlank() } ?: CHALLENGE_ERROR_MESSAGE)
+                BraintreeException(errorDescription?.takeIf { it.isNotBlank() } ?: CHALLENGE_ERROR_MESSAGE),
+                is3DSError = true,
             )
 
             else -> ChallengeResult.Failed(BraintreeException("$UNRECOGNIZED_ACTION_CODE_MESSAGE $actionCode"))

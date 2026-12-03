@@ -1,9 +1,15 @@
 package com.braintreepayments.api.paymentactions
 
+import com.braintreepayments.api.core.AnalyticsEventParams
+import com.braintreepayments.api.core.BraintreeClient
 import com.braintreepayments.api.core.BraintreeException
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
+import io.mockk.just
 import io.mockk.mockk
+import io.mockk.runs
+import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.currentTime
@@ -11,8 +17,10 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import java.io.IOException
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class NextActionHandlerUnitTest {
@@ -20,7 +28,15 @@ class NextActionHandlerUnitTest {
     private val testDispatcher = StandardTestDispatcher()
     private val service = mockk<PaymentActionsService>()
     private val threeDSecureProvider = mockk<ThreeDSecureProvider>()
-    private val sut = NextActionHandler(service, threeDSecureProvider)
+    private val braintreeClient = mockk<BraintreeClient>()
+    private val sut = NextActionHandler(service, threeDSecureProvider, braintreeClient)
+
+    /** Names of every analytics event sent, in order. */
+    private val sentEvents = mutableListOf<String>()
+
+    init {
+        every { braintreeClient.sendAnalyticsEvent(capture(sentEvents), any(), any()) } just runs
+    }
 
     private fun success(
         status: PaymentActionStatus,
@@ -96,7 +112,7 @@ class NextActionHandlerUnitTest {
             val service = mockk<PaymentActionsService>()
             coEvery { service.getPaymentAction() } returns success(status)
 
-            NextActionHandler(service, threeDSecureProvider).handle()
+            NextActionHandler(service, threeDSecureProvider, braintreeClient).handle()
 
             coVerify(exactly = 1) { service.getPaymentAction() }
         }
@@ -262,7 +278,7 @@ class NextActionHandlerUnitTest {
                 coEvery { service.getPaymentAction() } returns
                     success(PaymentActionStatus.REQUIRES_CUSTOMER_ACTION, nextAction = nextAction)
 
-                val result = NextActionHandler(service, threeDSecureProvider).handle()
+                val result = NextActionHandler(service, threeDSecureProvider, braintreeClient).handle()
 
                 assertEquals("pa123", assertIs<PaymentActionResult.CustomerActionRequired>(result).id)
                 coVerify(exactly = 1) { service.getPaymentAction() }
@@ -505,7 +521,7 @@ class NextActionHandlerUnitTest {
     fun `handle with an abandoned challenge returns ThreeDSecureCanceled without signaling`() =
         runTest(testDispatcher) {
             coEvery { service.getPaymentAction() } returns requiresChallenge()
-            coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns ChallengeResult.Abandoned
+            coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns ChallengeResult.Abandoned()
 
             val result = sut.handle()
 
@@ -518,7 +534,7 @@ class NextActionHandlerUnitTest {
         runTest(testDispatcher) {
             coEvery { service.getPaymentAction() } returns requiresChallenge()
             coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returnsMany listOf(
-                ChallengeResult.Abandoned,
+                ChallengeResult.Abandoned(),
                 ChallengeResult.Completed("server-jwt"),
             )
             coEvery { service.signalCustomerActionComplete(challengeSignal) } returns
@@ -584,4 +600,159 @@ class NextActionHandlerUnitTest {
             coVerify(exactly = 1) { threeDSecureProvider.presentChallenge(any(), any()) }
             coVerify(exactly = 1) { service.signalCustomerActionComplete(challengeSignal) }
         }
+
+    @Test
+    fun `handle sends no analytics when the call never reaches a 3D Secure step`() = runTest(testDispatcher) {
+        handleFetched(PaymentActionStatus.READY_FOR_CONFIRMATION)
+
+        assertEquals(emptyList(), sentEvents)
+        assertFalse(sut.didStartThreeDSecure)
+    }
+
+    @Test
+    fun `handle sends verify started once, then the device data and challenge events`() =
+        runTest(testDispatcher) {
+            coEvery { service.getPaymentAction() } returns requiresDeviceData()
+            stubDeviceDataCollected()
+            coEvery { service.signalCustomerActionComplete(ddcSignal) } returns requiresChallenge()
+            stubChallengeCompleted()
+            coEvery { service.signalCustomerActionComplete(challengeSignal) } returns
+                success(PaymentActionStatus.READY_FOR_CONFIRMATION)
+
+            sut.handle()
+
+            assertEquals(
+                listOf(
+                    PaymentActionsAnalytics.VERIFY_STARTED,
+                    PaymentActionsAnalytics.DEVICE_DATA_COLLECTION_STARTED,
+                    PaymentActionsAnalytics.DEVICE_DATA_COLLECTION_SUCCEEDED,
+                    PaymentActionsAnalytics.CHALLENGE_SUCCEEDED,
+                ),
+                sentEvents,
+            )
+            assertTrue(sut.didStartThreeDSecure)
+        }
+
+    @Test
+    fun `handle sends device data collection failed with the error`() = runTest(testDispatcher) {
+        coEvery { service.getPaymentAction() } returns requiresDeviceData()
+        coEvery { threeDSecureProvider.collectDeviceData() } returns
+            DeviceDataResult.Failed(BraintreeException("setup failed"))
+
+        sut.handle()
+
+        assertEquals(
+            listOf(
+                PaymentActionsAnalytics.VERIFY_STARTED,
+                PaymentActionsAnalytics.DEVICE_DATA_COLLECTION_STARTED,
+                PaymentActionsAnalytics.DEVICE_DATA_COLLECTION_FAILED,
+            ),
+            sentEvents,
+        )
+        verify {
+            braintreeClient.sendAnalyticsEvent(
+                PaymentActionsAnalytics.DEVICE_DATA_COLLECTION_FAILED,
+                AnalyticsEventParams(errorDescription = "setup failed"),
+            )
+        }
+    }
+
+    @Test
+    fun `handle sends challenge failed for a failed authentication and still signals the server`() =
+        runTest(testDispatcher) {
+            coEvery { service.getPaymentAction() } returns requiresChallenge()
+            coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns
+                ChallengeResult.Completed("server-jwt", isAuthenticated = false)
+            coEvery { service.signalCustomerActionComplete(challengeSignal) } returns
+                success(PaymentActionStatus.READY_FOR_CONFIRMATION)
+
+            sut.handle()
+
+            assertEquals(
+                listOf(PaymentActionsAnalytics.VERIFY_STARTED, PaymentActionsAnalytics.CHALLENGE_FAILED),
+                sentEvents,
+            )
+            coVerify(exactly = 1) { service.signalCustomerActionComplete(challengeSignal) }
+        }
+
+    @Test
+    fun `handle sends verify canceled and no challenge event for an abandoned challenge`() =
+        runTest(testDispatcher) {
+            coEvery { service.getPaymentAction() } returns requiresChallenge()
+            coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns ChallengeResult.Abandoned()
+
+            sut.handle()
+
+            assertEquals(
+                listOf(PaymentActionsAnalytics.VERIFY_STARTED, PaymentActionsAnalytics.VERIFY_CANCELED),
+                sentEvents,
+            )
+        }
+
+    @Test
+    fun `handle sends verify failed with the timeout message for a timed-out challenge`() =
+        runTest(testDispatcher) {
+            coEvery { service.getPaymentAction() } returns requiresChallenge()
+            coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns
+                ChallengeResult.Abandoned(isTimedOut = true)
+
+            val result = sut.handle()
+
+            assertIs<PaymentActionResult.ThreeDSecureCanceled>(result)
+            assertEquals(
+                listOf(PaymentActionsAnalytics.VERIFY_STARTED, PaymentActionsAnalytics.VERIFY_FAILED),
+                sentEvents,
+            )
+            verify {
+                braintreeClient.sendAnalyticsEvent(
+                    PaymentActionsAnalytics.VERIFY_FAILED,
+                    AnalyticsEventParams(errorDescription = ChallengeCoordinator.CHALLENGE_TIMED_OUT_MESSAGE),
+                )
+            }
+        }
+
+    @Test
+    fun `handle sends challenge failed with the error for a 3DS error`() = runTest(testDispatcher) {
+        coEvery { service.getPaymentAction() } returns requiresChallenge()
+        coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns
+            ChallengeResult.Failed(BraintreeException("Invalid transition"), is3DSError = true)
+
+        sut.handle()
+
+        assertEquals(
+            listOf(PaymentActionsAnalytics.VERIFY_STARTED, PaymentActionsAnalytics.CHALLENGE_FAILED),
+            sentEvents,
+        )
+        verify {
+            braintreeClient.sendAnalyticsEvent(
+                PaymentActionsAnalytics.CHALLENGE_FAILED,
+                AnalyticsEventParams(errorDescription = "Invalid transition"),
+            )
+        }
+    }
+
+    @Test
+    fun `handle sends no challenge event when the challenge can't be shown`() = runTest(testDispatcher) {
+        coEvery { service.getPaymentAction() } returns requiresChallenge()
+        coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns
+            ChallengeResult.Failed(BraintreeException("shell launch failed"))
+
+        sut.handle()
+
+        assertEquals(listOf(PaymentActionsAnalytics.VERIFY_STARTED), sentEvents)
+    }
+
+    @Test
+    fun `handle resets didStartThreeDSecure at the start of each call`() = runTest(testDispatcher) {
+        coEvery { service.getPaymentAction() } returnsMany listOf(
+            requiresChallenge(),
+            success(PaymentActionStatus.SUCCEEDED),
+        )
+        coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns ChallengeResult.Abandoned()
+
+        sut.handle()
+        sut.handle()
+
+        assertFalse(sut.didStartThreeDSecure)
+    }
 }

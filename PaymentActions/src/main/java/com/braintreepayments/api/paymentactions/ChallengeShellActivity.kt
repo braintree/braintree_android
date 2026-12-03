@@ -78,7 +78,7 @@ internal class ChallengeShellActivity : AppCompatActivity() {
         super.onDestroy()
         // Finishing without a verdict (back press, task cleared) means the customer left.
         if (isFinishing && !isChangingConfigurations) {
-            pendingChallenge?.complete(ChallengeResult.Abandoned)
+            pendingChallenge?.complete(ChallengeResult.Abandoned())
         }
     }
 
