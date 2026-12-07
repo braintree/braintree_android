@@ -179,7 +179,7 @@ internal class PaymentActionsService(
         return PaymentAction(
             id = getString(ID_KEY),
             status = getString(STATUS_KEY).toPaymentActionStatus(),
-            version = if (has(VERSION_KEY) && !isNull(VERSION_KEY)) getInt(VERSION_KEY) else null,
+            version = Json.optString(this, VERSION_KEY, null),
             nextAction = optJSONObject(NEXT_ACTION_KEY)?.toNextAction(),
         )
     }
@@ -192,7 +192,6 @@ internal class PaymentActionsService(
             PaymentActionsGraphQLConstants.TypeNames.THREE_D_SECURE_CHALLENGE ->
                 NextAction.ThreeDSecureChallenge(
                     acsUrl = getString(ACS_URL_KEY),
-                    acsRenderingType = optString(ACS_RENDERING_TYPE_KEY).takeIf { it.isNotEmpty() },
                     challengePayload = getString(CHALLENGE_PAYLOAD_KEY),
                     mpiTransactionId = Json.optString(this, MPI_TRANSACTION_ID_KEY, null),
                 )
@@ -221,7 +220,6 @@ internal class PaymentActionsService(
         private const val TYPENAME_KEY = "__typename"
         private const val BIN_KEY = "bin"
         private const val ACS_URL_KEY = "acsUrl"
-        private const val ACS_RENDERING_TYPE_KEY = "acsRenderingType"
         private const val CHALLENGE_PAYLOAD_KEY = "challengePayload"
         private const val MPI_TRANSACTION_ID_KEY = "mpiTransactionId"
     }

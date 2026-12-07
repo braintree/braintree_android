@@ -222,7 +222,6 @@ class PaymentActionsClientUnitTest {
                     status = PaymentActionStatus.REQUIRES_CUSTOMER_ACTION,
                     nextAction = NextAction.ThreeDSecureChallenge(
                         acsUrl = "https://acs.example.com",
-                        acsRenderingType = null,
                         challengePayload = "challenge-payload",
                         mpiTransactionId = "mpi-tx-id",
                     ),
@@ -251,7 +250,6 @@ class PaymentActionsClientUnitTest {
                     status = PaymentActionStatus.REQUIRES_CUSTOMER_ACTION,
                     nextAction = NextAction.ThreeDSecureChallenge(
                         acsUrl = "https://acs.example.com",
-                        acsRenderingType = null,
                         challengePayload = "challenge-payload",
                         mpiTransactionId = "mpi-tx-id",
                     ),
@@ -411,7 +409,6 @@ class PaymentActionsClientUnitTest {
             status = PaymentActionStatus.REQUIRES_CUSTOMER_ACTION,
             nextAction = NextAction.ThreeDSecureChallenge(
                 acsUrl = "https://acs.example.com",
-                acsRenderingType = null,
                 challengePayload = "challenge-payload",
                 mpiTransactionId = "mpi-tx-id",
             ),

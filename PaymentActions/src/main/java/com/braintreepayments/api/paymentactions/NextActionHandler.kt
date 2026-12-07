@@ -52,7 +52,6 @@ internal class NextActionHandler(
     @Suppress("ReturnCount")
     suspend fun handle(serviceResult: PaymentActionServiceResult? = null): PaymentActionResult {
         didStartThreeDSecure = false
-        var lastVersion: Int? = null
         var processingAttempts = 0
         var deviceDataCollected = false
         var challengePresented = false
@@ -64,12 +63,8 @@ internal class NextActionHandler(
                 is PaymentActionServiceResult.Failure -> return PaymentActionResult.Failure(result.error)
             }
 
-            // last version increases when modified on the backend, or stays the same if unchanged, it should never decrease
-            if (isVersionAnomaly(lastVersion, paymentAction.version)) {
-                return PaymentActionResult.Failure(BraintreeException(VERSION_ANOMALY_MESSAGE))
-            }
-
-            lastVersion = paymentAction.version ?: lastVersion
+            // TODO: The version anomaly check is intentionally skipped. The schema defines `version`
+            //  as a String, so it can't be compared numerically; the check needs to be redesigned before it is re-enabled.
 
             when (paymentAction.status) {
                 PaymentActionStatus.PROCESSING -> {
@@ -198,18 +193,9 @@ internal class NextActionHandler(
         class Stop(val result: PaymentActionResult) : CustomerActionOutcome()
     }
 
-    /**
-     * A version should never decrease within a single drive loop; if it does, the response is stale
-     * or out of order. Equal or missing versions are expected (e.g. repeated `PROCESSING` fetches).
-     */
-    private fun isVersionAnomaly(lastVersion: Int?, version: Int?): Boolean =
-        lastVersion != null && version != null && version < lastVersion
-
     companion object {
         internal const val MAX_PROCESSING_ATTEMPTS = 3
         internal val PROCESSING_RETRY_DELAY: Duration = 1.seconds
-        internal const val VERSION_ANOMALY_MESSAGE =
-            "Payment Action version decreased between fetches during handleNextAction."
         internal const val MISSING_MPI_TRANSACTION_ID_MESSAGE =
             "The 3D Secure challenge is missing its required mpiTransactionId."
     }

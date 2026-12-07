@@ -40,10 +40,9 @@ class NextActionHandlerUnitTest {
 
     private fun success(
         status: PaymentActionStatus,
-        version: Int? = null,
         nextAction: NextAction? = null,
     ) = PaymentActionServiceResult.Success(
-        PaymentAction(id = "pa123", status = status, version = version, nextAction = nextAction)
+        PaymentAction(id = "pa123", status = status, nextAction = nextAction)
     )
 
     /** Runs [NextActionHandler.handle] with a single fetch that returns [status]. */
@@ -159,17 +158,6 @@ class NextActionHandlerUnitTest {
         coVerify(exactly = NextActionHandler.MAX_PROCESSING_ATTEMPTS - 1) { service.getPaymentAction() }
     }
 
-    @Test
-    fun `handle detects a version decrease between the passed-in result and the first fetch`() =
-        runTest(testDispatcher) {
-            coEvery { service.getPaymentAction() } returns success(PaymentActionStatus.SUCCEEDED, version = 1)
-
-            val result = sut.handle(success(PaymentActionStatus.PROCESSING, version = 2))
-
-            val error = assertIs<BraintreeException>(assertIs<PaymentActionResult.Failure>(result).error)
-            assertEquals(NextActionHandler.VERSION_ANOMALY_MESSAGE, error.message)
-        }
-
     // endregion
 
     @Test
@@ -199,71 +187,6 @@ class NextActionHandlerUnitTest {
             val expectedDelay =
                 (NextActionHandler.MAX_PROCESSING_ATTEMPTS - 1) * NextActionHandler.PROCESSING_RETRY_DELAY.inWholeMilliseconds
             assertEquals(expectedDelay, currentTime)
-        }
-
-    @Test
-    fun `handle with an increasing version across fetches does not fail`() = runTest(testDispatcher) {
-        coEvery { service.getPaymentAction() } returnsMany listOf(
-            success(PaymentActionStatus.PROCESSING, version = 1),
-            success(PaymentActionStatus.SUCCEEDED, version = 2),
-        )
-
-        val result = sut.handle()
-
-        assertIs<PaymentActionResult.Completed>(result)
-    }
-
-    @Test
-    fun `handle with an unchanged version across PROCESSING fetches does not fail`() = runTest(testDispatcher) {
-        coEvery { service.getPaymentAction() } returnsMany listOf(
-            success(PaymentActionStatus.PROCESSING, version = 3),
-            success(PaymentActionStatus.PROCESSING, version = 3),
-            success(PaymentActionStatus.SUCCEEDED, version = 3),
-        )
-
-        val result = sut.handle()
-
-        assertIs<PaymentActionResult.Completed>(result)
-    }
-
-    @Test
-    fun `handle with a missing version does not fail`() = runTest(testDispatcher) {
-        coEvery { service.getPaymentAction() } returnsMany listOf(
-            success(PaymentActionStatus.PROCESSING, version = 2),
-            success(PaymentActionStatus.SUCCEEDED, version = null),
-        )
-
-        val result = sut.handle()
-
-        assertIs<PaymentActionResult.Completed>(result)
-    }
-
-    @Test
-    fun `handle with a decreasing version returns Failure with a BraintreeException`() = runTest(testDispatcher) {
-        coEvery { service.getPaymentAction() } returnsMany listOf(
-            success(PaymentActionStatus.PROCESSING, version = 2),
-            success(PaymentActionStatus.SUCCEEDED, version = 1),
-        )
-
-        val result = sut.handle()
-
-        val failure = assertIs<PaymentActionResult.Failure>(result)
-        val error = assertIs<BraintreeException>(failure.error)
-        assertEquals(NextActionHandler.VERSION_ANOMALY_MESSAGE, error.message)
-    }
-
-    @Test
-    fun `handle compares against the last known version when an intermediate version is missing`() =
-        runTest(testDispatcher) {
-            coEvery { service.getPaymentAction() } returnsMany listOf(
-                success(PaymentActionStatus.PROCESSING, version = 2),
-                success(PaymentActionStatus.PROCESSING, version = null),
-                success(PaymentActionStatus.SUCCEEDED, version = 1),
-            )
-
-            val result = sut.handle()
-
-            assertIs<PaymentActionResult.Failure>(result)
         }
 
     @Test
@@ -316,8 +239,8 @@ class NextActionHandlerUnitTest {
     private val authentication = NextAction.ThreeDSecureAuthentication(bin = "401288")
     private val ddcSignal = CustomerCompletedAction.DeviceDataCollection(dfReferenceId = "df-ref")
 
-    private fun requiresDeviceData(version: Int? = null) =
-        success(PaymentActionStatus.REQUIRES_CUSTOMER_ACTION, version = version, nextAction = authentication)
+    private fun requiresDeviceData() =
+        success(PaymentActionStatus.REQUIRES_CUSTOMER_ACTION, nextAction = authentication)
 
     private fun stubDeviceDataCollected() {
         coEvery { threeDSecureProvider.collectDeviceData() } returns DeviceDataResult.Collected("df-ref")
@@ -412,19 +335,6 @@ class NextActionHandlerUnitTest {
     }
 
     @Test
-    fun `handle detects a version decrease in the device data signal response`() = runTest(testDispatcher) {
-        coEvery { service.getPaymentAction() } returns requiresDeviceData(version = 2)
-        stubDeviceDataCollected()
-        coEvery { service.signalCustomerActionComplete(ddcSignal) } returns
-            success(PaymentActionStatus.SUCCEEDED, version = 1)
-
-        val result = sut.handle()
-
-        val error = assertIs<BraintreeException>(assertIs<PaymentActionResult.Failure>(result).error)
-        assertEquals(NextActionHandler.VERSION_ANOMALY_MESSAGE, error.message)
-    }
-
-    @Test
     fun `handle returns CustomerActionRequired when the signal response requests device data again`() =
         runTest(testDispatcher) {
             coEvery { service.getPaymentAction() } returns requiresDeviceData()
@@ -457,7 +367,6 @@ class NextActionHandlerUnitTest {
 
     private val challenge = NextAction.ThreeDSecureChallenge(
         acsUrl = "https://acs.example.com",
-        acsRenderingType = null,
         challengePayload = "challenge-payload",
         mpiTransactionId = "mpi-tx-id",
     )
@@ -465,8 +374,7 @@ class NextActionHandlerUnitTest {
 
     private fun requiresChallenge(
         nextAction: NextAction.ThreeDSecureChallenge = challenge,
-        version: Int? = null,
-    ) = success(PaymentActionStatus.REQUIRES_CUSTOMER_ACTION, version = version, nextAction = nextAction)
+    ) = success(PaymentActionStatus.REQUIRES_CUSTOMER_ACTION, nextAction = nextAction)
 
     private fun stubChallengeCompleted() {
         coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns ChallengeResult.Completed("server-jwt")
@@ -572,19 +480,6 @@ class NextActionHandlerUnitTest {
         val result = sut.handle()
 
         assertSame(error, assertIs<PaymentActionResult.Failure>(result).error)
-    }
-
-    @Test
-    fun `handle detects a version decrease in the challenge signal response`() = runTest(testDispatcher) {
-        coEvery { service.getPaymentAction() } returns requiresChallenge(version = 3)
-        stubChallengeCompleted()
-        coEvery { service.signalCustomerActionComplete(challengeSignal) } returns
-            success(PaymentActionStatus.SUCCEEDED, version = 2)
-
-        val result = sut.handle()
-
-        val error = assertIs<BraintreeException>(assertIs<PaymentActionResult.Failure>(result).error)
-        assertEquals(NextActionHandler.VERSION_ANOMALY_MESSAGE, error.message)
     }
 
     @Test

@@ -28,8 +28,8 @@ internal object PaymentActionsGraphQLConstants {
      * The GraphQL `__typename` values for the `nextAction` union's members.
      */
     object TypeNames {
-        const val THREE_D_SECURE_AUTHENTICATION = "PaymentActionThreeDSecureAuthentication"
-        const val THREE_D_SECURE_CHALLENGE = "PaymentActionThreeDSecureChallenge"
+        const val THREE_D_SECURE_AUTHENTICATION = "PaymentActionThreeDSecureInitiationAction"
+        const val THREE_D_SECURE_CHALLENGE = "PaymentActionThreeDSecureChallengeAction"
     }
 
     /**
@@ -47,12 +47,11 @@ internal object PaymentActionsGraphQLConstants {
         version
         nextAction {
             __typename
-            ... on PaymentActionThreeDSecureAuthentication {
+            ... on PaymentActionThreeDSecureInitiationAction {
                 bin
             }
-            ... on PaymentActionThreeDSecureChallenge {
+            ... on PaymentActionThreeDSecureChallengeAction {
                 acsUrl
-                acsRenderingType
                 challengePayload
                 mpiTransactionId
             }
