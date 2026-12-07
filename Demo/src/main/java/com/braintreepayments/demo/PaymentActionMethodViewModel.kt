@@ -63,19 +63,25 @@ class PaymentActionMethodViewModel(
      * After every confirm it re-enters via handleNextAction
      * instead of assuming the payment completed, since a confirm can need 3DS too.
      */
+    @Suppress("SwallowedException")
     private suspend fun driveToOutcome(request: PaymentActionRequest): PaymentActionResult {
         showProgress(R.string.payment_actions_progress_submitting)
         var result = client().submitForPaymentAction(request)
         var isSubmitResult = true
 
-        for (step in 1..MAX_STEPS) {
+        repeat(MAX_STEPS) {
             val current = result
             when {
                 current is PaymentActionResult.ServerActionRequired &&
                     current.serverAction == ServerAction.CONFIRM &&
                     confirmationMethod == ConfirmationMethod.MANUAL -> {
                     showProgress(R.string.payment_actions_progress_confirming)
-                    flow.backend.confirm(getApplication(), current.id)
+                    try {
+                        flow.backend.confirm(getApplication(), current.id)
+                    } catch (notSupported: UnsupportedOperationException) {
+                        // This backend can't confirm yet: hand off to the merchant instead.
+                        return current
+                    }
                     showProgress(R.string.payment_actions_progress_continuing)
                     result = client().handleNextAction()
                     isSubmitResult = false

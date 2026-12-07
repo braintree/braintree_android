@@ -210,7 +210,7 @@ internal class HybridPaymentActionsStub(
                 .put("data_only_requested", false)
                 .put("exemption_requested", false)
                 .put("additional_info", JSONObject())
-        ).optJSONObject("lookup") ?: return null
+        ).getJSONObject("lookup")
 
         val acsUrl = lookup.stringOrNull("acsUrl") ?: return null
         return Challenge(
@@ -314,7 +314,6 @@ internal class HybridPaymentActionsStub(
         if (isNull(key)) null else optString(key).takeIf { it.isNotEmpty() }
 
     private companion object {
-        const val TAG = "HybridPaymentActions"
         const val LOOPBACK_ADDRESS = "127.0.0.1"
         const val HTTP_NOT_FOUND = 404
         const val ID_SUFFIX_LENGTH = 8
