@@ -101,6 +101,8 @@ dependencies {
     implementation libs.androidx.lifecycle.viewmodel.ktx
     implementation libs.androidx.lifecycle.runtime.ktx
     implementation libs.bt.card.form
+    // Serves the stubbed Payment Actions server in the 3DS demo flow. MOCK-REMOVAL
+    implementation libs.okhttp.mockwebserver
 
     def composeBom = platform(libs.androidx.compose.bom)
     implementation composeBom

@@ -1,6 +1,7 @@
 package com.braintreepayments.demo
 
 import android.app.Application
+import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
@@ -21,8 +22,6 @@ import kotlinx.coroutines.launch
 /**
  * Owns the method agnostic submit -> branch -> handleNextAction loop driven by [PaymentActionResult].
  * Subclasses capture payment method details, build a [PaymentActionRequest], and call [submit].
- * Future integrations (e.g. 3D Secure) hook into the CustomerActionRequired event and drive
- * [advance] from their result callbacks.
  *
  * The client's callback overloads are intentionally not used: they launch into the client's own
  * scope without error handling and the service's getPaymentAction is still a stub that throws
@@ -35,6 +34,9 @@ class PaymentActionMethodViewModel(
 
     private val clientToken: String = requireNotNull(savedStateHandle[ARG_CLIENT_TOKEN])
     val paymentActionId: String = savedStateHandle.get<String>(ARG_PAYMENT_ACTION_ID).orEmpty()
+    private val flow: PaymentActionsFlow = savedStateHandle[ARG_FLOW] ?: PaymentActionsFlow.CARD
+    private val confirmationMethod: ConfirmationMethod =
+        savedStateHandle[ARG_CONFIRMATION_METHOD] ?: ConfirmationMethod.AUTOMATIC
 
     private val _flowState = MutableStateFlow<PaymentActionFlowState>(PaymentActionFlowState.Idle)
     val flowState: StateFlow<PaymentActionFlowState> = _flowState.asStateFlow()
@@ -45,14 +47,65 @@ class PaymentActionMethodViewModel(
     private var paymentActionsClient: PaymentActionsClient? = null
     private var inFlight: Job? = null
 
-    fun submit(request: PaymentActionRequest) = launchStep { client().submitForPaymentAction(request) }
-
-    fun advance() = launchStep { client().handleNextAction() }
-
-    private fun launchStep(block: suspend () -> PaymentActionResult) {
+    fun submit(request: PaymentActionRequest) {
         if (inFlight?.isActive == true) return
-        _flowState.value = PaymentActionFlowState.Submitting
-        inFlight = viewModelScope.launch { route(runCatchingErrors(block)) }
+        inFlight = viewModelScope.launch { route(runCatchingErrors { driveToOutcome(request) }) }
+    }
+
+    fun advance() {
+        if (inFlight?.isActive == true) return
+        showProgress(R.string.payment_actions_progress_next_action)
+        inFlight = viewModelScope.launch { route(runCatchingErrors { client().handleNextAction() }) }
+    }
+
+    /**
+     * Runs one payment from submission to an outcome, playing the merchant for MANUAL confirmation,
+     * After every confirm it re-enters via handleNextAction
+     * instead of assuming the payment completed, since a confirm can need 3DS too.
+     */
+    @Suppress("SwallowedException")
+    private suspend fun driveToOutcome(request: PaymentActionRequest): PaymentActionResult {
+        showProgress(R.string.payment_actions_progress_submitting)
+        var result = client().submitForPaymentAction(request)
+        var isSubmitResult = true
+
+        repeat(MAX_STEPS) {
+            val current = result
+            when {
+                current is PaymentActionResult.ServerActionRequired &&
+                    current.serverAction == ServerAction.CONFIRM &&
+                    confirmationMethod == ConfirmationMethod.MANUAL -> {
+                    showProgress(R.string.payment_actions_progress_confirming)
+                    try {
+                        flow.backend.confirm(getApplication(), current.id)
+                    } catch (notSupported: UnsupportedOperationException) {
+                        // This backend can't confirm yet: hand off to the merchant instead.
+                        return current
+                    }
+                    showProgress(R.string.payment_actions_progress_continuing)
+                    result = client().handleNextAction()
+                    isSubmitResult = false
+                }
+
+                // A result from handleNextAction is final here: the SDK already drove what it can,
+                // so calling it again would loop without making progress.
+                isSubmitResult && (
+                    current is PaymentActionResult.CustomerActionRequired ||
+                        current is PaymentActionResult.Processing
+                    ) -> {
+                    showProgress(R.string.payment_actions_progress_next_action)
+                    result = client().handleNextAction()
+                    isSubmitResult = false
+                }
+
+                else -> return current
+            }
+        }
+        return result
+    }
+
+    private fun showProgress(@StringRes message: Int) {
+        _flowState.value = PaymentActionFlowState.Submitting(message)
     }
 
     // Constructed on first use, inside runCatchingErrors: BraintreeClient construction parses the
@@ -105,10 +158,9 @@ class PaymentActionMethodViewModel(
             }
             // The customer left the 3DS challenge; submitting the card again retries it.
             is PaymentActionResult.ThreeDSecureCanceled -> {
-                _flowState.value = PaymentActionFlowState.PaymentMethodRequired(result.id)
+                _flowState.value = PaymentActionFlowState.ThreeDSecureCanceled(result.id)
                 _events.send(PaymentActionMethodEvent.PaymentMethodRequired(result.id))
             }
-            // TODO: replace manual advance with bounded polling + backoff
             is PaymentActionResult.Processing -> _flowState.value = PaymentActionFlowState.Processing(result.id)
         }
     }
@@ -116,6 +168,10 @@ class PaymentActionMethodViewModel(
     companion object {
         const val ARG_CLIENT_TOKEN = "clientToken"
         const val ARG_PAYMENT_ACTION_ID = "paymentActionId"
+        const val ARG_FLOW = "flow"
+        const val ARG_CONFIRMATION_METHOD = "confirmationMethod"
+
+        private const val MAX_STEPS = 5
 
         const val STATE_COMPLETED = "COMPLETED"
         const val STATE_CANCELED = "CANCELED"
