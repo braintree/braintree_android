@@ -108,13 +108,13 @@ class CreditCard(
 /**
  * Type that models the shape of a payment action response.
  *
- * @property version server-assigned revision of the Payment Action, used to detect stale or
- *   out-of-order responses during the [NextActionHandler] drive loop. `null` when not returned.
+ * @property version server-assigned revision of the Payment Action, a String in the schema.
+ *   `null` when not returned. Not currently used for stale-response detection.
  */
 internal data class PaymentAction(
     val id: String,
     val status: PaymentActionStatus,
-    val version: Int? = null,
+    val version: String? = null,
     val nextAction: NextAction? = null,
 )
 
@@ -141,7 +141,6 @@ internal sealed class NextAction {
      */
     data class ThreeDSecureChallenge(
         val acsUrl: String,
-        val acsRenderingType: String?,
         val challengePayload: String,
         val mpiTransactionId: String?,
     ) : NextAction()

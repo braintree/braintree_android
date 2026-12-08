@@ -557,7 +557,7 @@ class PaymentActionsServiceUnitTest {
                             "id": "pa123",
                             "status": "requires_customer_action",
                             "nextAction": {
-                                "__typename": "PaymentActionThreeDSecureAuthentication",
+                                "__typename": "PaymentActionThreeDSecureInitiationAction",
                                 "bin": "401288"
                             }
                         }
@@ -587,7 +587,6 @@ class PaymentActionsServiceUnitTest {
             val nextAction = parseChallenge(
                 """
                     "acsUrl": "https://acs.example.com",
-                    "acsRenderingType": "otp",
                     "challengePayload": "payload-data",
                     "mpiTransactionId": "mpi-tx-id"
                 """
@@ -596,7 +595,6 @@ class PaymentActionsServiceUnitTest {
             assertEquals(
                 NextAction.ThreeDSecureChallenge(
                     acsUrl = "https://acs.example.com",
-                    acsRenderingType = "otp",
                     challengePayload = "payload-data",
                     mpiTransactionId = "mpi-tx-id",
                 ),
@@ -642,7 +640,7 @@ class PaymentActionsServiceUnitTest {
                         "id": "pa123",
                         "status": "requires_customer_action",
                         "nextAction": {
-                            "__typename": "PaymentActionThreeDSecureChallenge",
+                            "__typename": "PaymentActionThreeDSecureChallengeAction",
                             $fields
                         }
                     }
@@ -727,7 +725,7 @@ class PaymentActionsServiceUnitTest {
                             "id": "pa123",
                             "status": "requires_customer_action",
                             "nextAction": {
-                                "__typename": "PaymentActionThreeDSecureAuthentication"
+                                "__typename": "PaymentActionThreeDSecureInitiationAction"
                             }
                         }
                     }
@@ -803,9 +801,9 @@ class PaymentActionsServiceUnitTest {
     @Test
     fun `when getPaymentAction returns a version, Success parses it`() =
         runTest(testDispatcher) {
-            val result = getPaymentActionWithVersionJson(""""version": 7,""")
+            val result = getPaymentActionWithVersionJson(""""version": "7",""")
 
-            assertEquals(7, (result as PaymentActionServiceResult.Success).paymentAction.version)
+            assertEquals("7", (result as PaymentActionServiceResult.Success).paymentAction.version)
         }
 
     @Test
