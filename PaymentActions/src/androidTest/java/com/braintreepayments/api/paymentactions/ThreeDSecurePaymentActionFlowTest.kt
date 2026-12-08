@@ -205,7 +205,11 @@ class ThreeDSecurePaymentActionFlowTest {
         assertEquals(listOf("challenge"), graphQL.signalledActionNames())
     }
 
-    @Ignore()
+    @Ignore(
+        "Fails today: MerchantRepository is a process-wide singleton holding a single authorization, so the " +
+            "last BraintreeClient constructed wins and client A's requests go out under client B's token. " +
+            "Re-enable once authorization is scoped per client",
+    )
     @Test(timeout = TEST_TIMEOUT_MS)
     fun concurrentPaymentActions_signalUnderOwnAuthorization() = runBlocking {
         val flows = listOf("A", "B").map { name ->
@@ -229,13 +233,6 @@ class ThreeDSecurePaymentActionFlowTest {
             assertEquals(listOf("deviceDataCollection", "challenge"), api.signalledActionNames())
         }
         assertTrue("A signal leaked to an unrelated authorization", graphQL.signalledActions.isEmpty())
-    }
-
-    @Ignore()
-    @Test
-    fun appTerminatedDuringChallenge_recoversAfterRelaunch() {
-        // A test can't kill its own process mid-run. Resuming from server state is covered by
-        // resumingWithHandleNextAction_runsOnlyTheStepTheServerAsksFor.
     }
 
     /** Builds a real client pointed at [mockWebServer] and runs [block] against it. */
