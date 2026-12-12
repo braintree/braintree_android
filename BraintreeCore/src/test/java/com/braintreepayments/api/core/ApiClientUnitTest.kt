@@ -9,14 +9,14 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.json.JSONException
 import org.json.JSONObject
-import org.junit.Assert.assertEquals
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 @Suppress("MaxLineLength")
 class ApiClientUnitTest {
 
@@ -26,7 +26,7 @@ class ApiClientUnitTest {
     private lateinit var graphQLDisabledConfig: Configuration
     private val testDispatcher = StandardTestDispatcher()
 
-    @Before
+    @BeforeEach
     @Throws(JSONException::class)
     fun beforeEach() {
         analyticsParamRepository = mockk(relaxed = true)

@@ -2,16 +2,16 @@ package com.braintreepayments.api.threedsecure
 
 import android.os.Parcel
 import com.braintreepayments.api.testutils.Fixtures
-import org.json.JSONException
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import junit.framework.TestCase.assertEquals
-import junit.framework.TestCase.assertNull
-import junit.framework.TestCase.assertTrue
 import kotlinx.parcelize.parcelableCreator
+import org.json.JSONException
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class ThreeDSecureParamsUnitTest {
 
     @Test

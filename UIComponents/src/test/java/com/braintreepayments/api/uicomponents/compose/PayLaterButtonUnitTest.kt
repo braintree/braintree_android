@@ -1,5 +1,6 @@
 package com.braintreepayments.api.uicomponents.compose
 
+import com.braintreepayments.api.uicomponents.util.TestRuleExtension
 import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsEnabled
@@ -27,25 +28,28 @@ import io.mockk.mockkObject
 import io.mockk.slot
 import io.mockk.unmockkAll
 import io.mockk.verify
-import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Rule
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.extension.RegisterExtension
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /**
  * Covers what [PayLaterButton] adds on top of [PayPalButtonFlow] (which has its own tests): Pay Later opt-in,
  * the Pay Later button and delegation. The flow constructs its own client and launcher, so those are mocked.
  */
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class PayLaterButtonUnitTest {
 
-    @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @JvmField
+    @RegisterExtension
+    val composeRuleExtension = TestRuleExtension(composeRule)
 
     private val repository: PendingRequestRepository = mockk(relaxed = true)
     private val results = mutableListOf<PayPalResult>()
@@ -54,7 +58,7 @@ class PayLaterButtonUnitTest {
     private var shouldOfferPayLaterAtCreate: Boolean? = null
     private val analyticsClient = mockk<AnalyticsClient>(relaxed = true)
 
-    @Before
+    @BeforeEach
     fun setUp() {
         mockkConstructor(PayPalClient::class, PayPalLauncher::class)
         every {
@@ -68,7 +72,7 @@ class PayLaterButtonUnitTest {
         every { AnalyticsClient.lazyInstance } returns lazyOf(analyticsClient)
     }
 
-    @After
+    @AfterEach
     fun tearDown() {
         unmockkAll()
     }

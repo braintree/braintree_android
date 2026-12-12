@@ -19,16 +19,16 @@ import io.mockk.mockkObject
 import io.mockk.slot
 import io.mockk.verify
 import org.json.JSONException
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
 import org.robolectric.util.ReflectionHelpers
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 @Suppress("MaxLineLength")
 class DeviceInspectorUnitTest {
 
@@ -43,7 +43,7 @@ class DeviceInspectorUnitTest {
     private val btConfiguration =
         com.braintreepayments.api.core.Configuration.fromJson(Fixtures.CONFIGURATION_WITH_ENVIRONMENT)
 
-    @Before
+    @BeforeEach
     @Throws(PackageManager.NameNotFoundException::class)
     fun beforeEach() {
         val resources = mockk<Resources>(relaxed = true)

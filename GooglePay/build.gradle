@@ -26,6 +26,7 @@ android {
 
     testOptions.unitTests {
         all {
+            useJUnitPlatform()
             jvmArgs '-noverify'
         }
         returnDefaultValues true
@@ -61,14 +62,14 @@ dependencies {
     testImplementation libs.androidx.test.runner
     testImplementation libs.play.services.wallet
     testImplementation libs.robolectric
+    testImplementation libs.robolectric.junit.platform
     testImplementation libs.json.assert
     testImplementation libs.androidx.core.ktx
     testImplementation libs.kotlin.stdlib
-    testImplementation libs.kotlin.test
+    testImplementation libs.kotlin.test.junit5
     testImplementation libs.coroutines.core
     testImplementation libs.coroutines.test
     testImplementation libs.mockk
-    testImplementation libs.test.parameter.injector
     testImplementation libs.androidx.test.core
 
     androidTestImplementation project(':TestUtils')

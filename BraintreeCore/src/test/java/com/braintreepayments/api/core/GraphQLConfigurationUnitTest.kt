@@ -1,13 +1,15 @@
 package com.braintreepayments.api.core
 
-import org.robolectric.RobolectricTestRunner
 import org.json.JSONArray
 import org.json.JSONObject
-import org.junit.Assert.*
-import org.junit.Test
-import org.junit.runner.RunWith
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class GraphQLConfigurationUnitTest {
     @Test
     fun `when json contains url and features, GraphQLConfiguration is enabled with feature and url parsed`() {

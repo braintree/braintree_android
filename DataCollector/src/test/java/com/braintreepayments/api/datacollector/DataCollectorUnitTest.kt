@@ -18,15 +18,17 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.json.JSONObject
-import org.junit.Assert
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
 import java.io.IOException
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 @Suppress("MaxLineLength")
 class DataCollectorUnitTest {
 
@@ -57,7 +59,7 @@ class DataCollectorUnitTest {
             .configurationSuccess(fromJson(Fixtures.CONFIGURATION_WITHOUT_ACCESS_TOKEN))
             .build()
 
-    @Before
+    @BeforeEach
     fun beforeEach() {
 
         MockKAnnotations.init(this, relaxed = true)
@@ -88,7 +90,7 @@ class DataCollectorUnitTest {
 
         val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper)
 
-        Assert.assertEquals(sampleInstallationGUID, sut.getPayPalInstallationGUID(context))
+        assertEquals(sampleInstallationGUID, sut.getPayPalInstallationGUID(context))
     }
 
     @Test
@@ -109,8 +111,8 @@ class DataCollectorUnitTest {
 
         val request = captor.captured
 
-        Assert.assertEquals(sampleInstallationGUID, request.applicationGuid)
-        Assert.assertEquals(hasUserLocationConsent, request.hasUserLocationConsent)
+        assertEquals(sampleInstallationGUID, request.applicationGuid)
+        assertEquals(hasUserLocationConsent, request.hasUserLocationConsent)
     }
 
     @Test
@@ -143,7 +145,7 @@ class DataCollectorUnitTest {
         val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper)
         val result = sut.getClientMetadataId(context, configuration, true)
 
-        Assert.assertEquals("paypal-clientmetadata-id", result)
+        assertEquals("paypal-clientmetadata-id", result)
     }
 
     @Test
@@ -162,8 +164,8 @@ class DataCollectorUnitTest {
         verify { callback.onDataCollectorResult(capture(deviceDataCaptor)) }
 
         val result = deviceDataCaptor.captured
-        Assert.assertTrue(result is DataCollectorResult.Failure)
-        Assert.assertEquals(configError, (result as DataCollectorResult.Failure).error)
+        assertTrue(result is DataCollectorResult.Failure)
+        assertEquals(configError, (result as DataCollectorResult.Failure).error)
     }
 
     @Test
@@ -187,8 +189,8 @@ class DataCollectorUnitTest {
         }
 
         val request = captor.captured
-        Assert.assertEquals(sampleInstallationGUID, request.applicationGuid)
-        Assert.assertFalse(request.hasUserLocationConsent)
+        assertEquals(sampleInstallationGUID, request.applicationGuid)
+        assertFalse(request.hasUserLocationConsent)
     }
 
     @Test
@@ -212,9 +214,9 @@ class DataCollectorUnitTest {
         }
 
         val request = captor.captured
-        Assert.assertEquals(sampleInstallationGUID, request.applicationGuid)
-        Assert.assertEquals(riskCorrelationId, request.clientMetadataId)
-        Assert.assertFalse(request.hasUserLocationConsent)
+        assertEquals(sampleInstallationGUID, request.applicationGuid)
+        assertEquals(riskCorrelationId, request.clientMetadataId)
+        assertFalse(request.hasUserLocationConsent)
     }
 
     @Test
@@ -233,10 +235,10 @@ class DataCollectorUnitTest {
         verify { callback.onDataCollectorResult(capture(deviceDataCaptor)) }
 
         val result = deviceDataCaptor.captured
-        Assert.assertTrue(result is DataCollectorResult.Success)
+        assertTrue(result is DataCollectorResult.Success)
         val deviceData = (result as DataCollectorResult.Success).deviceData
         val json = JSONObject(deviceData)
-        Assert.assertEquals("paypal-clientmetadata-id", json.getString("correlation_id"))
+        assertEquals("paypal-clientmetadata-id", json.getString("correlation_id"))
     }
 
     @Test
@@ -262,7 +264,7 @@ class DataCollectorUnitTest {
                 capture(captor)
             )
         }
-        Assert.assertFalse(captor.captured.hasUserLocationConsent)
+        assertFalse(captor.captured.hasUserLocationConsent)
     }
 
     @Test
@@ -289,7 +291,7 @@ class DataCollectorUnitTest {
                 capture(captor)
             )
         }
-        Assert.assertTrue(captor.captured.hasUserLocationConsent)
+        assertTrue(captor.captured.hasUserLocationConsent)
     }
 
     @Test
@@ -325,8 +327,8 @@ class DataCollectorUnitTest {
         verify { callback.onDataCollectorResult(capture(deviceDataCaptor)) }
 
         val result = deviceDataCaptor.captured
-        Assert.assertTrue(result is DataCollectorResult.Failure)
-        Assert.assertEquals(configError, (result as DataCollectorResult.Failure).error)
+        assertTrue(result is DataCollectorResult.Failure)
+        assertEquals(configError, (result as DataCollectorResult.Failure).error)
     }
 
     @Test
@@ -351,8 +353,8 @@ class DataCollectorUnitTest {
         }
 
         val request = captor.captured
-        Assert.assertEquals(sampleInstallationGUID, request.applicationGuid)
-        Assert.assertFalse(request.hasUserLocationConsent)
+        assertEquals(sampleInstallationGUID, request.applicationGuid)
+        assertFalse(request.hasUserLocationConsent)
     }
 
     @Test
@@ -377,9 +379,9 @@ class DataCollectorUnitTest {
         }
 
         val request = captor.captured
-        Assert.assertEquals(sampleInstallationGUID, request.applicationGuid)
-        Assert.assertEquals("risk_correlation_id", request.clientMetadataId)
-        Assert.assertFalse(request.hasUserLocationConsent)
+        assertEquals(sampleInstallationGUID, request.applicationGuid)
+        assertEquals("risk_correlation_id", request.clientMetadataId)
+        assertFalse(request.hasUserLocationConsent)
     }
 
     @Test
@@ -398,10 +400,10 @@ class DataCollectorUnitTest {
         verify { callback.onDataCollectorResult(capture(deviceDataCaptor)) }
 
         val result = deviceDataCaptor.captured
-        Assert.assertTrue(result is DataCollectorResult.Success)
+        assertTrue(result is DataCollectorResult.Success)
         val deviceData = (result as DataCollectorResult.Success).deviceData
         val json = JSONObject(deviceData)
-        Assert.assertEquals("paypal-clientmetadata-id", json.getString("correlation_id"))
+        assertEquals("paypal-clientmetadata-id", json.getString("correlation_id"))
     }
 
     @Test
@@ -432,8 +434,8 @@ class DataCollectorUnitTest {
         verify { callback.onDataCollectorResult(capture(deviceDataCaptor)) }
 
         val result = deviceDataCaptor.captured
-        Assert.assertTrue(result is DataCollectorResult.Failure)
-        Assert.assertTrue((result as DataCollectorResult.Failure).error is CallbackSubmitException.SubmitError)
+        assertTrue(result is DataCollectorResult.Failure)
+        assertTrue((result as DataCollectorResult.Failure).error is CallbackSubmitException.SubmitError)
     }
 
     @Test
@@ -464,8 +466,8 @@ class DataCollectorUnitTest {
         verify { callback.onDataCollectorResult(capture(deviceDataCaptor)) }
 
         val result = deviceDataCaptor.captured
-        Assert.assertTrue(result is DataCollectorResult.Failure)
-        Assert.assertTrue((result as DataCollectorResult.Failure).error is CallbackSubmitException.SubmitTimeout)
+        assertTrue(result is DataCollectorResult.Failure)
+        assertTrue((result as DataCollectorResult.Failure).error is CallbackSubmitException.SubmitTimeout)
     }
 
     @Test
@@ -493,7 +495,7 @@ class DataCollectorUnitTest {
                 any()
             )
         }
-        Assert.assertTrue(captor.captured.hasUserLocationConsent)
+        assertTrue(captor.captured.hasUserLocationConsent)
     }
 
     @Test

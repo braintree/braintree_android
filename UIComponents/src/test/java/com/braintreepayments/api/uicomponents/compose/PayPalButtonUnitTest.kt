@@ -1,5 +1,6 @@
 package com.braintreepayments.api.uicomponents.compose
 
+import com.braintreepayments.api.uicomponents.util.TestRuleExtension
 import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -24,24 +25,27 @@ import io.mockk.mockkObject
 import io.mockk.slot
 import io.mockk.unmockkAll
 import io.mockk.verify
-import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Rule
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.extension.RegisterExtension
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * Covers what [PayPalButton] adds on top of [PayPalButtonFlow] (which has its own tests): analytics and delegation.
  * The flow constructs its own client and launcher, so those constructors are mocked.
  */
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class PayPalButtonUnitTest {
 
-    @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @JvmField
+    @RegisterExtension
+    val composeRuleExtension = TestRuleExtension(composeRule)
 
     private val analyticsClient: AnalyticsClient = mockk(relaxed = true)
     private val repository: PendingRequestRepository = mockk(relaxed = true)
@@ -49,7 +53,7 @@ class PayPalButtonUnitTest {
     private val results = mutableListOf<PayPalResult>()
     private val authCallbackSlot = slot<PayPalPaymentAuthCallback>()
 
-    @Before
+    @BeforeEach
     fun setUp() {
         mockkObject(AnalyticsClient.Companion)
         every { AnalyticsClient.lazyInstance } returns lazyOf(analyticsClient)
@@ -59,7 +63,7 @@ class PayPalButtonUnitTest {
         } returns Unit
     }
 
-    @After
+    @AfterEach
     fun tearDown() {
         unmockkAll()
     }

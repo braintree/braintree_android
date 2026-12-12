@@ -3,8 +3,8 @@ package com.braintreepayments.api.sharedutils
 import android.os.Handler
 import io.mockk.mockk
 import io.mockk.verify
-import org.junit.Before
-import org.junit.Test
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
 import java.util.concurrent.ExecutorService
 
 class ThreadSchedulerUnitTest {
@@ -12,7 +12,7 @@ class ThreadSchedulerUnitTest {
     private lateinit var mainThreadHandler: Handler
     private lateinit var backgroundThreadPool: ExecutorService
 
-    @Before
+    @BeforeEach
     fun before() {
         mainThreadHandler = mockk(relaxed = true)
         backgroundThreadPool = mockk(relaxed = true)

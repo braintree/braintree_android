@@ -22,6 +22,7 @@ android {
         unitTests {
             includeAndroidResources = true
             all {
+                useJUnitPlatform()
                 jvmArgs '-noverify'
             }
         }
@@ -49,12 +50,12 @@ dependencies {
     implementation libs.androidx.appcompat
 
     testImplementation libs.robolectric
+    testImplementation libs.robolectric.junit.platform
     testImplementation libs.androidx.test.core
     testImplementation libs.androidx.junit
     testImplementation libs.json.assert
     testImplementation libs.mockk
-    testImplementation libs.kotlin.test
-    testImplementation libs.test.parameter.injector
+    testImplementation libs.kotlin.test.junit5
     testImplementation project(':TestUtils')
     testImplementation libs.coroutines.test
 

@@ -11,12 +11,13 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody
-import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
 import java.io.IOException
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 class OkHttpSynchronousHttpClientTest {
 
@@ -28,7 +29,7 @@ class OkHttpSynchronousHttpClientTest {
     private lateinit var response: Response
     private lateinit var responseBody: ResponseBody
 
-    @Before
+    @BeforeEach
     fun setUp() {
         okHttpClient = mockk(relaxed = true)
         certificatePinner = mockk(relaxed = true)
@@ -42,7 +43,7 @@ class OkHttpSynchronousHttpClientTest {
         responseBody = mockk(relaxed = true)
     }
 
-    @After
+    @AfterEach
     fun tearDown() {
         clearAllMocks()
     }
@@ -76,15 +77,17 @@ class OkHttpSynchronousHttpClientTest {
         assertEquals("post response", httpResponse.body)
     }
 
-    @Test(expected = IOException::class)
+    @Test
     fun `when response is unsuccessful, executeRequest throws IOException`() {
-        val url = "https://example.com"
-        val okHttpRequest = OkHttpRequest(url, Method.Get)
-        every { okHttpClient.newCall(any()) } returns call
-        every { call.execute() } returns response
-        every { response.isSuccessful } returns false
+        assertFailsWith<IOException> {
+            val url = "https://example.com"
+            val okHttpRequest = OkHttpRequest(url, Method.Get)
+            every { okHttpClient.newCall(any()) } returns call
+            every { call.execute() } returns response
+            every { response.isSuccessful } returns false
 
-        sut.executeRequest(okHttpRequest)
+            sut.executeRequest(okHttpRequest)
+        }
     }
 
     @Test

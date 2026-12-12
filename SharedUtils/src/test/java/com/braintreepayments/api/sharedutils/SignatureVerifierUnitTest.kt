@@ -7,15 +7,15 @@ import android.content.pm.Signature
 import android.util.Base64
 import io.mockk.every
 import io.mockk.mockk
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
 import java.security.MessageDigest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class SignatureVerifierUnitTest {
 
     private lateinit var context: Context

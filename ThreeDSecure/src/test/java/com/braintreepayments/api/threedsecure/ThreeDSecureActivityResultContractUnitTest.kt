@@ -10,16 +10,16 @@ import com.braintreepayments.api.testutils.Fixtures
 import com.braintreepayments.api.threedsecure.ThreeDSecureParams.Companion.fromJson
 import com.cardinalcommerce.cardinalmobilesdk.models.ValidateResponse
 import io.mockk.mockk
-import junit.framework.TestCase.assertEquals
-import junit.framework.TestCase.assertNotNull
-import junit.framework.TestCase.assertSame
 import org.json.JSONException
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertSame
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class ThreeDSecureActivityResultContractUnitTest {
 
     private var context: Context? = null
@@ -27,7 +27,7 @@ class ThreeDSecureActivityResultContractUnitTest {
 
     private var sut: ThreeDSecureActivityResultContract? = null
 
-    @Before
+    @BeforeEach
     @Throws(JSONException::class)
     fun beforeEach() {
         context = ApplicationProvider.getApplicationContext()

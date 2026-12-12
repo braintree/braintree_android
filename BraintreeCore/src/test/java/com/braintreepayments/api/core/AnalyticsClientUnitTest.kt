@@ -12,14 +12,14 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
 import java.io.IOException
 import java.security.GeneralSecurityException
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class AnalyticsClientUnitTest {
 
     private val analyticsApi: AnalyticsApi = mockk(relaxed = true)
@@ -79,7 +79,7 @@ class AnalyticsClientUnitTest {
         uiType = uiType
     )
 
-    @Before
+    @BeforeEach
     @Throws(InvalidArgumentException::class, GeneralSecurityException::class, IOException::class)
     fun beforeEach() {
         every { time.currentTime } returns timestamp

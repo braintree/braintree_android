@@ -5,14 +5,14 @@ import androidx.core.net.toUri
 import com.braintreepayments.api.core.MerchantRepository
 import io.mockk.every
 import io.mockk.mockk
-import org.junit.Before
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 @Suppress("MaxLineLength")
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class GetReturnLinkTypeUseCaseUnitTest {
 
     lateinit var sut: GetReturnLinkTypeUseCase
@@ -23,7 +23,7 @@ class GetReturnLinkTypeUseCaseUnitTest {
     private val appLinkReturnUri = "merchant.app".toUri()
     private val someUri = "example.com".toUri()
 
-    @Before
+    @BeforeEach
     fun setUp() {
         val applicationContext = mockk<Context>()
         every { merchantRepository.applicationContext } returns applicationContext

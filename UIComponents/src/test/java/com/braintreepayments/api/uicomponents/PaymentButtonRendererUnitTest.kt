@@ -8,17 +8,17 @@ import android.view.View
 import android.view.View.MeasureSpec
 import androidx.core.content.ContextCompat
 import androidx.test.core.app.ApplicationProvider
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertSame
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.junit.Assert.assertFalse
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class PaymentButtonRendererUnitTest {
 
     private lateinit var context: Context
@@ -26,7 +26,7 @@ class PaymentButtonRendererUnitTest {
     private lateinit var renderer: PaymentButtonRenderer
     private val style = PayPalButtonColor.Blue.toStyle()
 
-    @Before
+    @BeforeEach
     fun setUp() {
         context = ApplicationProvider.getApplicationContext()
         view = View(context)

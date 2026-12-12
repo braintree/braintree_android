@@ -1,14 +1,14 @@
 package com.braintreepayments.api.googlepay
 
 import android.os.Parcel
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import com.google.android.gms.common.api.Status
 import kotlinx.parcelize.parcelableCreator
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
 import kotlin.test.assertEquals
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class GooglePayExceptionUnitTest {
 
         @Test

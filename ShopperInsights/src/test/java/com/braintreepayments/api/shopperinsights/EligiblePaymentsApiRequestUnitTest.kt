@@ -2,7 +2,7 @@ package com.braintreepayments.api.shopperinsights
 
 import com.braintreepayments.api.core.ExperimentalBetaApi
 import com.braintreepayments.api.shopperinsights.EligiblePaymentsApiRequest.Companion.toJson
-import org.junit.Test
+import org.junit.jupiter.api.Test
 import org.skyscreamer.jsonassert.JSONAssert
 
 @OptIn(ExperimentalBetaApi::class)

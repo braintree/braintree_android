@@ -2,21 +2,21 @@ package com.braintreepayments.api.core
 
 import io.mockk.mockk
 import io.mockk.verify
-import org.junit.Assert.assertSame
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
 import java.lang.ref.WeakReference
+import kotlin.test.assertSame
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 @Suppress("MaxLineLength")
 class CrashReporterUnitTest {
 
     private lateinit var braintreeClient: BraintreeClient
     private lateinit var defaultExceptionHandler: Thread.UncaughtExceptionHandler
 
-    @Before
+    @BeforeEach
     fun setup() {
         braintreeClient = mockk(relaxed = true)
         defaultExceptionHandler = mockk(relaxed = true)
