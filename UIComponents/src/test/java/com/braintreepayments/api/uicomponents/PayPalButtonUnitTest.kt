@@ -1,5 +1,6 @@
 package com.braintreepayments.api.uicomponents
 
+import kotlin.test.assertFailsWith
 import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.test.core.app.ApplicationProvider
@@ -25,18 +26,17 @@ import io.mockk.slot
 import io.mockk.unmockkObject
 import io.mockk.verify
 import io.mockk.verifyOrder
-import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertThrows
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class PayPalButtonUnitTest {
 
     private val mockPayPalClient: PayPalClient = mockk(relaxed = true)
@@ -51,7 +51,7 @@ class PayPalButtonUnitTest {
 
     private lateinit var button: PayPalButton
 
-    @Before
+    @BeforeEach
     fun setUp() {
         mockkObject(AnalyticsClient.Companion)
         every { AnalyticsClient.lazyInstance } returns lazyOf(mockAnalyticsClient)
@@ -66,7 +66,7 @@ class PayPalButtonUnitTest {
         button.isEnabled = false
     }
 
-    @After
+    @AfterEach
     fun tearDown() {
         unmockkObject(AnalyticsClient.Companion)
     }
@@ -107,7 +107,7 @@ class PayPalButtonUnitTest {
         )
         clickButton.setPayPalRequest(payPalRequest)
 
-        val exception = assertThrows(NullPointerException::class.java) { clickButton.performClick() }
+        val exception = assertFailsWith<NullPointerException> { clickButton.performClick() }
         assertEquals("PayPalLaunchCallback must be initialized first", exception.message)
     }
 

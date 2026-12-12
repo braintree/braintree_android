@@ -15,12 +15,12 @@ import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.spyk
 import io.mockk.verify
-import org.junit.After
-import org.junit.Before
-import org.junit.runner.RunWith
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.extension.ExtendWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.junit.jupiter.RobolectricExtension
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -28,18 +28,18 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class ThreeDSecureActivityUnitTest {
 
     private val originalFactory = ThreeDSecureActivity.challengeObserverFactory
 
-    @Before
+    @BeforeEach
     fun setUp() {
         // The real CardinalChallengeObserver constructor requires a configured Cardinal SDK.
         ThreeDSecureActivity.challengeObserverFactory = { null }
     }
 
-    @After
+    @AfterEach
     fun tearDown() {
         ThreeDSecureActivity.challengeObserverFactory = originalFactory
     }

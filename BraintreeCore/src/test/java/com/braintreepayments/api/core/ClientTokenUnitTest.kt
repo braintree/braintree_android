@@ -1,14 +1,16 @@
 package com.braintreepayments.api.core
 
+import com.braintreepayments.api.core.Authorization.Companion.fromString
 import com.braintreepayments.api.testutils.Fixtures
 import com.braintreepayments.api.testutils.FixturesHelper
-import com.braintreepayments.api.core.Authorization.Companion.fromString
-import org.junit.Assert.*
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class ClientTokenUnitTest {
     @Test
     fun `when given a base64-encoded CLIENT_TOKEN fixture, fromString deserializes it into a ClientToken`() {

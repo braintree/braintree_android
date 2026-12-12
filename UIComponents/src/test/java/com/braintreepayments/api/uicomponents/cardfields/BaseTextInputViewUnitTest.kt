@@ -7,23 +7,23 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import com.braintreepayments.api.uicomponents.R
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.junit.jupiter.RobolectricExtension
 import org.robolectric.shadows.ShadowLooper
 import java.util.concurrent.TimeUnit
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class BaseTextInputViewUnitTest {
 
     private lateinit var context: Context
 
-    @Before
+    @BeforeEach
     fun setUp() {
         context = ApplicationProvider.getApplicationContext()
     }
@@ -145,7 +145,7 @@ class BaseTextInputViewUnitTest {
 
         view.setText("4111")
         finishHintAnimation()
-        assertTrue("hint should move up", view.hintLabel.translationY < 0f)
+        assertTrue(view.hintLabel.translationY < 0f, "hint should move up")
 
         view.setText("")
         finishHintAnimation()

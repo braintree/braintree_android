@@ -1,15 +1,15 @@
 package com.braintreepayments.api.core
 
-import org.robolectric.RobolectricTestRunner
 import org.json.JSONException
 import org.json.JSONObject
-import org.junit.Assert
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.junit.runner.RunWith
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class PayPalConfigurationUnitTest {
 
     @Test
@@ -26,13 +26,13 @@ class PayPalConfigurationUnitTest {
             .put("currencyIsoCode", "USD")
 
         val sut = PayPalConfiguration(input)
-        Assert.assertEquals("sample display name", sut.displayName)
-        Assert.assertEquals("sample-client-id", sut.clientId)
-        Assert.assertEquals("https://example.com/privacy_url", sut.privacyUrl)
-        Assert.assertEquals("https://example.com/user_agreement_url", sut.userAgreementUrl)
-        Assert.assertEquals("https://example.com/direct_base_url/v1/", sut.directBaseUrl)
-        Assert.assertEquals("live", sut.environment)
-        Assert.assertEquals("USD", sut.currencyIsoCode)
+        assertEquals("sample display name", sut.displayName)
+        assertEquals("sample-client-id", sut.clientId)
+        assertEquals("https://example.com/privacy_url", sut.privacyUrl)
+        assertEquals("https://example.com/user_agreement_url", sut.userAgreementUrl)
+        assertEquals("https://example.com/direct_base_url/v1/", sut.directBaseUrl)
+        assertEquals("live", sut.environment)
+        assertEquals("USD", sut.currencyIsoCode)
         assertTrue(sut.isTouchDisabled)
     }
 

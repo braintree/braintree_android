@@ -10,35 +10,43 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.json.JSONException
-import org.junit.Assert.*
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 @Suppress("DEPRECATION")
 class ConfigurationUnitTest {
 
     private val configurationLoader: ConfigurationLoader = mockk(relaxed = true)
     private val authorization: Authorization = mockk(relaxed = true)
 
-    @Test(expected = JSONException::class)
+    @Test
     fun `when given an empty string, fromJson throws JSONException`() {
-        Configuration.fromJson("")
+        assertFailsWith<JSONException> {
+            Configuration.fromJson("")
+        }
     }
 
-    @Test(expected = JSONException::class)
+    @Test
     fun `when given random json, fromJson throws JSONException`() {
-        Configuration.fromJson(Fixtures.RANDOM_JSON)
+        assertFailsWith<JSONException> {
+            Configuration.fromJson(Fixtures.RANDOM_JSON)
+        }
     }
 
-    @Test(expected = JSONException::class)
+    @Test
     fun `when client api url is absent, fromJson throws JSONException`() {
-        Configuration.fromJson(Fixtures.CONFIGURATION_WITHOUT_CLIENT_API_URL)
+        assertFailsWith<JSONException> {
+            Configuration.fromJson(Fixtures.CONFIGURATION_WITHOUT_CLIENT_API_URL)
+        }
     }
 
     @Test
@@ -80,14 +88,18 @@ class ConfigurationUnitTest {
         assertTrue(sut.isPostalCodeChallengePresent)
     }
 
-    @Test(expected = JSONException::class)
+    @Test
     fun `when merchant id is absent, fromJson throws JSONException`() {
-        Configuration.fromJson(Fixtures.CONFIGURATION_WITHOUT_MERCHANT_ID)
+        assertFailsWith<JSONException> {
+            Configuration.fromJson(Fixtures.CONFIGURATION_WITHOUT_MERCHANT_ID)
+        }
     }
 
-    @Test(expected = JSONException::class)
+    @Test
     fun `when environment is absent, fromJson throws JSONException`() {
-        Configuration.fromJson(Fixtures.CONFIGURATION_WITHOUT_ENVIRONMENT)
+        assertFailsWith<JSONException> {
+            Configuration.fromJson(Fixtures.CONFIGURATION_WITHOUT_ENVIRONMENT)
+        }
     }
 
     @Test

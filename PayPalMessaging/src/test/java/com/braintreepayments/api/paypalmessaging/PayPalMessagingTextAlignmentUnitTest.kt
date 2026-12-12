@@ -2,8 +2,8 @@ package com.braintreepayments.api.paypalmessaging
 
 import com.braintreepayments.api.core.ExperimentalBetaApi
 import com.paypal.messages.config.message.style.PayPalMessageAlignment
-import junit.framework.TestCase.assertEquals
-import org.junit.Test
+import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
 
 @OptIn(ExperimentalBetaApi::class)
 class PayPalMessagingTextAlignmentUnitTest {

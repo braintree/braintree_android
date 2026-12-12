@@ -1,7 +1,10 @@
 package com.braintreepayments.api.shopperinsights
 
-import org.junit.Assert.*
-import org.junit.Test
+import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 @Suppress("MaxLineLength")
 class EligiblePaymentsApiResultUnitTest {

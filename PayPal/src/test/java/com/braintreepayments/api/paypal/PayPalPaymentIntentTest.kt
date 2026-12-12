@@ -1,8 +1,8 @@
 package com.braintreepayments.api.paypal
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
-import org.junit.Test
+import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 
 class PayPalPaymentIntentTest {
 

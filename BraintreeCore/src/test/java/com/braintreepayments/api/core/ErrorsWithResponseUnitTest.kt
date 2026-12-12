@@ -4,13 +4,14 @@ import android.os.Parcel
 import com.braintreepayments.api.testutils.Fixtures
 import kotlinx.parcelize.parcelableCreator
 import org.json.JSONException
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class ErrorsWithResponseUnitTest {
 
     @Test
@@ -100,10 +101,12 @@ class ErrorsWithResponseUnitTest {
         )
     }
 
-    @Test(expected = JSONException::class)
+    @Test
     @Throws(JSONException::class)
     fun `when json parsing fails, fromJson throws JSONException`() {
-        ErrorWithResponse.fromJson(Fixtures.RANDOM_JSON)
+        assertFailsWith<JSONException> {
+            ErrorWithResponse.fromJson(Fixtures.RANDOM_JSON)
+        }
     }
 
     @Test

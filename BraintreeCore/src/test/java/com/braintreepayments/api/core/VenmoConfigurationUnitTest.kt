@@ -1,13 +1,15 @@
 package com.braintreepayments.api.core
 
-import org.robolectric.RobolectricTestRunner
 import org.json.JSONException
 import org.json.JSONObject
-import org.junit.Assert.*
-import org.junit.Test
-import org.junit.runner.RunWith
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class VenmoConfigurationUnitTest {
     @Test
     @Throws(JSONException::class)

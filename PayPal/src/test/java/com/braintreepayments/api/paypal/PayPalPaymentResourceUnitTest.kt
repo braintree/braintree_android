@@ -1,14 +1,14 @@
 package com.braintreepayments.api.paypal
 
 import org.json.JSONObject
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestParameterInjector
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestParameterInjector::class)
+@ExtendWith(RobolectricExtension::class)
 class PayPalPaymentResourceUnitTest {
 
     @Test

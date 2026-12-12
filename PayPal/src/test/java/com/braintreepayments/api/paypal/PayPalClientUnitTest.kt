@@ -31,7 +31,6 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
-import junit.framework.TestCase
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -41,17 +40,18 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.json.JSONException
 import org.json.JSONObject
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
 import org.skyscreamer.jsonassert.JSONAssert
 import java.io.IOException
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 @Suppress("MaxLineLength")
 class PayPalClientUnitTest {
     private val testDispatcher = StandardTestDispatcher()
@@ -70,7 +70,7 @@ class PayPalClientUnitTest {
     private val getReturnLinkUseCase: GetReturnLinkUseCase = mockk(relaxed = true)
     private val analyticsParamRepository: AnalyticsParamRepository = mockk(relaxed = true)
 
-    @Before
+    @BeforeEach
     @Throws(JSONException::class)
     fun beforeEach() {
         every { merchantRepository.returnUrlScheme } returns "com.braintreepayments.demo"
@@ -176,7 +176,7 @@ class PayPalClientUnitTest {
             BraintreeRequestCodes.PAYPAL.code,
             browserSwitchOptions!!.requestCode
         )
-        TestCase.assertFalse(browserSwitchOptions.isLaunchAsNewTask)
+        assertFalse(browserSwitchOptions.isLaunchAsNewTask)
 
         assertEquals(
             Uri.parse("https://example.com/approval/url"),

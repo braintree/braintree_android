@@ -1,7 +1,7 @@
 package com.braintreepayments.api.uicomponents.cardfields
 
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
 
 class ExpirationDateFormatterUnitTest {
 

@@ -19,15 +19,15 @@ import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
 import org.json.JSONException
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
+import org.robolectric.junit.jupiter.RobolectricExtension
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 @Suppress("MaxLineLength")
 class ThreeDSecureLauncherUnitTest {
 
@@ -38,7 +38,7 @@ class ThreeDSecureLauncherUnitTest {
     private var activityResultRegistry: ActivityResultRegistry? =
         mockk<ActivityResultRegistry>(relaxed = true)
 
-    @Before
+    @BeforeEach
     fun beforeEach() {
         every {
             activityResultRegistry?.register(

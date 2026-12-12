@@ -1,10 +1,10 @@
 package com.braintreepayments.api.uicomponents.cardfields
 
 import com.braintreepayments.api.uicomponents.R
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class CardFieldsViewModelUnitTest {
 

@@ -1,8 +1,8 @@
 package com.braintreepayments.api.uicomponents.cardfields
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class CardBrandUnitTest {
 
@@ -258,8 +258,8 @@ class CardBrandUnitTest {
         inputs.forEach { input ->
             val result = CardBrand.detect(input)
             assertTrue(
-                "UNKNOWN should not be in results for input '$input'",
-                !result.contains(CardBrand.UNKNOWN)
+                !result.contains(CardBrand.UNKNOWN),
+                "UNKNOWN should not be in results for input '$input'"
             )
         }
     }
@@ -314,8 +314,8 @@ class CardBrandUnitTest {
     fun `all brands have minLength less than or equal to maxLength`() {
         CardBrand.entries.forEach { brand ->
             assertTrue(
-                "${brand.name} minLength (${brand.minLength}) should be <= maxLength (${brand.maxLength})",
-                brand.minLength <= brand.maxLength
+                brand.minLength <= brand.maxLength,
+                "${brand.name} minLength (${brand.minLength}) should be <= maxLength (${brand.maxLength})"
             )
         }
     }

@@ -3,13 +3,13 @@ package com.braintreepayments.api.googlepay
 import android.os.Parcel
 import kotlinx.parcelize.parcelableCreator
 import org.json.JSONObject
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
 import org.skyscreamer.jsonassert.JSONAssert
 import kotlin.test.assertEquals
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class GooglePayDisplayItemTest {
 
     @Test

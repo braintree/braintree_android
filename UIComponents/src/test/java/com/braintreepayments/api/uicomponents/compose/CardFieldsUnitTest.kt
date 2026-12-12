@@ -1,5 +1,6 @@
 package com.braintreepayments.api.uicomponents.compose
 
+import com.braintreepayments.api.uicomponents.util.TestRuleExtension
 import android.content.Context
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -14,14 +15,14 @@ import com.braintreepayments.api.uicomponents.R
 import com.braintreepayments.api.uicomponents.cardfields.CardBrand
 import com.braintreepayments.api.uicomponents.cardfields.CardFieldsViewModel
 import io.mockk.mockk
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Rule
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.extension.RegisterExtension
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class CardFieldsUnitTest {
 
     private fun textFieldValue(text: String, cursor: Int = text.length) =
@@ -206,8 +207,11 @@ class CardFieldsUnitTest {
 
     // region CardFields composable CVV truncation
 
-    @get:Rule
     val composeRule = createComposeRule()
+
+    @JvmField
+    @RegisterExtension
+    val composeRuleExtension = TestRuleExtension(composeRule)
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val analyticsClient: AnalyticsClient = mockk(relaxed = true)

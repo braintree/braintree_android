@@ -3,19 +3,19 @@ package com.braintreepayments.api.threedsecure
 import android.os.Parcel
 import com.braintreepayments.api.testutils.Fixtures
 import com.braintreepayments.api.threedsecure.ThreeDSecureLookup.Companion.fromJson
-import junit.framework.TestCase.assertEquals
-import junit.framework.TestCase.assertTrue
-import junit.framework.TestCase.assertNull
-import junit.framework.TestCase.assertFalse
 import kotlinx.parcelize.parcelableCreator
 import org.json.JSONException
 import org.json.JSONObject
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class ThreeDSecureLookupUnitTest {
 
     private lateinit var lookupWithoutVersion: ThreeDSecureLookup
@@ -23,7 +23,7 @@ class ThreeDSecureLookupUnitTest {
     private lateinit var lookupWithVersion2: ThreeDSecureLookup
     private lateinit var lookupWithoutAcsURL: ThreeDSecureLookup
 
-    @Before
+    @BeforeEach
     @Throws(JSONException::class)
     fun setUp() {
         val lookupWithoutVersionJSON = JSONObject(Fixtures.THREE_D_SECURE_LOOKUP_RESPONSE)

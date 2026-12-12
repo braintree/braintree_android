@@ -4,14 +4,14 @@ import android.net.Uri
 import com.braintreepayments.api.core.MerchantRepository
 import io.mockk.every
 import io.mockk.mockk
-import org.junit.Before
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class GetReturnLinkUseCaseUnitTest {
 
     private val merchantRepository: MerchantRepository = mockk(relaxed = true)
@@ -23,7 +23,7 @@ class GetReturnLinkUseCaseUnitTest {
 
     lateinit var sut: GetReturnLinkUseCase
 
-    @Before
+    @BeforeEach
     fun setUp() {
         every { merchantRepository.appLinkReturnUri } returns appLinkReturnUri
         every { merchantRepository.deepLinkFallbackUrlScheme } returns deepLinkFallbackUrlScheme

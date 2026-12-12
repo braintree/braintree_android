@@ -127,6 +127,21 @@ subprojects {
             dirs "${rootDir}/libs"
         }
     }
+
+    // Robolectric 4.19 transitively pulls Kotlin 2.2 libs, which the Kotlin 1.9 compiler can't read.
+    // Keep unit-test classpaths on the project's Kotlin version.
+    configurations.configureEach { configuration ->
+        if (configuration.name.toLowerCase().contains("unittest")) {
+            configuration.resolutionStrategy.eachDependency { details ->
+                def group = details.requested.group
+                def name = details.requested.name
+                if (group == "org.jetbrains.kotlin" && name.startsWith("kotlin-")
+                        && !name.startsWith("kotlin-gradle")) {
+                    details.useVersion libs.versions.kotlin.get()
+                }
+            }
+        }
+    }
 }
 
 dokka {

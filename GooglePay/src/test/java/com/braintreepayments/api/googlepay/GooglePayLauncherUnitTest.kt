@@ -24,23 +24,23 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
+import org.robolectric.junit.jupiter.RobolectricExtension
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class GooglePayLauncherUnitTest {
 
     private val activityResultLauncher = mockk<ActivityResultLauncher<Task<PaymentData>>>(relaxed = true)
     private val callback = mockk<GooglePayLauncherCallback>(relaxed = true)
     private val activityResultRegistry = mockk<ActivityResultRegistry>(relaxed = true)
 
-    @Before
+    @BeforeEach
     fun beforeEach() {
         every {
             activityResultRegistry.register(
