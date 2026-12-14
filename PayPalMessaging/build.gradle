@@ -1,47 +1,20 @@
 plugins {
     alias libs.plugins.android.library
     alias libs.plugins.kotlin.android
+    id 'braintree.android-library'
 }
 
 android {
     namespace "com.braintreepayments.api.paypalmessaging"
-    compileSdk rootProject.compileSdkVersion
 
     defaultConfig {
         // required to be out of sync with other modules due to messaging SDK min version
         minSdkVersion rootProject.minSdkVersionPayPalMessaging
-        targetSdkVersion rootProject.targetSdkVersion
-
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField "String", "VERSION_NAME", "\"${rootProject.versionName}\""
     }
 
-    testOptions {
-        unitTests {
-            includeAndroidResources = true
-            returnDefaultValues true
-            all {
-                useJUnitPlatform()
-                jvmArgs '-noverify'
-            }
-        }
-    }
-
-    buildTypes {
-        debug {
-            testCoverageEnabled true
-        }
-    }
-
-    compileOptions {
-        sourceCompatibility versions.javaSourceCompatibility
-        targetCompatibility versions.javaTargetCompatibility
-    }
-
-    kotlinOptions {
-        jvmTarget = versions.javaTargetCompatibility.toString()
-    }
+    testOptions.unitTests.returnDefaultValues true
 }
 
 dependencies {

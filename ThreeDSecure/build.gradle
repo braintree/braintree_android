@@ -3,43 +3,14 @@ plugins {
     alias libs.plugins.kotlin.android
     alias libs.plugins.dokka
     alias libs.plugins.kotlin.parcelize
+    id 'braintree.android-library'
 }
 
 android {
     namespace "com.braintreepayments.api.threedsecure"
-    compileSdk rootProject.compileSdkVersion
 
     defaultConfig {
-        minSdkVersion rootProject.minSdkVersion
-        targetSdkVersion rootProject.targetSdkVersion
-
         consumerProguardFiles 'proguard.pro'
-        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
-    }
-
-    testOptions {
-        unitTests {
-            includeAndroidResources = true
-            all {
-                useJUnitPlatform()
-                jvmArgs '-noverify'
-            }
-        }
-    }
-
-    buildTypes {
-        debug {
-            testCoverageEnabled true
-        }
-    }
-
-    compileOptions {
-        sourceCompatibility versions.javaSourceCompatibility
-        targetCompatibility versions.javaTargetCompatibility
-    }
-
-    kotlinOptions {
-        jvmTarget = versions.javaTargetCompatibility.toString()
     }
 }
 

@@ -2,34 +2,11 @@ plugins {
     alias libs.plugins.android.library
     alias libs.plugins.kotlin.android
     alias libs.plugins.dokka
+    id 'braintree.android-library'
 }
 
 android {
     namespace 'com.braintreepayments.api.uicomponents'
-    compileSdk rootProject.compileSdkVersion
-
-    defaultConfig {
-        minSdk rootProject.minSdkVersion
-        targetSdkVersion rootProject.targetSdkVersion
-
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-    }
-
-    testOptions {
-        unitTests {
-            includeAndroidResources = true
-            all {
-                useJUnitPlatform()
-                jvmArgs '-noverify'
-            }
-        }
-    }
-
-    buildTypes {
-        debug {
-            testCoverageEnabled true
-        }
-    }
 
     buildFeatures {
         compose = true
@@ -37,15 +14,6 @@ android {
 
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.3"
-    }
-
-    compileOptions {
-        sourceCompatibility versions.javaSourceCompatibility
-        targetCompatibility versions.javaTargetCompatibility
-    }
-
-    kotlinOptions {
-        jvmTarget = versions.javaTargetCompatibility.toString()
     }
 }
 

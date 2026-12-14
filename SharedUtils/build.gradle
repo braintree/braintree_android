@@ -1,18 +1,13 @@
 plugins {
     alias libs.plugins.android.library
     alias libs.plugins.kotlin.android
+    id 'braintree.android-library'
 }
 
 android {
     namespace "com.braintreepayments.api.sharedutils"
-    compileSdk rootProject.compileSdkVersion
 
     defaultConfig {
-        minSdkVersion rootProject.minSdkVersion
-        targetSdkVersion rootProject.targetSdkVersion
-
-        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
-
         buildConfigField "String", "VERSION_NAME", "\"${rootProject.versionName}\""
     }
 
@@ -24,29 +19,6 @@ android {
     lintOptions {
         textReport true
         textOutput 'stdout'
-    }
-
-    buildTypes {
-        debug {
-            testCoverageEnabled true
-        }
-    }
-
-    compileOptions {
-        sourceCompatibility versions.javaSourceCompatibility
-        targetCompatibility versions.javaTargetCompatibility
-    }
-
-    kotlinOptions {
-        jvmTarget = versions.javaTargetCompatibility.toString()
-    }
-
-    testOptions {
-        unitTests {
-            all {
-                useJUnitPlatform()
-            }
-        }
     }
 }
 

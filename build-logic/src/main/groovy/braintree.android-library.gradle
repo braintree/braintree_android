@@ -1,0 +1,41 @@
+// Shared configuration for Braintree Android library modules.
+// Apply alongside the Android library and Kotlin plugins; per-module settings
+// (namespace, buildConfigFields, lint/packaging options) stay in the module's build.gradle.
+
+plugins.withId('com.android.library') {
+    android {
+        compileSdk rootProject.compileSdkVersion
+
+        defaultConfig {
+            minSdkVersion rootProject.minSdkVersion
+            targetSdkVersion rootProject.targetSdkVersion
+
+            testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        }
+
+        testOptions {
+            unitTests {
+                includeAndroidResources = true
+                all {
+                    useJUnitPlatform()
+                    jvmArgs '-noverify'
+                }
+            }
+        }
+
+        buildTypes {
+            debug {
+                testCoverageEnabled true
+            }
+        }
+
+        compileOptions {
+            sourceCompatibility rootProject.ext.versions.javaSourceCompatibility
+            targetCompatibility rootProject.ext.versions.javaTargetCompatibility
+        }
+
+        kotlinOptions {
+            jvmTarget = rootProject.ext.versions.javaTargetCompatibility.toString()
+        }
+    }
+}
