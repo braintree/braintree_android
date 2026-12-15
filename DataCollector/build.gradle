@@ -3,6 +3,7 @@ plugins {
     alias libs.plugins.kotlin.android
     alias libs.plugins.dokka
     id 'braintree.android-library'
+    id 'braintree.publishing'
 }
 
 android {
@@ -41,14 +42,7 @@ dependencies {
     androidTestImplementation project(':TestUtils')
 }
 
-// region signing and publishing
-
-project.ext.name = "data-collector"
-project.ext.pom_name = "data-collector"
-project.ext.group_id = "com.braintreepayments.api"
-project.ext.version = rootProject.version
-project.ext.pom_desc = "Fraud tools for Braintree integrations on Android."
-
-apply from: rootProject.file("gradle/gradle-publish.gradle")
-
-// endregion
+braintreePublishing {
+    name = "data-collector"
+    description = "Fraud tools for Braintree integrations on Android."
+}

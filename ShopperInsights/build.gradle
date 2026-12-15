@@ -3,6 +3,7 @@ plugins {
     alias libs.plugins.kotlin.android
     alias libs.plugins.dokka
     id 'braintree.android-library'
+    id 'braintree.publishing'
 }
 
 android {
@@ -32,14 +33,7 @@ dependencies {
     androidTestImplementation libs.androidx.junit
 }
 
-// region signing and publishing
-
-project.ext.name = "shopper-insights"
-project.ext.pom_name = "shopper-insights"
-project.ext.group_id = "com.braintreepayments.api"
-project.ext.version = rootProject.version
-project.ext.pom_desc = "Shopper Insights for Braintree Android."
-
-apply from: rootProject.file("gradle/gradle-publish.gradle")
-
-// endregion
+braintreePublishing {
+    name = "shopper-insights"
+    description = "Shopper Insights for Braintree Android."
+}

@@ -4,6 +4,7 @@ plugins {
     alias libs.plugins.dokka
     alias libs.plugins.kotlin.parcelize
     id 'braintree.android-library'
+    id 'braintree.publishing'
 }
 
 android {
@@ -33,14 +34,7 @@ dependencies {
     androidTestImplementation libs.androidx.junit
 }
 
-// region signing and publishing
-
-project.ext.name = "card"
-project.ext.pom_name = "card"
-project.ext.group_id = "com.braintreepayments.api"
-project.ext.version = rootProject.version
-project.ext.pom_desc = "Card dependencies for Braintree Android."
-
-apply from: rootProject.file("gradle/gradle-publish.gradle")
-
-// endregion
+braintreePublishing {
+    name = "card"
+    description = "Card dependencies for Braintree Android."
+}

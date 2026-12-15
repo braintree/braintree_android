@@ -4,6 +4,7 @@ plugins {
     alias libs.plugins.dokka
     alias libs.plugins.kotlin.parcelize
     id 'braintree.android-library'
+    id 'braintree.publishing'
 }
 
 android {
@@ -51,14 +52,7 @@ dependencies {
     androidTestImplementation libs.androidx.junit
 }
 
-// region signing and publishing
-
-project.ext.name = "google-pay"
-project.ext.pom_name = "google-pay"
-project.ext.group_id = "com.braintreepayments.api"
-project.ext.version = rootProject.version
-project.ext.pom_desc = "Google Pay Module for Braintree\'s Android SDK."
-
-apply from: rootProject.file("gradle/gradle-publish.gradle")
-
-// endregion
+braintreePublishing {
+    name = "google-pay"
+    description = "Google Pay Module for Braintree\'s Android SDK."
+}

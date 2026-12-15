@@ -4,6 +4,7 @@ plugins {
     alias libs.plugins.dokka
     alias libs.plugins.kotlin.parcelize
     id 'braintree.android-library'
+    id 'braintree.publishing'
 }
 
 android {
@@ -35,14 +36,7 @@ dependencies {
     androidTestImplementation libs.androidx.junit
 }
 
-// region signing and publishing
-
-project.ext.name = "venmo"
-project.ext.pom_name = "venmo"
-project.ext.group_id = "com.braintreepayments.api"
-project.ext.version = rootProject.version
-project.ext.pom_desc = "Venmo dependencies for Braintree Android."
-
-apply from: rootProject.file("gradle/gradle-publish.gradle")
-
-// endregion
+braintreePublishing {
+    name = "venmo"
+    description = "Venmo dependencies for Braintree Android."
+}
