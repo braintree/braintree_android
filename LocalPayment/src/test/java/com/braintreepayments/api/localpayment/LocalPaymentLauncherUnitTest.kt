@@ -9,15 +9,15 @@ import com.braintreepayments.api.BrowserSwitchOptions
 import com.braintreepayments.api.BrowserSwitchStartResult
 import io.mockk.every
 import io.mockk.mockk
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertSame
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class LocalPaymentLauncherUnitTest {
     private val browserSwitchClient: BrowserSwitchClient = mockk(relaxed = true)
     private val activity: ComponentActivity = mockk(relaxed = true)
@@ -27,7 +27,7 @@ class LocalPaymentLauncherUnitTest {
     private val localPaymentAuthRequestParams: LocalPaymentAuthRequestParams = mockk(relaxed = true)
     private lateinit var sut: LocalPaymentLauncher
 
-    @Before
+    @BeforeEach
     fun beforeEach() {
         every { localPaymentAuthRequestParams.browserSwitchOptions } returns options
         sut = LocalPaymentLauncher(browserSwitchClient)

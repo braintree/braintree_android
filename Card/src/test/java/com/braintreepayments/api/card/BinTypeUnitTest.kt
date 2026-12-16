@@ -1,6 +1,6 @@
 package com.braintreepayments.api.card
 
-import org.junit.Test
+import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 
 class BinTypeUnitTest {

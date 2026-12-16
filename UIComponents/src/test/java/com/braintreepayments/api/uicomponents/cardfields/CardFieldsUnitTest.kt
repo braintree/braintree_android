@@ -28,22 +28,23 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Rule
-import org.junit.Test
-import org.junit.runner.RunWith
+import org.junit.jupiter.api.extension.RegisterExtension
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class CardFieldsUnitTest {
 
-    @get:Rule
+    @JvmField
+    @RegisterExtension
     val coroutineTestRule = CoroutineTestRule()
 
     private lateinit var activity: Activity
@@ -58,7 +59,7 @@ class CardFieldsUnitTest {
     private val detectedCardBrand = MutableStateFlow(CardBrand.UNKNOWN)
     private val isFormValid = MutableStateFlow(false)
 
-    @Before
+    @BeforeEach
     fun setUp() {
         activity = Robolectric.buildActivity(Activity::class.java).setup().get()
 

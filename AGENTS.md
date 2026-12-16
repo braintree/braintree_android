@@ -174,6 +174,7 @@ Note: Unlike the iOS SDK, Android classes do **not** use a `BT` prefix.
 
 - Use `MockK` for mocking.
 - Use `TestUtils` module helpers (`MockkBraintreeClientBuilder`, `MockkApiClientBuilder`) to construct pre-configured mock clients.
+- Unit tests use JUnit 5 (Jupiter). Annotate Robolectric tests with `@ExtendWith(RobolectricExtension::class)` (from `org.robolectric:junit-platform`, experimental). JUnit 4 rules don't run under Jupiter; use extensions (see `UIComponents` test `util/`). Instrumentation tests (`androidTest`) stay on JUnit 4.
 - Use `Robolectric` for unit tests that require Android context — avoid spinning up an emulator for logic that doesn't need one.
 - Use `kotlinx-coroutines-test` (`runTest`, `TestCoroutineDispatcher`) for testing suspend functions.
 - Test both the `Success` and `Failure` branches of every sealed result.

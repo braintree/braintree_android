@@ -1,11 +1,8 @@
 package com.braintreepayments.api.core
 
-import junit.framework.TestCase.assertEquals
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.junit.runners.JUnit4
+import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
 
-@RunWith(JUnit4::class)
 @Suppress("DEPRECATION")
 class BraintreeRequestCodesUnitTest {
 

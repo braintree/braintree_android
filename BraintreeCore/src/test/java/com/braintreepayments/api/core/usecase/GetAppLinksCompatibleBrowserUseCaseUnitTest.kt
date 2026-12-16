@@ -3,13 +3,13 @@ package com.braintreepayments.api.core.usecase
 import androidx.core.net.toUri
 import io.mockk.every
 import io.mockk.mockk
-import org.junit.Before
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class GetAppLinksCompatibleBrowserUseCaseUnitTest {
 
     private val getDefaultAppUseCase: GetDefaultAppUseCase = mockk(relaxed = true)
@@ -17,7 +17,7 @@ class GetAppLinksCompatibleBrowserUseCaseUnitTest {
     internal lateinit var sut: GetAppLinksCompatibleBrowserUseCase
     private val sampleUri = "https://example.com".toUri()
 
-    @Before
+    @BeforeEach
     fun setUp() {
         sut = GetAppLinksCompatibleBrowserUseCase(getDefaultAppUseCase)
     }

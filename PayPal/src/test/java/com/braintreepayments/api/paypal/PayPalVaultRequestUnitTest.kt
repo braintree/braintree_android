@@ -6,23 +6,24 @@ import com.braintreepayments.api.core.Configuration
 import com.braintreepayments.api.core.ExperimentalBetaApi
 import com.braintreepayments.api.core.PostalAddress
 import com.braintreepayments.api.testutils.Fixtures
-import com.google.testing.junit.testparameterinjector.TestParameter
 import io.mockk.mockk
 import kotlinx.parcelize.parcelableCreator
 import org.json.JSONException
 import org.json.JSONObject
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertSame
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestParameterInjector
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
+import org.robolectric.junit.jupiter.RobolectricExtension
 import org.skyscreamer.jsonassert.JSONAssert
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestParameterInjector::class)
+@ExtendWith(RobolectricExtension::class)
 class PayPalVaultRequestUnitTest {
 
     @OptIn(ExperimentalBetaApi::class)
@@ -354,10 +355,11 @@ class PayPalVaultRequestUnitTest {
         JSONAssert.assertEquals(Fixtures.PAYPAL_REQUEST_JSON, requestBody, false)
     }
 
-    @Test
+    @ParameterizedTest
+    @ValueSource(strings = ["", "some@email.com"])
     @Throws(JSONException::class)
     fun `creates RequestBody and sets appSwitchParameters correctly regardless of UserAuthenticationEmail value`(
-        @TestParameter(value = ["", "some@email.com"]) payerEmail: String
+        payerEmail: String
     ) {
         val request = PayPalVaultRequest(
             hasUserLocationConsent = true,

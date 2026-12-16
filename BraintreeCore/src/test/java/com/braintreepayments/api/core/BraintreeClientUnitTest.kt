@@ -23,16 +23,16 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.json.JSONException
 import org.json.JSONObject
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
 import kotlin.test.fail
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 @Suppress("MaxLineLength")
 class BraintreeClientUnitTest {
 
@@ -50,7 +50,7 @@ class BraintreeClientUnitTest {
     private lateinit var testScope: TestScope
     private val testDispatcher = StandardTestDispatcher()
 
-    @Before
+    @BeforeEach
     fun beforeEach() {
         authorization = Authorization.fromString(Fixtures.BASE64_CLIENT_TOKEN)
         context = mockk(relaxed = true)

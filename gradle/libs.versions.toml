@@ -22,8 +22,8 @@ navigationSafeArgsGradlePlugin = "2.10.2"
 paypalMessages = "1.1.13"
 playServicesWallet = "19.5.0"
 junit = "4.13.2"
-testParameterInjector = "1.18"
-robolectric = "4.14-beta-1"
+testParameterInjector = "1.25"
+robolectric = "4.19-beta-1"
 jsonAssert = "1.5.1"
 mockk = "1.13.8"
 detekt = "1.23.6"
@@ -76,6 +76,7 @@ androidx-test-uiautomator = { group = "androidx.test.uiautomator", name = "uiaut
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlinGradlePlugin" }
 kotlin-stdlib = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib", version.ref = "kotlin" }
 kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test-junit", version.ref = "kotlin" }
+kotlin-test-junit5 = { group = "org.jetbrains.kotlin", name = "kotlin-test-junit5", version.ref = "kotlin" }
 coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
 coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 
@@ -85,8 +86,11 @@ cardinal = { group = "org.jfrog.cardinalcommerce.gradle", name = "cardinalmobile
 paypal-messages = { module = "com.paypal.messages:paypal-messages", version.ref = "paypalMessages" }
 play-services-wallet = { group = "com.google.android.gms", name = "play-services-wallet", version.ref = "playServicesWallet" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+robolectric-junit-platform = { group = "org.robolectric", name = "junit-platform", version.ref = "robolectric" }
 json-assert = { group = "org.skyscreamer", name = "jsonassert", version.ref = "jsonAssert" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+junit-bom = { group = "org.junit", name = "junit-bom", version = "5.14.4" }
+junit-jupiter-params = { group = "org.junit.jupiter", name = "junit-jupiter-params" }
 test-parameter-injector = { group = "com.google.testparameterinjector", name = "test-parameter-injector", version.ref = "testParameterInjector" }
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
 detekt-rules-libraries = { module = "io.gitlab.arturbosch.detekt:detekt-rules-libraries", version.ref = "detekt" }

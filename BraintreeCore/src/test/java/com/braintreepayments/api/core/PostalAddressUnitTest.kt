@@ -3,15 +3,18 @@ package com.braintreepayments.api.core
 import android.os.Bundle
 import com.braintreepayments.api.sharedutils.IntentExtensions.parcelable
 import com.braintreepayments.api.testutils.Fixtures
-import org.robolectric.RobolectricTestRunner
 import org.json.JSONException
 import org.json.JSONObject
-import org.junit.Assert.*
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
-import org.junit.Test
-import org.junit.runner.RunWith
-
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class PostalAddressUnitTest {
     @Test
     fun `PostalAddress property assignments are readable back correctly`() {

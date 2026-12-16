@@ -6,8 +6,8 @@ import android.content.pm.PackageManager
 import android.content.pm.PackageManager.NameNotFoundException
 import io.mockk.every
 import io.mockk.mockk
-import org.junit.Before
-import org.junit.Test
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -16,7 +16,7 @@ class AppHelperUnitTest {
     private lateinit var context: Context
     private lateinit var packageManager: PackageManager
 
-    @Before
+    @BeforeEach
     fun before() {
         context = mockk(relaxed = true)
         packageManager = mockk(relaxed = true)

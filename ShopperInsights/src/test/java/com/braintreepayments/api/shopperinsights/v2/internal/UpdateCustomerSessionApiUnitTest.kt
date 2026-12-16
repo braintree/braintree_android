@@ -17,8 +17,8 @@ import kotlinx.coroutines.test.runTest
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
-import org.junit.Before
-import org.junit.Test
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
 import org.skyscreamer.jsonassert.JSONAssert
 import java.io.IOException
 import kotlin.test.assertEquals
@@ -55,7 +55,7 @@ class UpdateCustomerSessionApiUnitTest {
     private lateinit var testScope: TestScope
     private val testDispatcher = StandardTestDispatcher()
 
-    @Before
+    @BeforeEach
     fun setup() {
         testScope = TestScope(testDispatcher)
     }

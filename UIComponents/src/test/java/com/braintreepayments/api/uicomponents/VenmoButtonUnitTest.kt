@@ -11,8 +11,8 @@ import com.braintreepayments.api.venmo.VenmoLauncher
 import com.braintreepayments.api.venmo.VenmoPaymentAuthRequest
 import com.braintreepayments.api.venmo.VenmoPaymentAuthRequestCallback
 import com.braintreepayments.api.venmo.VenmoPaymentAuthResult
-import com.braintreepayments.api.venmo.VenmoPendingRequest
 import com.braintreepayments.api.venmo.VenmoPaymentMethodUsage
+import com.braintreepayments.api.venmo.VenmoPendingRequest
 import com.braintreepayments.api.venmo.VenmoRequest
 import com.braintreepayments.api.venmo.VenmoResult
 import com.braintreepayments.api.venmo.VenmoTokenizeCallback
@@ -23,18 +23,18 @@ import io.mockk.slot
 import io.mockk.unmockkObject
 import io.mockk.verify
 import io.mockk.verifyOrder
-import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertSame
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class VenmoButtonUnitTest {
 
     private val mockVenmoClient: VenmoClient = mockk(relaxed = true)
@@ -43,13 +43,13 @@ class VenmoButtonUnitTest {
     private val launchCallback: VenmoLaunchCallback = mockk(relaxed = true)
     private val venmoRequest = VenmoRequest(VenmoPaymentMethodUsage.MULTI_USE)
 
-    @Before
+    @BeforeEach
     fun setUp() {
         mockkObject(AnalyticsClient.Companion)
         every { AnalyticsClient.lazyInstance } returns lazyOf(mockAnalyticsClient)
     }
 
-    @After
+    @AfterEach
     fun tearDown() {
         unmockkObject(AnalyticsClient.Companion)
     }

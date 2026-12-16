@@ -3,8 +3,8 @@ package com.braintreepayments.api.core
 import com.braintreepayments.api.paypal.PayPalRecurringBillingPlanType
 import io.mockk.every
 import io.mockk.mockk
-import org.junit.Before
-import org.junit.Test
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
@@ -18,7 +18,7 @@ class AnalyticsParamRepositoryUnitTest {
     private val expectedFundingSource = "funding-source"
     private val expectedBillingPlanType = PayPalRecurringBillingPlanType.RECURRING.name
 
-    @Before
+    @BeforeEach
     fun setUp() {
         uuidHelper = mockk()
         every { uuidHelper.formattedUUID } returnsMany listOf(uuid, newUuid)
