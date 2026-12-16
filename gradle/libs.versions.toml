@@ -30,7 +30,7 @@ detekt = "1.23.6"
 dokka = "2.3.0-Beta"
 freemarker = "2.3.35"
 okhttp = "4.12.0"
-ktlint = "14.2.0"
+ktlint_plugin = "14.2.0"
 
 # Demo App
 androidxFragment = "1.8.8"
@@ -142,4 +142,4 @@ androidx-safeargs = { id = "androidx.navigation.safeargs", version.ref = "naviga
 gradle-nexus-publish = { id = "io.github.gradle-nexus.publish-plugin", version.ref = "gradleNexusPublish" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
-ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint_plugin" }
