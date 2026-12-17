@@ -9,14 +9,14 @@ import com.braintreepayments.api.core.DeviceInspector
 import com.braintreepayments.api.core.MerchantRepository
 import io.mockk.every
 import io.mockk.mockk
-import org.junit.Before
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class ResolvePayPalUseCaseUnitTest {
 
     private val merchantRepository: MerchantRepository = mockk(relaxed = true)
@@ -31,7 +31,7 @@ class ResolvePayPalUseCaseUnitTest {
 
     private lateinit var subject: ResolvePayPalUseCase
 
-    @Before
+    @BeforeEach
     fun setUp() {
         every { context.packageManager } returns packageManager
         every { merchantRepository.applicationContext } returns context

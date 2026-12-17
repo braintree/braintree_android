@@ -31,9 +31,9 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.json.JSONObject
-import org.junit.Before
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
 import org.skyscreamer.jsonassert.JSONAssert
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -44,7 +44,7 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @SuppressWarnings("LongMethod")
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class GooglePayClientUnitTest {
 
     private val testDispatcher = StandardTestDispatcher()
@@ -58,7 +58,7 @@ class GooglePayClientUnitTest {
     private lateinit var merchantRepository: MerchantRepository
     private lateinit var testScope: TestScope
 
-    @Before
+    @BeforeEach
     fun beforeEach() {
         activity = mockk(relaxed = true)
         readyToPayCallback = mockk(relaxed = true)

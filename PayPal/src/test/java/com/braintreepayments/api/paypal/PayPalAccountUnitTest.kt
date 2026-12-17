@@ -4,12 +4,12 @@ import com.braintreepayments.api.core.IntegrationType
 import com.braintreepayments.api.core.MetadataBuilder
 import org.json.JSONException
 import org.json.JSONObject
-import org.junit.Test
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
+import org.junit.jupiter.api.Test
 import org.skyscreamer.jsonassert.JSONAssert
 import org.skyscreamer.jsonassert.JSONCompareMode
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
 
 class PayPalAccountUnitTest {
     val PAYPAL_KEY = "paypalAccount"

@@ -9,10 +9,10 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import java.net.UnknownHostException
 import org.json.JSONObject
-import org.junit.Before
-import org.junit.Test
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import java.net.UnknownHostException
 import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -97,7 +97,7 @@ class AnalyticsApiUnitTest {
         fundingSource = "funding-source"
     )
 
-    @Before
+    @BeforeEach
     fun setUp() {
         every {
             deviceInspector.getDeviceMetadata(

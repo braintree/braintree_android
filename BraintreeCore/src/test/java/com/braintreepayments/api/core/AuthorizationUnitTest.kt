@@ -2,12 +2,12 @@ package com.braintreepayments.api.core
 
 import com.braintreepayments.api.core.Authorization.Companion.fromString
 import com.braintreepayments.api.testutils.Fixtures
-import org.robolectric.RobolectricTestRunner
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.junit.runner.RunWith
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class AuthorizationUnitTest {
     @Test
     fun `when given a base64 client token, fromString returns a ClientToken`() {

@@ -4,7 +4,7 @@ import com.braintreepayments.api.testutils.Fixtures
 import com.braintreepayments.api.threedsecure.ThreeDSecureInfo
 import org.json.JSONException
 import org.json.JSONObject
-import org.junit.Test
+import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue

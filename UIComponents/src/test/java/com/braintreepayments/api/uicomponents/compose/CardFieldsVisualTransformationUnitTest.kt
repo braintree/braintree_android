@@ -1,8 +1,8 @@
 package com.braintreepayments.api.uicomponents.compose
 
 import androidx.compose.ui.text.AnnotatedString
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
 
 class CardFieldsVisualTransformationUnitTest {
 

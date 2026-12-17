@@ -18,18 +18,18 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import kotlin.test.assertNull
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import org.json.JSONException
 import org.json.JSONObject
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 @Suppress("MaxLineLength")
 class SEPADirectDebitClientUnitTest {
 
@@ -37,7 +37,7 @@ class SEPADirectDebitClientUnitTest {
     private val sepaDirectDebitRequest: SEPADirectDebitRequest = SEPADirectDebitRequest()
     private val testDispatcher = StandardTestDispatcher()
 
-    @Before
+    @BeforeEach
     fun beforeEach() {
         braintreeClient = MockkBraintreeClientBuilder()
             .returnUrlScheme("com.example")

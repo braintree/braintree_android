@@ -1,8 +1,8 @@
 package com.braintreepayments.api.core
 
 import io.mockk.mockk
-import org.junit.Before
-import org.junit.Test
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 
 class AnalyticsEventRepositoryUnitTest {
@@ -11,7 +11,7 @@ class AnalyticsEventRepositoryUnitTest {
 
     private val mockEvent: AnalyticsEvent = mockk()
 
-    @Before
+    @BeforeEach
     fun setUp() {
         sut = AnalyticsEventRepository()
     }

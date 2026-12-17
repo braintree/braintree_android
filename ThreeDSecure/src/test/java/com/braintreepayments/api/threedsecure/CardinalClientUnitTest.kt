@@ -16,13 +16,13 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.slot
 import io.mockk.verify
-import junit.framework.TestCase.assertEquals
-import junit.framework.TestCase.assertSame
-import junit.framework.TestCase.assertTrue
-import junit.framework.TestCase.fail
 import kotlinx.coroutines.test.runTest
-import org.junit.Before
-import org.junit.Test
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
+import kotlin.test.fail
 
 @Suppress("MaxLineLength")
 class CardinalClientUnitTest {
@@ -34,7 +34,7 @@ class CardinalClientUnitTest {
     private lateinit var cardinalValidateReceiver: CardinalValidateReceiver
     private lateinit var cardinalChallengeObserver: CardinalChallengeObserver
 
-    @Before
+    @BeforeEach
     fun beforeEach() {
         mockkStatic(Cardinal::class)
 

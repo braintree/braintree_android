@@ -16,13 +16,15 @@ import lib.android.paypal.com.magnessdk.MagnesSettings
 import lib.android.paypal.com.magnessdk.MagnesSource
 import lib.android.paypal.com.magnessdk.MagnesSubmitListener
 import lib.android.paypal.com.magnessdk.MagnesSubmitStatus
-import org.junit.Assert
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 @Suppress("MaxLineLength")
 class MagnesInternalClientUnitTest {
 
@@ -48,7 +50,7 @@ class MagnesInternalClientUnitTest {
     private var validApplicationGUID: String = "0665203b-16e4-4ce2-be98-d7d73ec32e8a"
     private val hasUserLocationConsent = true
 
-    @Before
+    @BeforeEach
     fun beforeEach() {
 
         context = ApplicationProvider.getApplicationContext()
@@ -82,7 +84,7 @@ class MagnesInternalClientUnitTest {
             dataCollectorInternalRequest
         )
 
-        Assert.assertTrue(result.isEmpty())
+        assertTrue(result.isEmpty())
     }
 
     @Throws(InvalidInputException::class)
@@ -96,7 +98,7 @@ class MagnesInternalClientUnitTest {
         verify { magnesSDK.setUp(capture(captor)) }
 
         val magnesSettings = captor.captured
-        Assert.assertEquals(
+        assertEquals(
             MagnesSource.BRAINTREE.version.toLong(),
             magnesSettings.magnesSource.toLong()
         )
@@ -113,7 +115,7 @@ class MagnesInternalClientUnitTest {
         verify { magnesSDK.setUp(capture(captor)) }
 
         val magnesSettings = captor.captured
-        Assert.assertEquals(Environment.SANDBOX, magnesSettings.environment)
+        assertEquals(Environment.SANDBOX, magnesSettings.environment)
     }
 
     @Throws(InvalidInputException::class)
@@ -127,7 +129,7 @@ class MagnesInternalClientUnitTest {
         verify { magnesSDK.setUp(capture(captor)) }
 
         val magnesSettings = captor.captured
-        Assert.assertEquals(Environment.LIVE, magnesSettings.environment)
+        assertEquals(Environment.LIVE, magnesSettings.environment)
     }
 
     @Throws(InvalidInputException::class)
@@ -141,7 +143,7 @@ class MagnesInternalClientUnitTest {
         verify { magnesSDK.setUp(capture(captor)) }
 
         val magnesSettings = captor.captured
-        Assert.assertTrue(magnesSettings.isDisableBeacon)
+        assertTrue(magnesSettings.isDisableBeacon)
     }
 
     @Throws(InvalidInputException::class)
@@ -155,7 +157,7 @@ class MagnesInternalClientUnitTest {
         verify { magnesSDK.setUp(capture(captor)) }
 
         val magnesSettings = captor.captured
-        Assert.assertEquals(validApplicationGUID, magnesSettings.appGuid)
+        assertEquals(validApplicationGUID, magnesSettings.appGuid)
     }
 
     @Throws(InvalidInputException::class)
@@ -169,7 +171,7 @@ class MagnesInternalClientUnitTest {
         verify { magnesSDK.setUp(capture(captor)) }
 
         val magnesSettings = captor.captured
-        Assert.assertEquals(hasUserLocationConsent, magnesSettings.hasUserLocationConsent())
+        assertEquals(hasUserLocationConsent, magnesSettings.hasUserLocationConsent())
     }
 
     @Test
@@ -182,7 +184,7 @@ class MagnesInternalClientUnitTest {
         val sut = MagnesInternalClient(magnesSDK)
         val result = sut.getClientMetadataId(context, prodConfiguration, requestWithInvalidGUID)
 
-        Assert.assertTrue(result.isEmpty())
+        assertTrue(result.isEmpty())
     }
 
     @Throws(InvalidInputException::class)
@@ -195,7 +197,7 @@ class MagnesInternalClientUnitTest {
             dataCollectorInternalRequest
         )
 
-        Assert.assertEquals("magnes-client-metadata-id", result)
+        assertEquals("magnes-client-metadata-id", result)
     }
 
     @Throws(InvalidInputException::class)
@@ -215,7 +217,7 @@ class MagnesInternalClientUnitTest {
             dataCollectorInternalRequest
         )
 
-        Assert.assertTrue(result.isEmpty())
+        assertTrue(result.isEmpty())
     }
 
     // Tests for getClientMetadataIdWithCallback
@@ -232,7 +234,7 @@ class MagnesInternalClientUnitTest {
             receivedClientMetadataId = clientMetadataId ?: ""
         }
 
-        Assert.assertTrue(receivedClientMetadataId.isEmpty())
+        assertTrue(receivedClientMetadataId.isEmpty())
     }
 
     @Test
@@ -247,7 +249,7 @@ class MagnesInternalClientUnitTest {
             receivedClientMetadataId = clientMetadataId ?: ""
         }
 
-        Assert.assertTrue(receivedClientMetadataId.isEmpty())
+        assertTrue(receivedClientMetadataId.isEmpty())
     }
 
     @Test
@@ -262,7 +264,7 @@ class MagnesInternalClientUnitTest {
             receivedClientMetadataId = clientMetadataId ?: ""
         }
 
-        Assert.assertTrue(receivedClientMetadataId.isEmpty())
+        assertTrue(receivedClientMetadataId.isEmpty())
     }
 
     @Throws(InvalidInputException::class)
@@ -275,7 +277,7 @@ class MagnesInternalClientUnitTest {
         verify { magnesSDK.setUp(capture(captor)) }
 
         val magnesSettings = captor.captured
-        Assert.assertEquals(
+        assertEquals(
             MagnesSource.BRAINTREE.version.toLong(),
             magnesSettings.magnesSource.toLong()
         )
@@ -291,7 +293,7 @@ class MagnesInternalClientUnitTest {
         verify { magnesSDK.setUp(capture(captor)) }
 
         val magnesSettings = captor.captured
-        Assert.assertEquals(Environment.SANDBOX, magnesSettings.environment)
+        assertEquals(Environment.SANDBOX, magnesSettings.environment)
     }
 
     @Throws(InvalidInputException::class)
@@ -304,7 +306,7 @@ class MagnesInternalClientUnitTest {
         verify { magnesSDK.setUp(capture(captor)) }
 
         val magnesSettings = captor.captured
-        Assert.assertEquals(Environment.LIVE, magnesSettings.environment)
+        assertEquals(Environment.LIVE, magnesSettings.environment)
     }
 
     @Throws(InvalidInputException::class)
@@ -317,7 +319,7 @@ class MagnesInternalClientUnitTest {
         verify { magnesSDK.setUp(capture(captor)) }
 
         val magnesSettings = captor.captured
-        Assert.assertTrue(magnesSettings.isDisableBeacon)
+        assertTrue(magnesSettings.isDisableBeacon)
     }
 
     @Throws(InvalidInputException::class)
@@ -331,7 +333,7 @@ class MagnesInternalClientUnitTest {
         verify { magnesSDK.setUp(capture(captor)) }
 
         val magnesSettings = captor.captured
-        Assert.assertEquals(validApplicationGUID, magnesSettings.appGuid)
+        assertEquals(validApplicationGUID, magnesSettings.appGuid)
     }
 
     @Throws(InvalidInputException::class)
@@ -345,7 +347,7 @@ class MagnesInternalClientUnitTest {
         verify { magnesSDK.setUp(capture(captor)) }
 
         val magnesSettings = captor.captured
-        Assert.assertEquals(hasUserLocationConsent, magnesSettings.hasUserLocationConsent())
+        assertEquals(hasUserLocationConsent, magnesSettings.hasUserLocationConsent())
     }
 
     @Throws(InvalidInputException::class)
@@ -380,8 +382,8 @@ class MagnesInternalClientUnitTest {
 
         storedListener?.onSubmitComplete(MagnesSubmitStatus.SUCCESS, null)
 
-        Assert.assertEquals("magnes-client-metadata-id", receivedClientMetadataId)
-        Assert.assertNull(receivedError)
+        assertEquals("magnes-client-metadata-id", receivedClientMetadataId)
+        assertNull(receivedError)
     }
 
     @Throws(InvalidInputException::class)
@@ -413,8 +415,8 @@ class MagnesInternalClientUnitTest {
             receivedError = error
         }
 
-        Assert.assertNull(receivedClientMetadataId)
-        Assert.assertTrue(receivedError is CallbackSubmitException.SubmitError)
+        assertNull(receivedClientMetadataId)
+        assertTrue(receivedError is CallbackSubmitException.SubmitError)
     }
 
     @Throws(InvalidInputException::class)
@@ -446,8 +448,8 @@ class MagnesInternalClientUnitTest {
             receivedError = error
         }
 
-        Assert.assertNull(receivedClientMetadataId)
-        Assert.assertTrue(receivedError is CallbackSubmitException.SubmitTimeout)
+        assertNull(receivedClientMetadataId)
+        assertTrue(receivedError is CallbackSubmitException.SubmitTimeout)
     }
 
     @Throws(InvalidInputException::class)
@@ -475,7 +477,7 @@ class MagnesInternalClientUnitTest {
             receivedError = error
         }
 
-        Assert.assertNull(receivedClientMetadataId)
-        Assert.assertTrue(receivedError is InvalidInputException)
+        assertNull(receivedClientMetadataId)
+        assertTrue(receivedError is InvalidInputException)
     }
 }
