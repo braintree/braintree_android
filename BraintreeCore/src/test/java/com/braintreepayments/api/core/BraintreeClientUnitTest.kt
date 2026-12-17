@@ -5,7 +5,6 @@ import android.content.pm.ActivityInfo
 import android.net.Uri
 import androidx.fragment.app.FragmentActivity
 import androidx.test.core.app.ApplicationProvider
-import androidx.work.testing.WorkManagerTestInitHelper
 import com.braintreepayments.api.BrowserSwitchClient
 import com.braintreepayments.api.sharedutils.HttpResponse
 import com.braintreepayments.api.sharedutils.HttpResponseTiming
@@ -73,7 +72,6 @@ class BraintreeClientUnitTest {
         expectedAuthException = BraintreeException(message)
 
         every { context.applicationContext } returns applicationContext
-        WorkManagerTestInitHelper.initializeTestWorkManager(context)
     }
 
     @Test
