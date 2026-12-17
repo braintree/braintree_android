@@ -323,4 +323,58 @@ class ThreeDSecureRequestUnitTest {
         val json = JSONObject(request.build("df-reference-id"))
         assertFalse(json.getBoolean("card_add"))
     }
+
+    @Test
+    @Throws(JSONException::class)
+    fun `builds JSON and omits transferType and surchargeAmount when they are not set`() {
+        val request = ThreeDSecureRequest()
+
+        assertNull(request.transferType)
+        assertNull(request.surchargeAmount)
+
+        val json = JSONObject(request.build("df-reference-id"))
+        assertFalse(json.has("transfer_type"))
+        assertFalse(json.has("surcharge_amount"))
+    }
+
+    @Test
+    @Throws(JSONException::class)
+    fun `builds JSON with transferType and surchargeAmount as top-level fields`() {
+        val request = ThreeDSecureRequest(
+            transferType = ThreeDSecureTransferType.WALLET_TRANSFER,
+            surchargeAmount = "0.50"
+        )
+
+        val json = JSONObject(request.build("df-reference-id"))
+        assertEquals("wallet_transfer", json.getString("transfer_type"))
+        assertEquals("0.50", json.getString("surcharge_amount"))
+
+        val additionalInfo = json.getJSONObject("additional_info")
+        assertFalse(additionalInfo.has("transfer_type"))
+        assertFalse(additionalInfo.has("surcharge_amount"))
+    }
+
+    @Test
+    fun `transferType string values match gateway values`() {
+        val expected = mapOf(
+            ThreeDSecureTransferType.ACCOUNT_TO_ACCOUNT to "account_to_account",
+            ThreeDSecureTransferType.AGENT_CASH_OUT to "agent_cash_out",
+            ThreeDSecureTransferType.BOLETO_TICKET to "boleto_ticket",
+            ThreeDSecureTransferType.BUSINESS_TO_BUSINESS to "business_to_business",
+            ThreeDSecureTransferType.CREDIT_CARD_BILL_PAYMENT to "credit_card_bill_payment",
+            ThreeDSecureTransferType.FUND_DISBURSEMENT to "fund_disbursement",
+            ThreeDSecureTransferType.FUND_TRANSFER to "fund_transfer",
+            ThreeDSecureTransferType.MERCHANT_DISBURSEMENT to "merchant_disbursement",
+            ThreeDSecureTransferType.OWN_DEBIT_PREPAID_TRANSFER to "own_debit_prepaid_transfer",
+            ThreeDSecureTransferType.PAYROLL_DISBURSEMENT to "payroll_disbursement",
+            ThreeDSecureTransferType.PERSON_TO_PERSON to "person_to_person",
+            ThreeDSecureTransferType.PERSON_TO_PERSON_BANK_INITIATED to "person_to_person_bank_initiated",
+            ThreeDSecureTransferType.PERSON_TO_PERSON_CARD_ACCOUNT to "person_to_person_card_account",
+            ThreeDSecureTransferType.PREPAID_TOP_UP to "prepaid_top_up",
+            ThreeDSecureTransferType.WALLET_TRANSFER to "wallet_transfer"
+        )
+
+        assertEquals(ThreeDSecureTransferType.values().size, expected.size)
+        expected.forEach { (type, value) -> assertEquals(value, type.stringValue) }
+    }
 }

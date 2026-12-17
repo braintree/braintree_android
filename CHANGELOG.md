@@ -4,6 +4,7 @@
 
 * ThreeDSecure
   * Add `savedInstanceState` check to prevent orientation change bug that results in a failed challenge
+  * Add `transferType` (`ThreeDSecureTransferType`) and `surchargeAmount` to `ThreeDSecureRequest` to support account funding transactions (AFT) and surcharging in 3DS lookup requests
 
 ## 5.35.0 (2026-11-10)
 
