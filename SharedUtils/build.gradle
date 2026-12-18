@@ -1,18 +1,14 @@
 plugins {
     alias libs.plugins.android.library
     alias libs.plugins.kotlin.android
+    id 'braintree.android-library'
+    id 'braintree.publishing'
 }
 
 android {
     namespace "com.braintreepayments.api.sharedutils"
-    compileSdk rootProject.compileSdkVersion
 
     defaultConfig {
-        minSdkVersion rootProject.minSdkVersion
-        targetSdkVersion rootProject.targetSdkVersion
-
-        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
-
         buildConfigField "String", "VERSION_NAME", "\"${rootProject.versionName}\""
     }
 
@@ -24,29 +20,6 @@ android {
     lintOptions {
         textReport true
         textOutput 'stdout'
-    }
-
-    buildTypes {
-        debug {
-            testCoverageEnabled true
-        }
-    }
-
-    compileOptions {
-        sourceCompatibility versions.javaSourceCompatibility
-        targetCompatibility versions.javaTargetCompatibility
-    }
-
-    kotlinOptions {
-        jvmTarget = versions.javaTargetCompatibility.toString()
-    }
-
-    testOptions {
-        unitTests {
-            all {
-                useJUnitPlatform()
-            }
-        }
     }
 }
 
@@ -70,14 +43,7 @@ dependencies {
     implementation libs.coroutines.core
 }
 
-// region signing and publishing
-
-project.ext.name = "shared-utils"
-project.ext.pom_name = "shared-utils"
-project.ext.group_id = "com.braintreepayments.api"
-project.ext.version = rootProject.version
-project.ext.pom_desc = "Library containing shared components used across Braintree\'s Android SDKs."
-
-apply from: rootProject.file("gradle/gradle-publish.gradle")
-
-// endregion
+braintreePublishing {
+    name = "shared-utils"
+    description = "Library containing shared components used across Braintree\'s Android SDKs."
+}

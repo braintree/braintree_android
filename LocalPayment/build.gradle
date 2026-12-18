@@ -3,42 +3,14 @@ plugins {
     alias libs.plugins.kotlin.android
     alias libs.plugins.dokka
     alias libs.plugins.kotlin.parcelize
+    id 'braintree.android-library'
+    id 'braintree.publishing'
 }
 
 android {
     namespace "com.braintreepayments.api.localpayment"
-    compileSdk rootProject.compileSdkVersion
 
     defaultConfig {
-        minSdkVersion rootProject.minSdkVersion
-        targetSdkVersion rootProject.targetSdkVersion
-
-        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
-    }
-
-    testOptions {
-        unitTests {
-            includeAndroidResources = true
-            all {
-                useJUnitPlatform()
-                jvmArgs '-noverify'
-            }
-        }
-    }
-
-    buildTypes {
-        debug {
-            testCoverageEnabled true
-        }
-    }
-
-    compileOptions {
-        sourceCompatibility versions.javaSourceCompatibility
-        targetCompatibility versions.javaTargetCompatibility
-    }
-
-    kotlinOptions {
-        jvmTarget = versions.javaTargetCompatibility.toString()
     }
 }
 
@@ -62,14 +34,7 @@ dependencies {
     androidTestImplementation libs.androidx.junit
 }
 
-// region signing and publishing
-
-project.ext.name = "local-payment"
-project.ext.pom_name = "local-payment"
-project.ext.group_id = "com.braintreepayments.api"
-project.ext.version = rootProject.version
-project.ext.pom_desc = "Local Payment dependencies for Braintree Android."
-
-apply from: rootProject.file("gradle/gradle-publish.gradle")
-
-// endregion
+braintreePublishing {
+    name = "local-payment"
+    description = "Local Payment dependencies for Braintree Android."
+}
