@@ -13,7 +13,6 @@ import java.util.concurrent.TimeUnit
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class AmericanExpressClientTest {
-
     private lateinit var context: Context
 
     @Before
@@ -35,7 +34,7 @@ class AmericanExpressClientTest {
         latch.await(20, TimeUnit.SECONDS)
         assertTrue(
             "Expected Failure but got ${result?.javaClass?.simpleName}",
-            result is AmericanExpressResult.Failure
+            result is AmericanExpressResult.Failure,
         )
     }
 
@@ -53,7 +52,7 @@ class AmericanExpressClientTest {
         latch.await(20, TimeUnit.SECONDS)
         assertTrue(
             "Expected Failure but got ${result?.javaClass?.simpleName}",
-            result is AmericanExpressResult.Failure
+            result is AmericanExpressResult.Failure,
         )
     }
 }
