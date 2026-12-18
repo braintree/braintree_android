@@ -49,7 +49,7 @@ fun PayPalButton(
     paypalTokenizeCallback: PayPalTokenizeCallback
 ) {
     var shouldLogButtonPresentment by rememberSaveable { mutableStateOf(true) }
-    val analyticsClient = remember { AnalyticsClient.lazyInstance.value }
+    val analyticsClient = remember { AnalyticsClient.lazyInstance }
 
     PayPalButtonFlow(
         payPalRequest = payPalRequest,
@@ -58,14 +58,14 @@ fun PayPalButton(
         deepLinkFallbackUrlScheme = deepLinkFallbackUrlScheme,
         pendingRequestRepository = pendingRequestRepository,
         paypalTokenizeCallback = paypalTokenizeCallback,
-        onButtonSelected = { logButtonSelected(analyticsClient) }
+        onButtonSelected = { logButtonSelected(analyticsClient.value) }
     ) { enabled, onClick ->
         PayPalButtonView(style = style, enabled = enabled, onClick = onClick)
 
         LaunchedEffect(Unit) {
             if (shouldLogButtonPresentment) {
                 shouldLogButtonPresentment = false
-                logButtonPresented(analyticsClient)
+                logButtonPresented(analyticsClient.value)
             }
         }
     }

@@ -2,6 +2,11 @@ package com.braintreepayments.api.uicomponents.compose
 
 import android.net.Uri
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -24,6 +29,7 @@ import io.mockk.mockkObject
 import io.mockk.slot
 import io.mockk.unmockkAll
 import io.mockk.verify
+import io.mockk.verifyOrder
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -101,6 +107,77 @@ class PayPalButtonUnitTest {
                 AnalyticsEventParams(uiType = UIComponentsAnalytics.UI_TYPE_COMPOSE)
             )
         }
+    }
+
+    @Test
+    fun `missing registry reports failure without resolving analytics`() {
+        every { AnalyticsClient.lazyInstance } returns lazy { error("Analytics must not initialize") }
+        val applicationContext = composeRule.activity.applicationContext
+
+        composeRule.setContent {
+            CompositionLocalProvider(LocalContext provides applicationContext) {
+                PayPalButton(
+                    style = PayPalButtonColor.Blue,
+                    payPalRequest = payPalRequest,
+                    authorization = "sandbox_tokenization_key",
+                    appLinkReturnUrl = Uri.parse("https://example.com/return"),
+                    deepLinkFallbackUrlScheme = "com.example.app",
+                    pendingRequestRepository = repository,
+                    paypalTokenizeCallback = PayPalTokenizeCallback { results.add(it) }
+                )
+            }
+        }
+        composeRule.waitForIdle()
+
+        assertEquals(
+            "ActivityResultRegistry is null. ActivityResultRegistry cannot be null for this flow.",
+            (results.single() as PayPalResult.Failure).error.message
+        )
+    }
+
+    @Test
+    fun `resolves analytics after entering flow and sends presented and selected events`() {
+        var flowEntered = false
+        val registryOwner = object : ActivityResultRegistryOwner {
+            override val activityResultRegistry: ActivityResultRegistry
+                get() {
+                    flowEntered = true
+                    return composeRule.activity.activityResultRegistry
+                }
+        }
+        every { AnalyticsClient.lazyInstance } returns lazy {
+            check(flowEntered) { "Analytics initialized before entering PayPalButtonFlow" }
+            analyticsClient
+        }
+
+        composeRule.setContent {
+            CompositionLocalProvider(LocalActivityResultRegistryOwner provides registryOwner) {
+                PayPalButton(
+                    style = PayPalButtonColor.Blue,
+                    payPalRequest = payPalRequest,
+                    authorization = "sandbox_tokenization_key",
+                    appLinkReturnUrl = Uri.parse("https://example.com/return"),
+                    deepLinkFallbackUrlScheme = "com.example.app",
+                    pendingRequestRepository = repository,
+                    paypalTokenizeCallback = PayPalTokenizeCallback { results.add(it) }
+                )
+            }
+        }
+        composeRule.waitForIdle()
+        click()
+
+        verifyOrder {
+            analyticsClient.sendEvent(
+                UIComponentsAnalytics.PAYPAL_BUTTON_PRESENTED,
+                AnalyticsEventParams(uiType = UIComponentsAnalytics.UI_TYPE_COMPOSE)
+            )
+            analyticsClient.sendEvent(
+                UIComponentsAnalytics.PAYPAL_BUTTON_SELECTED,
+                AnalyticsEventParams(uiType = UIComponentsAnalytics.UI_TYPE_COMPOSE)
+            )
+        }
+        verify(exactly = 1) { analyticsClient.sendEvent(UIComponentsAnalytics.PAYPAL_BUTTON_PRESENTED, any()) }
+        verify(exactly = 1) { analyticsClient.sendEvent(UIComponentsAnalytics.PAYPAL_BUTTON_SELECTED, any()) }
     }
 
     @Test
