@@ -19,7 +19,6 @@ class AmericanExpressClient internal constructor(
     private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main,
     private val coroutineScope: CoroutineScope = CoroutineScope(mainDispatcher),
 ) {
-
     /**
      * Initializes a new [AmericanExpressClient] instance
      *
@@ -29,8 +28,8 @@ class AmericanExpressClient internal constructor(
     constructor(context: Context, authorization: String) : this(
         BraintreeClient(
             context,
-            authorization
-        )
+            authorization,
+        ),
     )
 
     /**
@@ -43,7 +42,7 @@ class AmericanExpressClient internal constructor(
     fun getRewardsBalance(
         nonce: String,
         currencyIsoCode: String,
-        callback: AmericanExpressGetRewardsBalanceCallback
+        callback: AmericanExpressGetRewardsBalanceCallback,
     ) {
         coroutineScope.launch {
             val result = getRewardsBalance(nonce, currencyIsoCode)
@@ -60,14 +59,16 @@ class AmericanExpressClient internal constructor(
      */
     suspend fun getRewardsBalance(
         nonce: String,
-        currencyIsoCode: String
+        currencyIsoCode: String,
     ): AmericanExpressResult {
-        val getRewardsBalanceUrl = Uri.parse(AMEX_REWARDS_BALANCE_PATH)
-            .buildUpon()
-            .appendQueryParameter("paymentMethodNonce", nonce)
-            .appendQueryParameter("currencyIsoCode", currencyIsoCode)
-            .build()
-            .toString()
+        val getRewardsBalanceUrl =
+            Uri
+                .parse(AMEX_REWARDS_BALANCE_PATH)
+                .buildUpon()
+                .appendQueryParameter("paymentMethodNonce", nonce)
+                .appendQueryParameter("currencyIsoCode", currencyIsoCode)
+                .build()
+                .toString()
 
         braintreeClient.sendAnalyticsEvent(AmericanExpressAnalytics.REWARDS_BALANCE_STARTED)
         try {
@@ -82,12 +83,10 @@ class AmericanExpressClient internal constructor(
         }
     }
 
-    private fun getRewardsBalanceFailure(
-        result: AmericanExpressResult.Failure,
-    ): AmericanExpressResult {
+    private fun getRewardsBalanceFailure(result: AmericanExpressResult.Failure): AmericanExpressResult {
         braintreeClient.sendAnalyticsEvent(
             AmericanExpressAnalytics.REWARDS_BALANCE_FAILED,
-            AnalyticsEventParams(errorDescription = result.error.message)
+            AnalyticsEventParams(errorDescription = result.error.message),
         )
         return result
     }

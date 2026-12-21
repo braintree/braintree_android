@@ -7,6 +7,7 @@ case $command_name in
     ./gradlew clean lint
     ./gradlew :Card:ktlintCheck
     ./gradlew detekt --auto-correct
+    ./gradlew :AmericanExpress:ktlintCheck
     ;;
   unit_tests)
     ./gradlew --continue clean testRelease
