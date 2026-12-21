@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 
 class BinTypeUnitTest {
-
     @Test
     fun `fromString is case insensitive`() {
         assertEquals(BinType.Yes, BinType.fromString("YES"))

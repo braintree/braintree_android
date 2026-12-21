@@ -25,9 +25,8 @@ class CardClient internal constructor(
     private val apiClient: ApiClient = ApiClient(braintreeClient),
     private val analyticsParamRepository: AnalyticsParamRepository = AnalyticsParamRepository.instance,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Main,
-    private val coroutineScope: CoroutineScope = CoroutineScope(dispatcher)
+    private val coroutineScope: CoroutineScope = CoroutineScope(dispatcher),
 ) {
-
     /**
      * Initializes a new [CardClient] instance
      *
@@ -37,8 +36,8 @@ class CardClient internal constructor(
     constructor(context: Context, authorization: String) : this(
         BraintreeClient(
             context,
-            authorization
-        )
+            authorization,
+        ),
     )
 
     /**
@@ -55,7 +54,10 @@ class CardClient internal constructor(
      * @param card     [Card]
      * @param callback [CardTokenizeCallback]
      */
-    fun tokenize(card: Card, callback: CardTokenizeCallback) {
+    fun tokenize(
+        card: Card,
+        callback: CardTokenizeCallback,
+    ) {
         coroutineScope.launch {
             val result = tokenize(card)
             callback.onCardResult(result)
@@ -79,16 +81,17 @@ class CardClient internal constructor(
             val configuration = braintreeClient.getConfiguration()
             val shouldTokenizeViaGraphQL =
                 configuration.isGraphQLFeatureEnabled(
-                    GraphQLConstants.Features.TOKENIZE_CREDIT_CARDS
+                    GraphQLConstants.Features.TOKENIZE_CREDIT_CARDS,
                 )
 
-            val tokenizationResponse = if (shouldTokenizeViaGraphQL) {
-                card.sessionId = analyticsParamRepository.sessionId
-                val tokenizePayload = card.buildJSONForGraphQL()
-                apiClient.tokenizeGraphQL(tokenizePayload)
-            } else {
-                apiClient.tokenizeREST(card)
-            }
+            val tokenizationResponse =
+                if (shouldTokenizeViaGraphQL) {
+                    card.sessionId = analyticsParamRepository.sessionId
+                    val tokenizePayload = card.buildJSONForGraphQL()
+                    apiClient.tokenizeGraphQL(tokenizePayload)
+                } else {
+                    apiClient.tokenizeREST(card)
+                }
 
             handleTokenizeResponse(tokenizationResponse)
         } catch (e: Exception) {
@@ -97,8 +100,8 @@ class CardClient internal constructor(
         }
     }
 
-    private fun handleTokenizeResponse(tokenizationResponse: JSONObject): CardResult {
-        return if (tokenizationResponse.has("errors") &&
+    private fun handleTokenizeResponse(tokenizationResponse: JSONObject): CardResult =
+        if (tokenizationResponse.has("errors") &&
             tokenizationResponse.getJSONArray(GraphQLConstants.Keys.ERRORS).length() > 0
         ) {
             tokenizeFailure(BraintreeException(tokenizationResponse.toString()))
@@ -111,12 +114,11 @@ class CardClient internal constructor(
                 tokenizeFailure(e)
             }
         }
-    }
 
     private fun tokenizeFailure(error: Exception): CardResult.Failure {
         braintreeClient.sendAnalyticsEvent(
             CardAnalytics.CARD_TOKENIZE_FAILED,
-            AnalyticsEventParams(errorDescription = error.message)
+            AnalyticsEventParams(errorDescription = error.message),
         )
         return CardResult.Failure(error)
     }

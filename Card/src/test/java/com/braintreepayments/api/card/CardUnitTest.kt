@@ -17,13 +17,13 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @ExtendWith(RobolectricExtension::class)
-@Suppress("MaxLineLength")
+@Suppress("MaxLineLength", "ktlint:standard:max-line-length")
 class CardUnitTest {
+    private val creditCardKey = "creditCard"
+    private val billingAddressKey = "billingAddress"
 
-    private val CREDIT_CARD_KEY = "creditCard"
-    private val BILLING_ADDRESS_KEY = "billingAddress"
-
-    private val GRAPH_QL_MUTATION = "" +
+    private val graphQlMutation =
+        "" +
             "mutation TokenizeCreditCard(\$input: TokenizeCreditCardInput!) {" +
             "  tokenizeCreditCard(input: \$input) {" +
             "    token" +
@@ -49,7 +49,8 @@ class CardUnitTest {
             "  }" +
             "}"
 
-    private val GRAPH_QL_MUTATION_WITH_AUTH_INSIGHT_REQUESTED = "" +
+    private val graphQlMutationWithAuthInsightRequested =
+        "" +
             "mutation TokenizeCreditCard(\$input: TokenizeCreditCardInput!, " +
             "\$authenticationInsightInput: AuthenticationInsightInput!) {" +
             "  tokenizeCreditCard(input: \$input) {" +
@@ -81,32 +82,33 @@ class CardUnitTest {
 
     @Test
     fun `when buildJSON is called with all card and billing address fields set, builds full tokenization payload`() {
-        val card = Card(
-            number = VISA,
-            expirationMonth = "01",
-            expirationYear = "2015",
-            cvv = "123",
-            cardholderName = "Joe Smith",
-            firstName = "Joe",
-            lastName = "Smith",
-            company = "Company",
-            streetAddress = "1 Main St",
-            extendedAddress = "Unit 1",
-            locality = "Some Town",
-            postalCode = "12345",
-            region = "Some Region",
-            countryCode = "USA",
-            shouldValidate = true,
-            merchantAccountId = "merchant-account-id",
-            isAuthenticationInsightRequested = true,
-            integration = IntegrationType.CUSTOM,
-            source = "test-source",
-            sessionId = "test-session-id"
-        )
+        val card =
+            Card(
+                number = VISA,
+                expirationMonth = "01",
+                expirationYear = "2015",
+                cvv = "123",
+                cardholderName = "Joe Smith",
+                firstName = "Joe",
+                lastName = "Smith",
+                company = "Company",
+                streetAddress = "1 Main St",
+                extendedAddress = "Unit 1",
+                locality = "Some Town",
+                postalCode = "12345",
+                region = "Some Region",
+                countryCode = "USA",
+                shouldValidate = true,
+                merchantAccountId = "merchant-account-id",
+                isAuthenticationInsightRequested = true,
+                integration = IntegrationType.CUSTOM,
+                source = "test-source",
+                sessionId = "test-session-id",
+            )
 
         val json = card.buildJSON()
-        val jsonCard = json.getJSONObject(CREDIT_CARD_KEY)
-        val jsonBillingAddress = jsonCard.getJSONObject(BILLING_ADDRESS_KEY)
+        val jsonCard = json.getJSONObject(creditCardKey)
+        val jsonBillingAddress = jsonCard.getJSONObject(billingAddressKey)
         val jsonMetadata = json.getJSONObject(MetadataBuilder.META_KEY)
 
         assertEquals(VISA, jsonCard.getString("number"))
@@ -119,7 +121,7 @@ class CardUnitTest {
         assertEquals("merchant-account-id", json.getString("merchantAccountId"))
 
         assertTrue(
-            jsonCard.getJSONObject(PaymentMethod.OPTIONS_KEY).getBoolean("validate")
+            jsonCard.getJSONObject(PaymentMethod.OPTIONS_KEY).getBoolean("validate"),
         )
 
         assertEquals("Joe", jsonBillingAddress.getString("firstName"))
@@ -143,9 +145,11 @@ class CardUnitTest {
         val card = Card()
         card.postalCode = "60606"
 
-        val billingAddress = card.buildJSON()
-            .getJSONObject(CREDIT_CARD_KEY)
-            .getJSONObject(BILLING_ADDRESS_KEY)
+        val billingAddress =
+            card
+                .buildJSON()
+                .getJSONObject(creditCardKey)
+                .getJSONObject(billingAddressKey)
 
         billingAddress.let {
             assertFalse(billingAddress.has("firstName"))
@@ -169,8 +173,10 @@ class CardUnitTest {
     fun `when buildJSON is called with integration and source set, includes them in metadata`() {
         val card = Card(integration = IntegrationType.CUSTOM, source = "form")
 
-        val metadata = card.buildJSON()
-            .getJSONObject(MetadataBuilder.META_KEY)
+        val metadata =
+            card
+                .buildJSON()
+                .getJSONObject(MetadataBuilder.META_KEY)
 
         metadata.let {
             assertEquals(IntegrationType.CUSTOM.stringValue, metadata.getString("integration"))
@@ -184,8 +190,10 @@ class CardUnitTest {
         val card = Card(source = "form")
         val jsonObject = card.buildJSON()
 
-        assertEquals("form",
-            jsonObject.getJSONObject("_meta").getString("source"))
+        assertEquals(
+            "form",
+            jsonObject.getJSONObject("_meta").getString("source"),
+        )
     }
 
     @Test
@@ -202,7 +210,7 @@ class CardUnitTest {
     @Throws(JSONException::class)
     fun `when buildJSON is called and shouldValidate is not set, validate option defaults to false`() {
         val card = Card()
-        val json = card.buildJSON().getJSONObject(CREDIT_CARD_KEY)
+        val json = card.buildJSON().getJSONObject(creditCardKey)
 
         assertFalse(json.getJSONObject("options").getBoolean("validate"))
     }
@@ -212,7 +220,7 @@ class CardUnitTest {
     fun `when buildJSON is called and shouldValidate is true, validate option is true`() {
         val card = Card(shouldValidate = true)
 
-        val json = card.buildJSON().getJSONObject(CREDIT_CARD_KEY)
+        val json = card.buildJSON().getJSONObject(creditCardKey)
 
         assertTrue(json.getJSONObject("options").getBoolean("validate"))
     }
@@ -222,7 +230,7 @@ class CardUnitTest {
     fun `when buildJSON is called and shouldValidate is false, validate option is false`() {
         val card = Card(shouldValidate = false)
 
-        val builtCard = card.buildJSON().getJSONObject(CREDIT_CARD_KEY)
+        val builtCard = card.buildJSON().getJSONObject(creditCardKey)
 
         assertFalse(builtCard.getJSONObject("options").getBoolean("validate"))
     }
@@ -232,9 +240,9 @@ class CardUnitTest {
     fun `when buildJSON is called with an empty card, omits empty string fields, keeps options object, and excludes billing address`() {
         val card = Card()
 
-        assertEquals(1, card.buildJSON().getJSONObject(CREDIT_CARD_KEY).length())
-        assertTrue(card.buildJSON().getJSONObject(CREDIT_CARD_KEY).has("options"))
-        assertFalse(card.buildJSON().has(BILLING_ADDRESS_KEY))
+        assertEquals(1, card.buildJSON().getJSONObject(creditCardKey).length())
+        assertTrue(card.buildJSON().getJSONObject(creditCardKey).has("options"))
+        assertFalse(card.buildJSON().has(billingAddressKey))
     }
 
     @Test
@@ -261,43 +269,51 @@ class CardUnitTest {
     }
 
     @Test
+    @Suppress("LongMethod")
     @Throws(Exception::class)
     fun `when buildJSONForGraphQL is called with all card and billing address fields set, builds full graphQL tokenization payload`() {
-        val card = Card(
-            number = VISA,
-            expirationMonth = "01",
-            expirationYear = "2015",
-            cvv = "123",
-            cardholderName = "Joe Smith",
-            firstName = "Joe",
-            lastName = "Smith",
-            company = "Company",
-            streetAddress = "1 Main St",
-            extendedAddress = "Unit 1",
-            locality = "Some Town",
-            postalCode = "12345",
-            region = "Some Region",
-            countryCode = "USA",
-            shouldValidate = true,
-            merchantAccountId = "merchant-account-id",
-            isAuthenticationInsightRequested = true,
-            integration = IntegrationType.CUSTOM,
-            source = "test-source",
-            sessionId = "test-session-id"
-        )
+        val card =
+            Card(
+                number = VISA,
+                expirationMonth = "01",
+                expirationYear = "2015",
+                cvv = "123",
+                cardholderName = "Joe Smith",
+                firstName = "Joe",
+                lastName = "Smith",
+                company = "Company",
+                streetAddress = "1 Main St",
+                extendedAddress = "Unit 1",
+                locality = "Some Town",
+                postalCode = "12345",
+                region = "Some Region",
+                countryCode = "USA",
+                shouldValidate = true,
+                merchantAccountId = "merchant-account-id",
+                isAuthenticationInsightRequested = true,
+                integration = IntegrationType.CUSTOM,
+                source = "test-source",
+                sessionId = "test-session-id",
+            )
 
         val json = card.buildJSONForGraphQL()
-        val jsonCard = json.getJSONObject(GraphQLConstants.Keys.VARIABLES)
-            .getJSONObject(GraphQLConstants.Keys.INPUT)
-            .getJSONObject(CREDIT_CARD_KEY)
-        val jsonBillingAddress = jsonCard.getJSONObject(BILLING_ADDRESS_KEY)
-        val jsonOptions = json.getJSONObject(GraphQLConstants.Keys.VARIABLES)
-            .getJSONObject(GraphQLConstants.Keys.INPUT)
-            .getJSONObject(PaymentMethod.OPTIONS_KEY)
+        val jsonCard =
+            json
+                .getJSONObject(GraphQLConstants.Keys.VARIABLES)
+                .getJSONObject(GraphQLConstants.Keys.INPUT)
+                .getJSONObject(creditCardKey)
+        val jsonBillingAddress = jsonCard.getJSONObject(billingAddressKey)
+        val jsonOptions =
+            json
+                .getJSONObject(GraphQLConstants.Keys.VARIABLES)
+                .getJSONObject(GraphQLConstants.Keys.INPUT)
+                .getJSONObject(PaymentMethod.OPTIONS_KEY)
         val jsonMetadata = json.getJSONObject("clientSdkMetadata")
 
-        assertEquals(GRAPH_QL_MUTATION_WITH_AUTH_INSIGHT_REQUESTED,
-            json.getString(GraphQLConstants.Keys.QUERY))
+        assertEquals(
+            graphQlMutationWithAuthInsightRequested,
+            json.getString(GraphQLConstants.Keys.QUERY),
+        )
         assertEquals(VISA, jsonCard.getString("number"))
         assertEquals("01", jsonCard.getString("expirationMonth"))
         assertEquals("2015", jsonCard.getString("expirationYear"))
@@ -324,10 +340,12 @@ class CardUnitTest {
         val card = Card(postalCode = "60606")
 
         val json = card.buildJSONForGraphQL()
-        val jsonCard = json.getJSONObject(GraphQLConstants.Keys.VARIABLES)
-            .getJSONObject(GraphQLConstants.Keys.INPUT)
-            .getJSONObject(CREDIT_CARD_KEY)
-        val billingAddress = jsonCard.getJSONObject(BILLING_ADDRESS_KEY)
+        val jsonCard =
+            json
+                .getJSONObject(GraphQLConstants.Keys.VARIABLES)
+                .getJSONObject(GraphQLConstants.Keys.INPUT)
+                .getJSONObject(creditCardKey)
+        val billingAddress = jsonCard.getJSONObject(billingAddressKey)
 
         assertFalse(billingAddress.has("firstName"))
         assertFalse(billingAddress.has("lastName"))
@@ -362,8 +380,10 @@ class CardUnitTest {
         val card = Card(source = "form")
 
         val json = card.buildJSONForGraphQL()
-        assertEquals("form",
-            json.getJSONObject("clientSdkMetadata").getString("source"))
+        assertEquals(
+            "form",
+            json.getJSONObject("clientSdkMetadata").getString("source"),
+        )
     }
 
     @Test
@@ -373,8 +393,10 @@ class CardUnitTest {
 
         val json = card.buildJSONForGraphQL()
 
-        assertEquals(IntegrationType.CUSTOM.stringValue,
-            json.getJSONObject("clientSdkMetadata").getString("integration"))
+        assertEquals(
+            IntegrationType.CUSTOM.stringValue,
+            json.getJSONObject("clientSdkMetadata").getString("integration"),
+        )
     }
 
     @Test
@@ -383,9 +405,11 @@ class CardUnitTest {
         val card = Card()
 
         val json = card.buildJSONForGraphQL()
-        val jsonOptions = json.getJSONObject(GraphQLConstants.Keys.VARIABLES)
-            .getJSONObject(GraphQLConstants.Keys.INPUT)
-            .getJSONObject(PaymentMethod.OPTIONS_KEY)
+        val jsonOptions =
+            json
+                .getJSONObject(GraphQLConstants.Keys.VARIABLES)
+                .getJSONObject(GraphQLConstants.Keys.INPUT)
+                .getJSONObject(PaymentMethod.OPTIONS_KEY)
 
         assertFalse(jsonOptions.getBoolean("validate"))
     }
@@ -396,9 +420,11 @@ class CardUnitTest {
         val card = Card(shouldValidate = true)
 
         val json = card.buildJSONForGraphQL()
-        val jsonOptions = json.getJSONObject(GraphQLConstants.Keys.VARIABLES)
-            .getJSONObject(GraphQLConstants.Keys.INPUT)
-            .getJSONObject(PaymentMethod.OPTIONS_KEY)
+        val jsonOptions =
+            json
+                .getJSONObject(GraphQLConstants.Keys.VARIABLES)
+                .getJSONObject(GraphQLConstants.Keys.INPUT)
+                .getJSONObject(PaymentMethod.OPTIONS_KEY)
 
         assertTrue(jsonOptions.getBoolean("validate"))
     }
@@ -409,9 +435,11 @@ class CardUnitTest {
         val card = Card(shouldValidate = false)
 
         val json = card.buildJSONForGraphQL()
-        val jsonOptions = json.getJSONObject(GraphQLConstants.Keys.VARIABLES)
-            .getJSONObject(GraphQLConstants.Keys.INPUT)
-            .getJSONObject(PaymentMethod.OPTIONS_KEY)
+        val jsonOptions =
+            json
+                .getJSONObject(GraphQLConstants.Keys.VARIABLES)
+                .getJSONObject(GraphQLConstants.Keys.INPUT)
+                .getJSONObject(PaymentMethod.OPTIONS_KEY)
 
         assertFalse(jsonOptions.getBoolean("validate"))
     }
@@ -422,9 +450,11 @@ class CardUnitTest {
         val card = Card()
 
         val json = card.buildJSONForGraphQL()
-        val jsonCard = json.getJSONObject(GraphQLConstants.Keys.VARIABLES)
-            .getJSONObject(GraphQLConstants.Keys.INPUT)
-            .getJSONObject(CREDIT_CARD_KEY)
+        val jsonCard =
+            json
+                .getJSONObject(GraphQLConstants.Keys.VARIABLES)
+                .getJSONObject(GraphQLConstants.Keys.INPUT)
+                .getJSONObject(creditCardKey)
 
         assertFalse(jsonCard.keys().hasNext())
     }
@@ -437,11 +467,15 @@ class CardUnitTest {
         val json = card.buildJSONForGraphQL()
         val variablesJson = json.optJSONObject(GraphQLConstants.Keys.VARIABLES)
 
-        assertEquals(variablesJson!!
-            .getJSONObject("authenticationInsightInput")["merchantAccountId"],
-            "merchant-account-id")
-        assertEquals(GRAPH_QL_MUTATION_WITH_AUTH_INSIGHT_REQUESTED,
-            json.getString(GraphQLConstants.Keys.QUERY))
+        assertEquals(
+            variablesJson!!
+                .getJSONObject("authenticationInsightInput")["merchantAccountId"],
+            "merchant-account-id",
+        )
+        assertEquals(
+            graphQlMutationWithAuthInsightRequested,
+            json.getString(GraphQLConstants.Keys.QUERY),
+        )
     }
 
     @Test
@@ -455,7 +489,7 @@ class CardUnitTest {
         val variablesJson = json.optJSONObject(GraphQLConstants.Keys.VARIABLES)
 
         assertNull(variablesJson.optJSONObject("authenticationInsightInput"))
-        assertEquals(GRAPH_QL_MUTATION, json.getString(GraphQLConstants.Keys.QUERY))
+        assertEquals(graphQlMutation, json.getString(GraphQLConstants.Keys.QUERY))
     }
 
     @Test
@@ -465,12 +499,16 @@ class CardUnitTest {
         card.merchantAccountId = null
         card.isAuthenticationInsightRequested = true
 
-        val expectedException = assertFailsWith<BraintreeException> {
-            card.buildJSONForGraphQL()
-        }
+        val expectedException =
+            assertFailsWith<BraintreeException> {
+                card.buildJSONForGraphQL()
+            }
 
-        assertEquals("A merchant account ID is required when " +
-                "authenticationInsightRequested is true.", expectedException.message)
+        assertEquals(
+            "A merchant account ID is required when " +
+                "authenticationInsightRequested is true.",
+            expectedException.message,
+        )
     }
 
     @Test
@@ -484,6 +522,6 @@ class CardUnitTest {
         val variablesJson = json.optJSONObject(GraphQLConstants.Keys.VARIABLES)
 
         assertNull(variablesJson.optJSONObject("authenticationInsightInput"))
-        assertEquals(GRAPH_QL_MUTATION, json.getString(GraphQLConstants.Keys.QUERY))
+        assertEquals(graphQlMutation, json.getString(GraphQLConstants.Keys.QUERY))
     }
 }

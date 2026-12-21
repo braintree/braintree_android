@@ -10,16 +10,17 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ThreeDSecureInfoUnitTest {
-
     @Test
     @Throws(JSONException::class)
     fun `successfully creates ThreeDSecure object from JSON`() {
         val json = JSONObject(Fixtures.PAYMENT_METHODS_RESPONSE_VISA_CREDIT_CARD)
-        val info = ThreeDSecureInfo.fromJson(
-            json.getJSONArray("creditCards")
-                .getJSONObject(0)
-                .getJSONObject("threeDSecureInfo")
-        )
+        val info =
+            ThreeDSecureInfo.fromJson(
+                json
+                    .getJSONArray("creditCards")
+                    .getJSONObject(0)
+                    .getJSONObject("threeDSecureInfo"),
+            )
         assertEquals("fake-cavv", info.cavv)
         assertEquals("fake-txn-id", info.dsTransactionId)
         assertEquals("07", info.eciFlag)

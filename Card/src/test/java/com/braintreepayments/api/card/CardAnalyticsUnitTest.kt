@@ -1,10 +1,9 @@
 package com.braintreepayments.api.card
 
-import kotlin.test.assertEquals
 import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
 
 class CardAnalyticsUnitTest {
-
     @Test
     fun `analytics event constants match expected event names`() {
         assertEquals("card:tokenize:started", CardAnalytics.CARD_TOKENIZE_STARTED)
