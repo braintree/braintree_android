@@ -20,12 +20,12 @@ import io.mockk.runs
 import io.mockk.verify
 import io.mockk.verifyOrder
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertSame
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 class PayPalButtonFlowUnitTest {
 
@@ -38,7 +38,7 @@ class PayPalButtonFlowUnitTest {
     private val results = mutableListOf<PayPalResult>()
     private val callback = PayPalTokenizeCallback { results.add(it) }
 
-    @Before
+    @BeforeEach
     fun setUp() {
         coEvery { pendingRequestRepository.storePendingRequest(any()) } just runs
         every { payPalLauncher.restorePendingRequest(any()) } just runs

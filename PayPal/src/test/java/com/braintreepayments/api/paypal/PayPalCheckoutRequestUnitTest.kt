@@ -6,22 +6,23 @@ import com.braintreepayments.api.core.Authorization
 import com.braintreepayments.api.core.Configuration
 import com.braintreepayments.api.core.ExperimentalBetaApi
 import com.braintreepayments.api.core.PostalAddress
-import com.google.testing.junit.testparameterinjector.TestParameter
 import io.mockk.mockk
 import kotlinx.parcelize.parcelableCreator
 import org.json.JSONException
 import org.json.JSONObject
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertFalse
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestParameterInjector
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
+import org.robolectric.junit.jupiter.RobolectricExtension
 import java.util.ArrayList
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestParameterInjector::class)
+@ExtendWith(RobolectricExtension::class)
 class PayPalCheckoutRequestUnitTest {
 
     @OptIn(ExperimentalBetaApi::class)
@@ -45,10 +46,9 @@ class PayPalCheckoutRequestUnitTest {
     }
 
     @OptIn(ExperimentalBetaApi::class)
-    @Test
-    fun `creates PayPalCheckoutRequest and sets its values successfully`(
-        @TestParameter appSwitchEnabled: Boolean
-    ) {
+    @ParameterizedTest
+    @ValueSource(booleans = [true, false])
+    fun `creates PayPalCheckoutRequest and sets its values successfully`(appSwitchEnabled: Boolean) {
         val postalAddress = PostalAddress()
         val request = PayPalCheckoutRequest("1.00", true)
         request.apply {
@@ -88,10 +88,9 @@ class PayPalCheckoutRequestUnitTest {
         assertTrue(request.hasUserLocationConsent)
     }
 
-    @Test
-    fun `parcels PayPalCheckoutRequest correctly`(
-        @TestParameter appSwitchEnabled: Boolean
-    ) {
+    @ParameterizedTest
+    @ValueSource(booleans = [true, false])
+    fun `parcels PayPalCheckoutRequest correctly`(appSwitchEnabled: Boolean) {
         val postalAddress = PostalAddress()
         postalAddress.apply {
             recipientName = "Postal Address"
@@ -244,10 +243,11 @@ class PayPalCheckoutRequestUnitTest {
         assertEquals(urlString, jsonObject.getString("shipping_callback_url"))
     }
 
-    @Test
+    @ParameterizedTest
+    @ValueSource(strings = ["", "some@email.com"])
     @Throws(JSONException::class)
     fun `creates requestBody and sets appSwitchParameters regardless of userAuthenticationEmail value`(
-        @TestParameter(value = ["", "some@email.com"]) payerEmail: String
+        payerEmail: String
     ) {
         val request = PayPalCheckoutRequest("1.00", true).apply {
             enablePayPalAppSwitch = true

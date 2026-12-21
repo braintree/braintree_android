@@ -3,9 +3,7 @@ package com.braintreepayments.api.sharedutils
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import junit.framework.TestCase.assertEquals
-import junit.framework.TestCase.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Test
 import java.io.InputStream
 import java.net.InetAddress
 import java.net.Socket
@@ -19,6 +17,9 @@ import javax.net.ssl.SSLSocketFactory
 import javax.net.ssl.TrustManager
 import javax.net.ssl.TrustManagerFactory
 import javax.net.ssl.X509TrustManager
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 class TLSSocketFactoryUnitTest {
 
@@ -90,12 +91,14 @@ class TLSSocketFactoryUnitTest {
         verify { sslContext.init(null, trustManagers, null) }
     }
 
-    @Test(expected = SSLException::class)
+    @Test
     fun `when there's an exception thrown in init, the exception is wrapped with a SSLException`() {
-        val exception = Exception("expected exception")
-        every { keyStore.load(any(), any()) } throws exception
+        assertFailsWith<SSLException> {
+            val exception = Exception("expected exception")
+            every { keyStore.load(any(), any()) } throws exception
 
-        initializeSubject()
+            initializeSubject()
+        }
     }
 
     @Test
@@ -262,22 +265,28 @@ class TLSSocketFactoryUnitTest {
         assertEquals(x509TrustManager, subject.trustManager)
     }
 
-    @Test(expected = SSLException::class)
+    @Test
     fun `on init, when no X509TrustManager is found, throws SSLException`() {
-        val otherTrustManager1 = mockk<TrustManager>(relaxed = true)
-        val otherTrustManager2 = mockk<TrustManager>(relaxed = true)
+        assertFailsWith<SSLException> {
+            val otherTrustManager1 = mockk<TrustManager>(relaxed = true)
+            val otherTrustManager2 = mockk<TrustManager>(relaxed = true)
 
-        initializeSubject(trustManagers = arrayOf(otherTrustManager1, otherTrustManager2))
+            initializeSubject(trustManagers = arrayOf(otherTrustManager1, otherTrustManager2))
+        }
     }
 
-    @Test(expected = SSLException::class)
+    @Test
     fun `on init, when trustManagers array is empty, throws SSLException`() {
-        initializeSubject(trustManagers = emptyArray())
+        assertFailsWith<SSLException> {
+            initializeSubject(trustManagers = emptyArray())
+        }
     }
 
-    @Test(expected = SSLException::class)
+    @Test
     fun `on init, when trustManagers is null, throws SSLException`() {
-        initializeSubject(trustManagers = null)
+        assertFailsWith<SSLException> {
+            initializeSubject(trustManagers = null)
+        }
     }
 
     @Test

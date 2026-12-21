@@ -14,15 +14,15 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertSame
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class VenmoLauncherUnitTest {
     private val browserSwitchClient: BrowserSwitchClient = mockk(relaxed = true)
     private val venmoRepository: VenmoRepository = mockk(relaxed = true)
@@ -37,7 +37,7 @@ class VenmoLauncherUnitTest {
 
     private val appSwitchUrl = Uri.parse("http://example.com")
 
-    @Before
+    @BeforeEach
     fun setup() {
         every { paymentAuthRequestParams.browserSwitchOptions } returns options
         every { venmoRepository.venmoUrl } returns appSwitchUrl

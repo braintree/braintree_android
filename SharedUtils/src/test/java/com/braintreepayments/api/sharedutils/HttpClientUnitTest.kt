@@ -6,23 +6,23 @@ import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class HttpClientUnitTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private lateinit var mockOkHttpClient: OkHttpSynchronousHttpClient
     private lateinit var sut: HttpClient
 
-    @Before
+    @BeforeEach
     fun setUp() {
         mockOkHttpClient = mockk<OkHttpSynchronousHttpClient>()
         sut = HttpClient(mockOkHttpClient, testDispatcher)

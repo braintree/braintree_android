@@ -15,8 +15,8 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import org.junit.Before
-import org.junit.Test
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
 import java.io.IOException
 import kotlin.test.assertEquals
 
@@ -30,7 +30,7 @@ class EligiblePaymentsApiUnitTest {
     private val configuration: Configuration = createMockConfiguration()
     private val testDispatcher = StandardTestDispatcher()
 
-    @Before
+    @BeforeEach
     fun setup() {
         callback = mockk(relaxed = true)
         braintreeClient = mockk(relaxed = true)

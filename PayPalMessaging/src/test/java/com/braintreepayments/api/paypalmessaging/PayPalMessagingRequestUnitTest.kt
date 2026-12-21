@@ -1,9 +1,9 @@
 package com.braintreepayments.api.paypalmessaging
 
 import com.braintreepayments.api.core.ExperimentalBetaApi
-import junit.framework.TestCase.assertEquals
-import junit.framework.TestCase.assertNull
-import org.junit.Test
+import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 @OptIn(ExperimentalBetaApi::class)
 class PayPalMessagingRequestUnitTest {

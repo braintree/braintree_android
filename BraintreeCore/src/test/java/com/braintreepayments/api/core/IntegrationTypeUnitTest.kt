@@ -1,6 +1,6 @@
 package com.braintreepayments.api.core
 
-import org.junit.Test
+import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 

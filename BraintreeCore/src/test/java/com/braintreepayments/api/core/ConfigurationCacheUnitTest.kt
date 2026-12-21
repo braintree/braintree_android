@@ -1,17 +1,17 @@
 package com.braintreepayments.api.core
 
-import com.braintreepayments.api.testutils.Fixtures
 import com.braintreepayments.api.core.Configuration.Companion.fromJson
 import com.braintreepayments.api.sharedutils.BraintreeSharedPreferences
-import org.robolectric.RobolectricTestRunner
+import com.braintreepayments.api.testutils.Fixtures
 import io.mockk.*
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
-import org.junit.runner.RunWith
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
 import java.util.concurrent.TimeUnit
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class ConfigurationCacheUnitTest {
 
     private var braintreeSharedPreferences: BraintreeSharedPreferences = mockk(relaxed = true)

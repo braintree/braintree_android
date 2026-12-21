@@ -8,19 +8,20 @@ import android.net.Uri
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
-import org.junit.Assert
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class GetDefaultAppUseCaseTest {
     private lateinit var sut: GetDefaultAppUseCase
     private val packageManager: PackageManager = mockk<PackageManager>()
     private val appLinkReturnUri = Uri.parse("https://example.com")
 
-    @Before
+    @BeforeEach
     fun setUp() {
         sut = GetDefaultAppUseCase(packageManager)
     }
@@ -42,10 +43,10 @@ class GetDefaultAppUseCaseTest {
 
         val result = sut(appLinkReturnUri)
 
-        Assert.assertEquals("com.android.chrome", result)
-        Assert.assertEquals(Intent.ACTION_VIEW, intentSlot.captured.action)
-        Assert.assertEquals(appLinkReturnUri, intentSlot.captured.data)
-        Assert.assertEquals(true, intentSlot.captured.categories?.contains(Intent.CATEGORY_BROWSABLE))
+        assertEquals("com.android.chrome", result)
+        assertEquals(Intent.ACTION_VIEW, intentSlot.captured.action)
+        assertEquals(appLinkReturnUri, intentSlot.captured.data)
+        assertEquals(true, intentSlot.captured.categories?.contains(Intent.CATEGORY_BROWSABLE))
     }
 
     @Test
@@ -54,7 +55,7 @@ class GetDefaultAppUseCaseTest {
 
         val result = sut(appLinkReturnUri)
 
-        Assert.assertNull(result)
+        assertNull(result)
     }
 
     @Test
@@ -65,7 +66,7 @@ class GetDefaultAppUseCaseTest {
 
         val result = sut(appLinkReturnUri)
 
-        Assert.assertNull(result)
+        assertNull(result)
     }
 
     @Test
@@ -86,7 +87,7 @@ class GetDefaultAppUseCaseTest {
 
             val result = sut(appLinkReturnUri)
 
-            Assert.assertEquals(packageName, result)
+            assertEquals(packageName, result)
         }
     }
 }

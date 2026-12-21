@@ -3,6 +3,7 @@ plugins {
     alias libs.plugins.kotlin.android
     alias libs.plugins.dokka
     alias libs.plugins.kotlin.parcelize
+    alias libs.plugins.ktlint
 }
 
 android {
@@ -20,6 +21,7 @@ android {
         unitTests {
             includeAndroidResources = true
             all {
+                useJUnitPlatform()
                 jvmArgs '-noverify'
             }
         }
@@ -53,11 +55,11 @@ dependencies {
     androidTestImplementation project(':TestUtils')
 
     testImplementation libs.robolectric
+    testImplementation libs.robolectric.junit.platform
     testImplementation libs.json.assert
-    testImplementation libs.test.parameter.injector
     testImplementation project(':TestUtils')
     testImplementation libs.mockk
-    testImplementation libs.kotlin.test
+    testImplementation libs.kotlin.test.junit5
     testImplementation libs.coroutines.test
     implementation libs.coroutines.core
 }

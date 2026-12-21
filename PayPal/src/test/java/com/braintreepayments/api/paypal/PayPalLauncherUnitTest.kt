@@ -12,21 +12,22 @@ import com.braintreepayments.api.core.AnalyticsClient
 import com.braintreepayments.api.core.AnalyticsEventParams
 import com.braintreepayments.api.core.AnalyticsParamRepository
 import com.braintreepayments.api.core.usecase.GetAppSwitchUseCase
-import com.google.testing.junit.testparameterinjector.TestParameter
 import io.mockk.CapturingSlot
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import org.json.JSONException
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertSame
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestParameterInjector
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestParameterInjector::class)
+@ExtendWith(RobolectricExtension::class)
 class PayPalLauncherUnitTest {
     private val browserSwitchClient: BrowserSwitchClient = mockk(relaxed = true)
     private val activity: ComponentActivity = mockk(relaxed = true)
@@ -46,7 +47,7 @@ class PayPalLauncherUnitTest {
 
     private lateinit var sut: PayPalLauncher
 
-    @Before
+    @BeforeEach
     fun setup() {
         every { resolvePayPalUseCase() } returns false
 
@@ -122,10 +123,9 @@ class PayPalLauncherUnitTest {
         )
     }
 
-    @Test
-    fun `launch sends APP_SWITCH_STARTED and APP_SWITCH_SUCCEEDED analytics events`(
-        @TestParameter isAppSwitch: Boolean
-    ) {
+    @ParameterizedTest
+    @ValueSource(booleans = [true, false])
+    fun `launch sends APP_SWITCH_STARTED and APP_SWITCH_SUCCEEDED analytics events`(isAppSwitch: Boolean) {
         val startedPendingRequest = BrowserSwitchStartResult.Started(pendingRequestString)
         every { browserSwitchClient.start(activity, options, any()) } returns startedPendingRequest
         every { getAppSwitchUseCase() } returns isAppSwitch
@@ -158,10 +158,9 @@ class PayPalLauncherUnitTest {
         }
     }
 
-    @Test
-    fun `launch includes isVaultRequest true in analytics events when request is vault`(
-        @TestParameter isAppSwitch: Boolean
-    ) {
+    @ParameterizedTest
+    @ValueSource(booleans = [true, false])
+    fun `launch includes isVaultRequest true in analytics events when request is vault`(isAppSwitch: Boolean) {
         every { paymentAuthRequestParams.isVaultRequest } returns true
         val startedPendingRequest = BrowserSwitchStartResult.Started(pendingRequestString)
         every { browserSwitchClient.start(activity, options, any()) } returns startedPendingRequest
@@ -197,10 +196,9 @@ class PayPalLauncherUnitTest {
         }
     }
 
-    @Test
-    fun `launch includes isVaultRequest false in analytics events when request is not vault`(
-        @TestParameter isAppSwitch: Boolean
-    ) {
+    @ParameterizedTest
+    @ValueSource(booleans = [true, false])
+    fun `launch includes isVaultRequest false in analytics events when request is not vault`(isAppSwitch: Boolean) {
         every { paymentAuthRequestParams.isVaultRequest } returns false
         val startedPendingRequest = BrowserSwitchStartResult.Started(pendingRequestString)
         every { browserSwitchClient.start(activity, options, any()) } returns startedPendingRequest
@@ -236,10 +234,9 @@ class PayPalLauncherUnitTest {
         }
     }
 
-    @Test
-    fun `launch sends APP_SWITCH_FAILED analytics event when browser switch cannot be performed`(
-        @TestParameter isAppSwitch: Boolean
-    ) {
+    @ParameterizedTest
+    @ValueSource(booleans = [true, false])
+    fun `launch sends APP_SWITCH_FAILED analytics event when browser switch cannot be performed`(isAppSwitch: Boolean) {
         every { getAppSwitchUseCase() } returns isAppSwitch
         every { resolvePayPalUseCase() } returns isAppSwitch
         val exception = BrowserSwitchException("browser switch error")
@@ -304,10 +301,9 @@ class PayPalLauncherUnitTest {
         }
     }
 
-    @Test
-    fun `launch sends STARTED and FAILED analytics events when browserSwitchOptions URL is null`(
-        @TestParameter isAppSwitch: Boolean
-    ) {
+    @ParameterizedTest
+    @ValueSource(booleans = [true, false])
+    fun `launch sends STARTED and FAILED analytics events when browserSwitchOptions URL is null`(isAppSwitch: Boolean) {
         every { getAppSwitchUseCase() } returns isAppSwitch
         every { resolvePayPalUseCase() } returns isAppSwitch
         every { options.url } returns null

@@ -1,5 +1,6 @@
 package com.braintreepayments.api.uicomponents.compose
 
+import com.braintreepayments.api.uicomponents.util.TestRuleExtension
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
@@ -8,17 +9,17 @@ import androidx.lifecycle.Lifecycle
 import com.braintreepayments.api.BrowserSwitchException
 import com.braintreepayments.api.core.AnalyticsClient
 import com.braintreepayments.api.core.AnalyticsEventParams
+import com.braintreepayments.api.uicomponents.UIComponentsAnalytics
+import com.braintreepayments.api.uicomponents.VenmoButtonColor
 import com.braintreepayments.api.venmo.VenmoClient
 import com.braintreepayments.api.venmo.VenmoLauncher
-import com.braintreepayments.api.venmo.VenmoPaymentAuthRequestCallback
 import com.braintreepayments.api.venmo.VenmoPaymentAuthRequest
+import com.braintreepayments.api.venmo.VenmoPaymentAuthRequestCallback
 import com.braintreepayments.api.venmo.VenmoPaymentAuthResult
 import com.braintreepayments.api.venmo.VenmoPendingRequest
 import com.braintreepayments.api.venmo.VenmoRequest
 import com.braintreepayments.api.venmo.VenmoResult
 import com.braintreepayments.api.venmo.VenmoTokenizeCallback
-import com.braintreepayments.api.uicomponents.VenmoButtonColor
-import com.braintreepayments.api.uicomponents.UIComponentsAnalytics
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -26,19 +27,22 @@ import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
 import io.mockk.verifyOrder
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertSame
-import org.junit.Assert.assertTrue
-import org.junit.Rule
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.extension.RegisterExtension
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class VenmoButtonUnitTest {
 
-    @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @JvmField
+    @RegisterExtension
+    val composeRuleExtension = TestRuleExtension(composeRule)
 
     private val venmoClient: VenmoClient = mockk(relaxed = true)
     private val venmoLauncher: VenmoLauncher = mockk(relaxed = true)

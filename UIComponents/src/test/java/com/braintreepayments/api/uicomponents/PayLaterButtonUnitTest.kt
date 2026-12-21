@@ -1,5 +1,6 @@
 package com.braintreepayments.api.uicomponents
 
+import kotlin.test.assertFailsWith
 import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.GradientDrawable
@@ -30,20 +31,19 @@ import io.mockk.slot
 import io.mockk.unmockkObject
 import io.mockk.verify
 import io.mockk.verifyOrder
-import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertSame
-import org.junit.Assert.assertThrows
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
+import org.robolectric.junit.jupiter.RobolectricExtension
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class PayLaterButtonUnitTest {
 
     private lateinit var context: Context
@@ -55,7 +55,7 @@ class PayLaterButtonUnitTest {
     private val launchResults = mutableListOf<PayPalPendingRequest>()
     private val request = PayPalCheckoutRequest("10.00", true)
 
-    @Before
+    @BeforeEach
     fun setUp() {
         context = ApplicationProvider.getApplicationContext()
         every { mockPayPalClient.createPaymentAuthRequest(any(), any(), capture(authCallback)) } just runs
@@ -64,7 +64,7 @@ class PayLaterButtonUnitTest {
         every { AnalyticsClient.lazyInstance } returns lazyOf(analyticsClient)
     }
 
-    @After
+    @AfterEach
     fun tearDown() {
         unmockkObject(AnalyticsClient.Companion)
     }
@@ -253,7 +253,7 @@ class PayLaterButtonUnitTest {
     fun `click without a launch callback throws NullPointerException`() {
         val button = buttonWith(activity(), withCallback = false)
 
-        val exception = assertThrows(NullPointerException::class.java) { button.performClick() }
+        val exception = assertFailsWith<NullPointerException> { button.performClick() }
         assertEquals("PayPalLaunchCallback must be initialized first", exception.message)
     }
 

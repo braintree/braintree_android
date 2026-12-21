@@ -1,8 +1,9 @@
 package com.braintreepayments.api.uicomponents.cardfields
 
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Test
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class LuhnValidatorUnitTest {
 
@@ -56,14 +57,18 @@ class LuhnValidatorUnitTest {
         assertTrue(LuhnValidator.isLuhnValid(""))
     }
 
-    @Test(expected = IllegalArgumentException::class)
+    @Test
     fun `isLuhnValid throws for non-digit character`() {
-        LuhnValidator.isLuhnValid("4111111111111a11")
+        assertFailsWith<IllegalArgumentException> {
+            LuhnValidator.isLuhnValid("4111111111111a11")
+        }
     }
 
-    @Test(expected = IllegalArgumentException::class)
+    @Test
     fun `isLuhnValid throws for spaces in input`() {
-        LuhnValidator.isLuhnValid("4111 1111 1111 1111")
+        assertFailsWith<IllegalArgumentException> {
+            LuhnValidator.isLuhnValid("4111 1111 1111 1111")
+        }
     }
 
     @Test

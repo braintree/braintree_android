@@ -2,7 +2,6 @@ plugins {
     alias libs.plugins.android.library
     alias libs.plugins.kotlin.android
     alias libs.plugins.dokka
-    alias libs.plugins.ksp
     alias libs.plugins.kotlin.parcelize
 }
 
@@ -20,17 +19,13 @@ android {
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
 
         buildConfigField "String", "VERSION_NAME", "\"${rootProject.versionName}\""
-        javaCompileOptions {
-            annotationProcessorOptions {
-                arguments += ["room.schemaLocation": "$projectDir/schemas".toString()]
-            }
-        }
     }
 
     testOptions {
         unitTests {
             includeAndroidResources = true
             all {
+                useJUnitPlatform()
                 jvmArgs '-noverify'
             }
         }
@@ -67,21 +62,11 @@ android {
     }
 }
 
-ksp {
-    arg('room.schemaLocation', "$projectDir/schemas")
-}
-
 dependencies {
     implementation libs.androidx.appcompat
-    implementation libs.androidx.work.runtime
 
     implementation libs.androidx.core.ktx
     implementation libs.kotlin.stdlib
-
-    implementation libs.androidx.room.runtime
-
-    // Ref: https://stackoverflow.com/a/51067251
-    ksp libs.androidx.room.compiler
 
     api libs.browser.switch
     api project(':SharedUtils')
@@ -91,21 +76,18 @@ dependencies {
     androidTestImplementation libs.androidx.test.rules
     androidTestImplementation libs.androidx.test.runner
     androidTestImplementation libs.androidx.junit
-    androidTestImplementation libs.androidx.work.testing
-    androidTestImplementation libs.androidx.room.testing
     androidTestImplementation libs.coroutines.test
     androidTestImplementation project(':Card')
     androidTestImplementation project(':PayPal')
     androidTestImplementation project(':TestUtils')
 
-    testImplementation libs.androidx.work.testing
     testImplementation libs.robolectric
+    testImplementation libs.robolectric.junit.platform
     testImplementation libs.androidx.test.core
     testImplementation libs.androidx.junit
     testImplementation libs.json.assert
     testImplementation libs.mockk
-    testImplementation libs.test.parameter.injector
-    testImplementation libs.kotlin.test
+    testImplementation libs.kotlin.test.junit5
     testImplementation libs.coroutines.test
     testImplementation project(':PayPal')
     testImplementation project(':TestUtils')

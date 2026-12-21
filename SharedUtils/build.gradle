@@ -40,6 +40,14 @@ android {
     kotlinOptions {
         jvmTarget = versions.javaTargetCompatibility.toString()
     }
+
+    testOptions {
+        unitTests {
+            all {
+                useJUnitPlatform()
+            }
+        }
+    }
 }
 
 dependencies {
@@ -47,10 +55,9 @@ dependencies {
     implementation libs.kotlin.stdlib
     implementation libs.okhttp
 
-    testImplementation libs.junit
     testImplementation libs.androidx.test.core
     testImplementation libs.robolectric
-    testImplementation libs.test.parameter.injector
+    testImplementation libs.robolectric.junit.platform
 
     androidTestImplementation libs.androidx.test.runner
     androidTestImplementation libs.androidx.junit
@@ -58,7 +65,7 @@ dependencies {
     androidTestImplementation libs.okhttp.tls
     androidTestImplementation libs.coroutines.test
     testImplementation libs.mockk
-    testImplementation libs.kotlin.test
+    testImplementation libs.kotlin.test.junit5
     testImplementation libs.coroutines.test
     implementation libs.coroutines.core
 }

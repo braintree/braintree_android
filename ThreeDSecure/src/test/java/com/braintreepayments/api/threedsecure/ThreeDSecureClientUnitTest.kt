@@ -22,9 +22,9 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.json.JSONObject
-import org.junit.Before
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -32,7 +32,7 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 @Suppress("MaxLineLength")
 class ThreeDSecureClientUnitTest {
     private val testDispatcher = StandardTestDispatcher()
@@ -47,7 +47,7 @@ class ThreeDSecureClientUnitTest {
     private lateinit var basicRequest: ThreeDSecureRequest
     private lateinit var threeDSecureParams: ThreeDSecureParams
 
-    @Before
+    @BeforeEach
     fun setUp() {
         threeDSecureEnabledConfig = Configuration.fromJson(TestConfigurationBuilder()
             .threeDSecureEnabled(true)
