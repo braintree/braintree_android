@@ -12,21 +12,25 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class AmericanExpressRewardsBalanceTest {
-
     @Test(timeout = 1000)
     fun fromJson_parsesErrorWithRewardsFields() {
-        val json = JSONObject().apply {
-            put("error", JSONObject().apply {
-                put("code", "INQ2002")
-                put("message", "Insufficient points")
-            })
-            put("conversionRate", "0.01")
-            put("currencyAmount", "50.00")
-            put("currencyIsoCode", "USD")
-            put("requestId", "req-123")
-            put("rewardsAmount", "5000")
-            put("rewardsUnit", "Points")
-        }.toString()
+        val json =
+            JSONObject()
+                .apply {
+                    put(
+                        "error",
+                        JSONObject().apply {
+                            put("code", "INQ2002")
+                            put("message", "Insufficient points")
+                        },
+                    )
+                    put("conversionRate", "0.01")
+                    put("currencyAmount", "50.00")
+                    put("currencyIsoCode", "USD")
+                    put("requestId", "req-123")
+                    put("rewardsAmount", "5000")
+                    put("rewardsUnit", "Points")
+                }.toString()
 
         val result = AmericanExpressRewardsBalance.fromJson(json)
 
@@ -57,16 +61,17 @@ class AmericanExpressRewardsBalanceTest {
 
     @Test(timeout = 1000)
     fun parceling_preservesAllFields() {
-        val original = AmericanExpressRewardsBalance(
-            conversionRate = "0.0070",
-            currencyAmount = "316.00",
-            currencyIsoCode = "USD",
-            requestId = "req-456",
-            rewardsAmount = "45000",
-            rewardsUnit = "Points",
-            errorCode = null,
-            errorMessage = null
-        )
+        val original =
+            AmericanExpressRewardsBalance(
+                conversionRate = "0.0070",
+                currencyAmount = "316.00",
+                currencyIsoCode = "USD",
+                requestId = "req-456",
+                rewardsAmount = "45000",
+                rewardsUnit = "Points",
+                errorCode = null,
+                errorMessage = null,
+            )
 
         val parcel = Parcel.obtain()
         original.writeToParcel(parcel, 0)
@@ -88,10 +93,11 @@ class AmericanExpressRewardsBalanceTest {
 
     @Test(timeout = 1000)
     fun parceling_preservesErrorFields() {
-        val original = AmericanExpressRewardsBalance(
-            errorCode = "INQ2003",
-            errorMessage = "Card is ineligible"
-        )
+        val original =
+            AmericanExpressRewardsBalance(
+                errorCode = "INQ2003",
+                errorMessage = "Card is ineligible",
+            )
 
         val parcel = Parcel.obtain()
         original.writeToParcel(parcel, 0)
