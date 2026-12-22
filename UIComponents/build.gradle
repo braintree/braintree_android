@@ -2,34 +2,12 @@ plugins {
     alias libs.plugins.android.library
     alias libs.plugins.kotlin.android
     alias libs.plugins.dokka
+    id 'braintree.android-library'
+    id 'braintree.publishing'
 }
 
 android {
     namespace 'com.braintreepayments.api.uicomponents'
-    compileSdk rootProject.compileSdkVersion
-
-    defaultConfig {
-        minSdk rootProject.minSdkVersion
-        targetSdkVersion rootProject.targetSdkVersion
-
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-    }
-
-    testOptions {
-        unitTests {
-            includeAndroidResources = true
-            all {
-                useJUnitPlatform()
-                jvmArgs '-noverify'
-            }
-        }
-    }
-
-    buildTypes {
-        debug {
-            testCoverageEnabled true
-        }
-    }
 
     buildFeatures {
         compose = true
@@ -37,15 +15,6 @@ android {
 
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.3"
-    }
-
-    compileOptions {
-        sourceCompatibility versions.javaSourceCompatibility
-        targetCompatibility versions.javaTargetCompatibility
-    }
-
-    kotlinOptions {
-        jvmTarget = versions.javaTargetCompatibility.toString()
     }
 }
 
@@ -93,14 +62,7 @@ dependencies {
     androidTestImplementation libs.androidx.test.uiautomator
 }
 
-// region signing and publishing
-
-project.ext.name = "ui-components"
-project.ext.pom_name = "ui-components"
-project.ext.group_id = "com.braintreepayments.api"
-project.ext.version = rootProject.version
-project.ext.pom_desc = "UI Components for Braintree Android."
-
-apply from: rootProject.file("gradle/gradle-publish.gradle")
-
-// endregion
+braintreePublishing {
+    name = "ui-components"
+    description = "UI Components for Braintree Android."
+}
