@@ -1,0 +1,79 @@
+// Maven publishing and signing for Braintree library modules.
+// Usage:
+//   plugins { id 'braintree.publishing' }
+//   braintreePublishing { name = "card"; description = "..." }
+
+import com.braintreepayments.buildlogic.BraintreePublishingExtension
+
+plugins {
+    id 'maven-publish'
+    id 'signing'
+}
+
+def publishingConfig = extensions.create('braintreePublishing', BraintreePublishingExtension)
+
+ext["signing.keyId"] = System.getenv('SIGNING_KEY_ID') ?: ''
+ext["signing.password"] = System.getenv('SIGNING_KEY_PASSWORD') ?: ''
+ext["signing.secretKeyRingFile"] = System.getenv('SIGNING_KEY_FILE') ?: ''
+
+plugins.withId('com.android.library') {
+    android {
+        signingConfigs {
+            release {
+                storeFile file(System.env['KEYSTORE_FILE'] ?: 'debug.keystore')
+                storePassword System.env['KEYSTORE_PASSWORD'] ?: 'android'
+                keyAlias System.env['KEY_ALIAS'] ?: 'androiddebugkey'
+                keyPassword System.env['KEY_PASSWORD'] ?: 'android'
+            }
+        }
+    }
+}
+
+afterEvaluate {
+    publishing {
+        publications {
+            release(MavenPublication) {
+                groupId publishingConfig.groupId
+                version rootProject.version
+                artifactId publishingConfig.name
+                from components.release
+
+                pom {
+                    name = publishingConfig.name ?: ''
+                    packaging = project.property('POM_PACKAGING')
+                    description = publishingConfig.description ?: ''
+                    url = project.property('POM_URL')
+                    licenses {
+                        license {
+                            name = project.property('POM_LICENSE_NAME')
+                            url = project.property('POM_LICENSE_URL')
+                            distribution = project.property('POM_LICENSE_DISTRIBUTION')
+                        }
+                    }
+                    developers {
+                        developer {
+                            id = project.property('POM_DEVELOPER_ID')
+                            name = project.property('POM_DEVELOPER_NAME')
+                            email = project.property('POM_DEVELOPER_EMAIL')
+                        }
+                    }
+                    scm {
+                        connection = project.property('POM_SCM_CONNECTION')
+                        developerConnection = project.property('POM_SCM_DEV_CONNECTION')
+                        url = project.property('POM_SCM_URL')
+                    }
+                }
+            }
+        }
+    }
+
+    def isCiEnvironment = System.getenv('CI')
+
+    signing {
+        required { isCiEnvironment }
+        if (isCiEnvironment) {
+            sign publishing.publications
+            sign configurations.archives
+        }
+    }
+}

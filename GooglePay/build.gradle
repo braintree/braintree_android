@@ -3,18 +3,14 @@ plugins {
     alias libs.plugins.kotlin.android
     alias libs.plugins.dokka
     alias libs.plugins.kotlin.parcelize
+    id 'braintree.android-library'
+    id 'braintree.publishing'
 }
 
 android {
     namespace "com.braintreepayments.api.googlepay"
-    compileSdk rootProject.compileSdkVersion
 
     defaultConfig {
-        minSdkVersion rootProject.minSdkVersion
-        targetSdkVersion rootProject.targetSdkVersion
-
-        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
-
         consumerProguardFiles 'proguard.pro'
 
         buildConfigField "String", "VERSION_NAME", "\"${rootProject.versionName}\""
@@ -24,29 +20,7 @@ android {
         abortOnError false
     }
 
-    testOptions.unitTests {
-        all {
-            useJUnitPlatform()
-            jvmArgs '-noverify'
-        }
-        returnDefaultValues true
-        includeAndroidResources true
-    }
-
-    buildTypes {
-        debug {
-            testCoverageEnabled true
-        }
-    }
-
-    compileOptions {
-        sourceCompatibility versions.javaSourceCompatibility
-        targetCompatibility versions.javaTargetCompatibility
-    }
-
-    kotlinOptions {
-        jvmTarget = versions.javaTargetCompatibility.toString()
-    }
+    testOptions.unitTests.returnDefaultValues true
 }
 
 dependencies {
@@ -78,14 +52,7 @@ dependencies {
     androidTestImplementation libs.androidx.junit
 }
 
-// region signing and publishing
-
-project.ext.name = "google-pay"
-project.ext.pom_name = "google-pay"
-project.ext.group_id = "com.braintreepayments.api"
-project.ext.version = rootProject.version
-project.ext.pom_desc = "Google Pay Module for Braintree\'s Android SDK."
-
-apply from: rootProject.file("gradle/gradle-publish.gradle")
-
-// endregion
+braintreePublishing {
+    name = "google-pay"
+    description = "Google Pay Module for Braintree\'s Android SDK."
+}
