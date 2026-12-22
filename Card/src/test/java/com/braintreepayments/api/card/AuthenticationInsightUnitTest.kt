@@ -15,9 +15,10 @@ class AuthenticationInsightUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `parses PSDTWO regulation environment from JSON`() {
-        val response = JSONObject().apply {
-            put("customerAuthenticationRegulationEnvironment", "psdtwo")
-        }
+        val response =
+            JSONObject().apply {
+                put("customerAuthenticationRegulationEnvironment", "psdtwo")
+            }
         val authenticationInsight = AuthenticationInsight.fromJson(response)
 
         assertEquals("psd2", authenticationInsight?.regulationEnvironment)
@@ -26,9 +27,10 @@ class AuthenticationInsightUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `parses unknown regulation environment from JSON and returns lowercase regulationEnvironment`() {
-        val response = JSONObject().apply {
-            put("customerAuthenticationRegulationEnvironment", "FaKeVaLuE")
-        }
+        val response =
+            JSONObject().apply {
+                put("customerAuthenticationRegulationEnvironment", "FaKeVaLuE")
+            }
         val authenticationInsight = AuthenticationInsight.fromJson(response)
 
         assertEquals("fakevalue", authenticationInsight?.regulationEnvironment)
@@ -37,9 +39,10 @@ class AuthenticationInsightUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `parses regulation environment key from JSON and returns its lowercase value`() {
-        val response = JSONObject().apply {
-            put("regulationEnvironment", "UNREGULATED")
-        }
+        val response =
+            JSONObject().apply {
+                put("regulationEnvironment", "UNREGULATED")
+            }
         val authenticationInsight = AuthenticationInsight.fromJson(response)
 
         assertEquals("unregulated", authenticationInsight?.regulationEnvironment)
@@ -53,14 +56,16 @@ class AuthenticationInsightUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `parcels Auth Insight from JSON and returns correct regulation environment`() {
-        val response = JSONObject().apply {
-            put("regulationEnvironment", "psdtwo")
-        }
+        val response =
+            JSONObject().apply {
+                put("regulationEnvironment", "psdtwo")
+            }
         val authenticationInsight = AuthenticationInsight.fromJson(response)
-        val parcel = Parcel.obtain().apply {
-            authenticationInsight?.writeToParcel(this, 0)
-            setDataPosition(0)
-        }
+        val parcel =
+            Parcel.obtain().apply {
+                authenticationInsight?.writeToParcel(this, 0)
+                setDataPosition(0)
+            }
         val parceledInsight = parcelableCreator<AuthenticationInsight>().createFromParcel(parcel)
 
         assertEquals(authenticationInsight?.regulationEnvironment, parceledInsight.regulationEnvironment)

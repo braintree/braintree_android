@@ -32,11 +32,9 @@ data class BinData internal constructor(
     val payroll: BinType = BinType.Unknown,
     val issuingBank: String = BinType.Unknown.name,
     val countryOfIssuance: String = BinType.Unknown.name,
-    val productId: String = BinType.Unknown.name
+    val productId: String = BinType.Unknown.name,
 ) : Parcelable {
-
     companion object {
-
         const val BIN_DATA_KEY: String = "binData"
 
         private const val PREPAID_KEY = "prepaid"
@@ -52,7 +50,6 @@ data class BinData internal constructor(
         @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
         @JvmStatic
         fun fromJson(jsonObject: JSONObject?): BinData {
-
             val json = jsonObject ?: JSONObject()
 
             return BinData(
@@ -64,16 +61,18 @@ data class BinData internal constructor(
                 payroll = BinType.fromString(Json.optString(json, PAYROLL_KEY, BinType.Unknown.name)),
                 issuingBank = convertNullToUnknown(json, ISSUING_BANK_KEY),
                 countryOfIssuance = convertNullToUnknown(json, COUNTRY_OF_ISSUANCE_KEY),
-                productId = convertNullToUnknown(json, PRODUCT_ID_KEY)
+                productId = convertNullToUnknown(json, PRODUCT_ID_KEY),
             )
         }
 
-        private fun convertNullToUnknown(json: JSONObject, key: String): String {
-            return if (json.has(key) && json.isNull(key)) {
+        private fun convertNullToUnknown(
+            json: JSONObject,
+            key: String,
+        ): String =
+            if (json.has(key) && json.isNull(key)) {
                 BinType.Unknown.name
             } else {
                 Json.optString(json, key, "")
             }
-        }
     }
 }

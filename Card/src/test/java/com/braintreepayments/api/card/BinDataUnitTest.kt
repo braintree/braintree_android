@@ -13,7 +13,6 @@ import kotlin.test.assertNotNull
 
 @ExtendWith(RobolectricExtension::class)
 class BinDataUnitTest {
-
     @Test
     @Throws(JSONException::class)
     fun `parses correctly with an empty JSON`() {
@@ -50,11 +49,12 @@ class BinDataUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `parses correctly with some Null values`() {
-        val jsonObject = JSONObject(Fixtures.BIN_DATA).apply {
-            put("issuingBank", JSONObject.NULL)
-            put("countryOfIssuance", JSONObject.NULL)
-            put("productId", JSONObject.NULL)
-        }
+        val jsonObject =
+            JSONObject(Fixtures.BIN_DATA).apply {
+                put("issuingBank", JSONObject.NULL)
+                put("countryOfIssuance", JSONObject.NULL)
+                put("productId", JSONObject.NULL)
+            }
         val binData = BinData.fromJson(jsonObject)
 
         assertEquals(BinType.Unknown.name, binData.issuingBank)
@@ -66,10 +66,11 @@ class BinDataUnitTest {
     @Throws(JSONException::class)
     fun `parcels and returns all properties correctly`() {
         val binData = BinData.fromJson(JSONObject(Fixtures.BIN_DATA))
-        val parcel = Parcel.obtain().apply {
-            binData.writeToParcel(this, 0)
-            setDataPosition(0)
-        }
+        val parcel =
+            Parcel.obtain().apply {
+                binData.writeToParcel(this, 0)
+                setDataPosition(0)
+            }
         val parceled = parcelableCreator<BinData>().createFromParcel(parcel)
 
         assertEquals(binData, parceled)
