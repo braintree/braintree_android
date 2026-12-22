@@ -52,6 +52,9 @@ import org.json.JSONObject
  * @property requestorAppUrl Optional. Three DS Requester APP URL Merchant app declaring their
  * URL within the CReq message so that the Authentication app can call the Merchant app after
  * OOB authentication has occurred.
+ * @property transferType Optional. The account funding transaction (AFT) transfer type for the
+ * transaction.
+ * @property surchargeAmount Optional. The surcharge amount applied to the transaction.
  */
 @Parcelize
 data class ThreeDSecureRequest @JvmOverloads constructor(
@@ -72,7 +75,9 @@ data class ThreeDSecureRequest @JvmOverloads constructor(
     var uiType: ThreeDSecureUiType = ThreeDSecureUiType.BOTH,
     var renderTypes: List<ThreeDSecureRenderType>? = null,
     var customFields: Map<String, String>? = null,
-    var requestorAppUrl: String? = null
+    var requestorAppUrl: String? = null,
+    var transferType: ThreeDSecureTransferType? = null,
+    var surchargeAmount: String? = null
 ) : Parcelable {
 
     /**
@@ -86,6 +91,8 @@ data class ThreeDSecureRequest @JvmOverloads constructor(
             base.put("amount", amount)
             base.put("additional_info", additionalInfo)
             accountType?.let { base.put("account_type", it.stringValue) }
+            transferType?.let { base.put("transfer_type", it.stringValue) }
+            base.putOpt("surcharge_amount", surchargeAmount)
             cardAddChallengeRequested?.let { base.put("card_add", it) }
             customFields?.let {
                 if (it.isNotEmpty()) {
