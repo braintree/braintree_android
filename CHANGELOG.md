@@ -6,6 +6,8 @@
   * Fix Compose `PayPalButton` crash on first composition when no other Braintree client has been created
 * ThreeDSecure
   * Add `savedInstanceState` check to prevent orientation change bug that results in a failed challenge
+* BraintreeCore
+  * Increase the network request timeout (`connectTimeout` and `readTimeout`) from 30s to 60s
 
 ## 5.35.0 (2026-11-10)
 

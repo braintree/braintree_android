@@ -108,4 +108,16 @@ class OkHttpSynchronousHttpClientTest {
         assertEquals("Bearer token", capturedRequest.header("Authorization"))
         assertEquals("Value", capturedRequest.header("Custom"))
     }
+
+    @Test
+    fun `default OkHttpClient uses 60 second connect and read timeouts`() {
+        val clientWithDefaults = OkHttpSynchronousHttpClient()
+        val defaultClient = OkHttpSynchronousHttpClient::class.java
+            .getDeclaredField("okHttpClient")
+            .apply { isAccessible = true }
+            .get(clientWithDefaults) as OkHttpClient
+
+        assertEquals(60_000, defaultClient.connectTimeoutMillis)
+        assertEquals(60_000, defaultClient.readTimeoutMillis)
+    }
 }
