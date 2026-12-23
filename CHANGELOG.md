@@ -8,6 +8,8 @@
   * Add `savedInstanceState` check to prevent orientation change bug that results in a failed challenge
 * Venmo
   * Fix `context_id` missing from `VenmoLauncher` analytics events
+* BraintreeCore
+  * Increase the network request timeout (`connectTimeout` and `readTimeout`) from 30s to 60s
 
 ## 5.35.0 (2026-11-10)
 

@@ -20,8 +20,8 @@ import java.util.concurrent.TimeUnit
 internal class OkHttpSynchronousHttpClient(
     private val socketFactory: TLSSocketFactory = TLSSocketFactory(),
     private val okHttpClient: OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(THIRTY, TimeUnit.SECONDS)
-        .readTimeout(THIRTY, TimeUnit.SECONDS)
+        .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
         .sslSocketFactory(socketFactory, socketFactory.trustManager)
         .build(),
 ) {
@@ -80,6 +80,6 @@ internal class OkHttpSynchronousHttpClient(
     }
 
     companion object {
-        private const val THIRTY = 30L
+        private const val TIMEOUT_SECONDS = 60L
     }
 }

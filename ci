@@ -6,7 +6,10 @@ case $command_name in
   lint)
     ./gradlew clean lint
     ./gradlew detekt --auto-correct
+    # TODO: ktlint is being rolled out module by module. Once every module applies the plugin,
+    # replace this block with a single `./gradlew ktlintCheck`.
     ./gradlew :AmericanExpress:ktlintCheck
+    ./gradlew :Card:ktlintCheck
     ;;
   unit_tests)
     ./gradlew --continue clean testRelease

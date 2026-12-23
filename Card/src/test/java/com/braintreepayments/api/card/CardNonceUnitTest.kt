@@ -16,7 +16,6 @@ import kotlin.test.assertTrue
 
 @ExtendWith(RobolectricExtension::class)
 class CardNonceUnitTest {
-
     @Test
     @Throws(JSONException::class)
     fun `created cardNonce from JSON with plain card nonce and parses it correctly`() {
@@ -126,10 +125,11 @@ class CardNonceUnitTest {
     fun `created cardNonce from JSON with Visa credit card and parcels it correctly`() {
         val cardNonce = CardNonce.fromJSON(JSONObject(Fixtures.PAYMENT_METHODS_RESPONSE_VISA_CREDIT_CARD))
 
-        val parcel = Parcel.obtain().apply {
-            cardNonce.writeToParcel(this, 0)
-            setDataPosition(0)
-        }
+        val parcel =
+            Parcel.obtain().apply {
+                cardNonce.writeToParcel(this, 0)
+                setDataPosition(0)
+            }
 
         val parceled = parcelableCreator<CardNonce>().createFromParcel(parcel)
         assertEquals("123456-12345-12345-a-adfa", parceled.string)
@@ -141,7 +141,9 @@ class CardNonceUnitTest {
         assertEquals("Joe Smith", parceled.cardholderName)
         assertFalse(parceled.isDefault)
         assertEquals(cardNonce.binData, parceled.binData)
-        assertEquals(cardNonce.authenticationInsight?.regulationEnvironment,
-            parceled.authenticationInsight?.regulationEnvironment)
+        assertEquals(
+            cardNonce.authenticationInsight?.regulationEnvironment,
+            parceled.authenticationInsight?.regulationEnvironment,
+        )
     }
 }
