@@ -80,6 +80,12 @@ class VenmoLauncher internal constructor(
         activity: ComponentActivity,
         paymentAuthRequest: VenmoPaymentAuthRequest.ReadyToLaunch
     ): VenmoPendingRequest {
+        val contextId = paymentAuthRequest.requestParams.browserSwitchOptions.url?.getQueryParameter("resource_id")
+        val analyticsEventParams = AnalyticsEventParams(
+            contextId = contextId,
+            appSwitchUrl = venmoRepository.venmoUrl.toString()
+        )
+
         analyticsClient.sendEvent(VenmoAnalytics.APP_SWITCH_STARTED, analyticsEventParams)
         try {
             assertCanPerformBrowserSwitch(activity, paymentAuthRequest.requestParams)
@@ -129,6 +135,12 @@ class VenmoLauncher internal constructor(
         pendingRequest: VenmoPendingRequest.Started,
         intent: Intent
     ): VenmoPaymentAuthResult {
+        val contextId = intent.data?.getQueryParameter("resource_id")
+        val analyticsEventParams = AnalyticsEventParams(
+            contextId = contextId,
+            appSwitchUrl = venmoRepository.venmoUrl.toString()
+        )
+
         analyticsClient.sendEvent(VenmoAnalytics.HANDLE_RETURN_STARTED, analyticsEventParams)
         return when (val browserSwitchResult =
             browserSwitchClient.completeRequest(intent, pendingRequest.pendingRequestString)) {
@@ -168,10 +180,6 @@ class VenmoLauncher internal constructor(
         params: VenmoPaymentAuthRequestParams
     ) {
         browserSwitchClient.assertCanPerformBrowserSwitch(activity, params.browserSwitchOptions)
-    }
-
-    private val analyticsEventParams by lazy {
-        AnalyticsEventParams(appSwitchUrl = venmoRepository.venmoUrl.toString())
     }
 
     companion object {
