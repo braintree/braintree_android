@@ -282,7 +282,46 @@ class VenmoLauncherUnitTest {
     }
 
     @Test
-    fun `when the return intent has no resource_id, handle return analytics events are sent without a contextId`() {
+    fun `when return url has no resource_id, contextId falls back to the venmo url`() {
+        val venmoUrl = Uri.parse("https://venmo.com/go/checkout?resource_id=$launchContextId")
+        every { venmoRepository.venmoUrl } returns venmoUrl
+        every { intent.data } returns Uri.parse("https://example.com/cancel")
+
+        sut.handleReturnToApp(VenmoPendingRequest.Started(pendingRequestString), intent)
+
+        verify {
+            analyticsClient.sendEvent(
+                eventName = VenmoAnalytics.HANDLE_RETURN_STARTED,
+                analyticsEventParams = AnalyticsEventParams(
+                    contextId = launchContextId,
+                    appSwitchUrl = venmoUrl.toString()
+                )
+            )
+        }
+    }
+
+    @Test
+    fun `when return url is malformed, contextId falls back to the venmo url`() {
+        val venmoUrl = Uri.parse("https://venmo.com/go/checkout?resource_id=$launchContextId")
+        every { venmoRepository.venmoUrl } returns venmoUrl
+        every { intent.data } returns
+            Uri.parse("com.example.braintree://x-callback-url/vzero/auth/venmo/success&resource_id=$returnContextId")
+
+        sut.handleReturnToApp(VenmoPendingRequest.Started(pendingRequestString), intent)
+
+        verify {
+            analyticsClient.sendEvent(
+                eventName = VenmoAnalytics.HANDLE_RETURN_STARTED,
+                analyticsEventParams = AnalyticsEventParams(
+                    contextId = launchContextId,
+                    appSwitchUrl = venmoUrl.toString()
+                )
+            )
+        }
+    }
+
+    @Test
+    fun `when no url has a resource_id, handle return events have no contextId`() {
         every { intent.data } returns Uri.parse("https://example.com/cancel")
 
         sut.handleReturnToApp(VenmoPendingRequest.Started(pendingRequestString), intent)
