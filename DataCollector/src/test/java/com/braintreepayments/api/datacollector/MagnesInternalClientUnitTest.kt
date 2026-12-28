@@ -25,9 +25,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @ExtendWith(RobolectricExtension::class)
-@Suppress("MaxLineLength")
+@Suppress("MaxLineLength", "ktlint:standard:max-line-length")
 class MagnesInternalClientUnitTest {
-
     @MockK
     lateinit var magnesSDK: MagnesSDK
 
@@ -52,7 +51,6 @@ class MagnesInternalClientUnitTest {
 
     @BeforeEach
     fun beforeEach() {
-
         context = ApplicationProvider.getApplicationContext()
 
         MockKAnnotations.init(this, relaxed = true)
@@ -64,25 +62,28 @@ class MagnesInternalClientUnitTest {
             magnesSDK.collectAndSubmit(
                 context,
                 "sample-client-metadata-id",
-                mapData
+                mapData,
             )
         } returns magnesResult
 
-        dataCollectorInternalRequest = DataCollectorInternalRequest(hasUserLocationConsent).apply {
-            clientMetadataId = "sample-client-metadata-id"
-            isDisableBeacon = true
-            additionalData = mapData
-            applicationGuid = validApplicationGUID
-        }
+        dataCollectorInternalRequest =
+            DataCollectorInternalRequest(hasUserLocationConsent).apply {
+                clientMetadataId = "sample-client-metadata-id"
+                isDisableBeacon = true
+                additionalData = mapData
+                applicationGuid = validApplicationGUID
+            }
     }
 
     @Test
     fun `when getClientMetadataId is called with a null context, an empty string is returned`() {
         val sut = MagnesInternalClient(magnesSDK)
-        val result = sut.getClientMetadataId(
-            null, sandboxConfiguration,
-            dataCollectorInternalRequest
-        )
+        val result =
+            sut.getClientMetadataId(
+                null,
+                sandboxConfiguration,
+                dataCollectorInternalRequest,
+            )
 
         assertTrue(result.isEmpty())
     }
@@ -90,7 +91,6 @@ class MagnesInternalClientUnitTest {
     @Throws(InvalidInputException::class)
     @Test
     fun `when getClientMetadataId is called, magnes is set up with magnes source set to braintree`() {
-
         val sut = MagnesInternalClient(magnesSDK)
         sut.getClientMetadataId(context, sandboxConfiguration, dataCollectorInternalRequest)
 
@@ -100,14 +100,13 @@ class MagnesInternalClientUnitTest {
         val magnesSettings = captor.captured
         assertEquals(
             MagnesSource.BRAINTREE.version.toLong(),
-            magnesSettings.magnesSource.toLong()
+            magnesSettings.magnesSource.toLong(),
         )
     }
 
     @Throws(InvalidInputException::class)
     @Test
     fun `when getClientMetadataId is called with a sandbox configuration, magnes is set up with the sandbox environment`() {
-
         val sut = MagnesInternalClient(magnesSDK)
         sut.getClientMetadataId(context, sandboxConfiguration, dataCollectorInternalRequest)
 
@@ -121,7 +120,6 @@ class MagnesInternalClientUnitTest {
     @Throws(InvalidInputException::class)
     @Test
     fun `when getClientMetadataId is called with a production configuration, magnes is set up with the live environment`() {
-
         val sut = MagnesInternalClient(magnesSDK)
         sut.getClientMetadataId(context, prodConfiguration, dataCollectorInternalRequest)
 
@@ -135,7 +133,6 @@ class MagnesInternalClientUnitTest {
     @Throws(InvalidInputException::class)
     @Test
     fun `when getClientMetadataId is called with disable beacon set to true on the request, magnes is set up with disable beacon true`() {
-
         val sut = MagnesInternalClient(magnesSDK)
         sut.getClientMetadataId(context, prodConfiguration, dataCollectorInternalRequest)
 
@@ -149,7 +146,6 @@ class MagnesInternalClientUnitTest {
     @Throws(InvalidInputException::class)
     @Test
     fun `when getClientMetadataId is called with an application guid on the request, magnes is set up with that app guid`() {
-
         val sut = MagnesInternalClient(magnesSDK)
         sut.getClientMetadataId(context, prodConfiguration, dataCollectorInternalRequest)
 
@@ -163,7 +159,6 @@ class MagnesInternalClientUnitTest {
     @Throws(InvalidInputException::class)
     @Test
     fun `when getClientMetadataId is called with user location consent on the request, magnes is set up with matching user location consent`() {
-
         val sut = MagnesInternalClient(magnesSDK)
         sut.getClientMetadataId(context, prodConfiguration, dataCollectorInternalRequest)
 
@@ -176,7 +171,6 @@ class MagnesInternalClientUnitTest {
 
     @Test
     fun `when getClientMetadataId is called with an invalid application guid, an empty string is returned`() {
-
         val requestWithInvalidGUID =
             DataCollectorInternalRequest(hasUserLocationConsent, null, null, false)
         requestWithInvalidGUID.applicationGuid = "invalid guid"
@@ -190,12 +184,13 @@ class MagnesInternalClientUnitTest {
     @Throws(InvalidInputException::class)
     @Test
     fun `when getClientMetadataId is called, the client metadata id produced by magnes collectAndSubmit is returned`() {
-
         val sut = MagnesInternalClient(magnesSDK)
-        val result = sut.getClientMetadataId(
-            context, prodConfiguration,
-            dataCollectorInternalRequest
-        )
+        val result =
+            sut.getClientMetadataId(
+                context,
+                prodConfiguration,
+                dataCollectorInternalRequest,
+            )
 
         assertEquals("magnes-client-metadata-id", result)
     }
@@ -203,19 +198,21 @@ class MagnesInternalClientUnitTest {
     @Throws(InvalidInputException::class)
     @Test
     fun `when magnes collectAndSubmit throws InvalidInputException, getClientMetadataId returns an empty string`() {
-
         every {
             magnesSDK.collectAndSubmit(
                 context,
                 "sample-client-metadata-id",
-                mapData
-        ) } throws InvalidInputException("invalid input")
+                mapData,
+            )
+        } throws InvalidInputException("invalid input")
 
         val sut = MagnesInternalClient(magnesSDK)
-        val result = sut.getClientMetadataId(
-            context, prodConfiguration,
-            dataCollectorInternalRequest
-        )
+        val result =
+            sut.getClientMetadataId(
+                context,
+                prodConfiguration,
+                dataCollectorInternalRequest,
+            )
 
         assertTrue(result.isEmpty())
     }
@@ -228,8 +225,9 @@ class MagnesInternalClientUnitTest {
         var receivedClientMetadataId = "non-empty"
 
         sut.getClientMetadataIdWithCallback(
-            null, sandboxConfiguration,
-            dataCollectorInternalRequest
+            null,
+            sandboxConfiguration,
+            dataCollectorInternalRequest,
         ) { clientMetadataId, _ ->
             receivedClientMetadataId = clientMetadataId ?: ""
         }
@@ -243,8 +241,9 @@ class MagnesInternalClientUnitTest {
         var receivedClientMetadataId = "non-empty"
 
         sut.getClientMetadataIdWithCallback(
-            context, null,
-            dataCollectorInternalRequest
+            context,
+            null,
+            dataCollectorInternalRequest,
         ) { clientMetadataId, _ ->
             receivedClientMetadataId = clientMetadataId ?: ""
         }
@@ -258,8 +257,9 @@ class MagnesInternalClientUnitTest {
         var receivedClientMetadataId = "non-empty"
 
         sut.getClientMetadataIdWithCallback(
-            context, sandboxConfiguration,
-            null
+            context,
+            sandboxConfiguration,
+            null,
         ) { clientMetadataId, _ ->
             receivedClientMetadataId = clientMetadataId ?: ""
         }
@@ -279,7 +279,7 @@ class MagnesInternalClientUnitTest {
         val magnesSettings = captor.captured
         assertEquals(
             MagnesSource.BRAINTREE.version.toLong(),
-            magnesSettings.magnesSource.toLong()
+            magnesSettings.magnesSource.toLong(),
         )
     }
 
@@ -325,7 +325,6 @@ class MagnesInternalClientUnitTest {
     @Throws(InvalidInputException::class)
     @Test
     fun `when getClientMetadataIdWithCallback is called with an application guid on the request, magnes is set up with that app guid`() {
-
         val sut = MagnesInternalClient(magnesSDK)
         sut.getClientMetadataIdWithCallback(context, prodConfiguration, dataCollectorInternalRequest) { _, _ -> }
 
@@ -339,7 +338,6 @@ class MagnesInternalClientUnitTest {
     @Throws(InvalidInputException::class)
     @Test
     fun `when getClientMetadataIdWithCallback is called with user location consent on the request, magnes is set up with matching user location consent`() {
-
         val sut = MagnesInternalClient(magnesSDK)
         sut.getClientMetadataIdWithCallback(context, prodConfiguration, dataCollectorInternalRequest) { _, _ -> }
 
@@ -360,7 +358,7 @@ class MagnesInternalClientUnitTest {
                 context,
                 "sample-client-metadata-id",
                 mapData,
-                any<MagnesSubmitListener>()
+                any<MagnesSubmitListener>(),
             )
         } answers {
             storedListener = arg<MagnesSubmitListener>(3)
@@ -374,7 +372,7 @@ class MagnesInternalClientUnitTest {
         sut.getClientMetadataIdWithCallback(
             context,
             prodConfiguration,
-            dataCollectorInternalRequest
+            dataCollectorInternalRequest,
         ) { cmid, error ->
             receivedClientMetadataId = cmid
             receivedError = error
@@ -394,7 +392,7 @@ class MagnesInternalClientUnitTest {
                 context,
                 "sample-client-metadata-id",
                 mapData,
-                any<MagnesSubmitListener>()
+                any<MagnesSubmitListener>(),
             )
         } answers {
             val listener = arg<MagnesSubmitListener>(3)
@@ -409,7 +407,7 @@ class MagnesInternalClientUnitTest {
         sut.getClientMetadataIdWithCallback(
             context,
             prodConfiguration,
-            dataCollectorInternalRequest
+            dataCollectorInternalRequest,
         ) { cmid, error ->
             receivedClientMetadataId = cmid
             receivedError = error
@@ -427,7 +425,7 @@ class MagnesInternalClientUnitTest {
                 context,
                 "sample-client-metadata-id",
                 mapData,
-                any<MagnesSubmitListener>()
+                any<MagnesSubmitListener>(),
             )
         } answers {
             val listener = arg<MagnesSubmitListener>(3)
@@ -442,7 +440,7 @@ class MagnesInternalClientUnitTest {
         sut.getClientMetadataIdWithCallback(
             context,
             prodConfiguration,
-            dataCollectorInternalRequest
+            dataCollectorInternalRequest,
         ) { cmid, error ->
             receivedClientMetadataId = cmid
             receivedError = error
@@ -460,7 +458,7 @@ class MagnesInternalClientUnitTest {
                 context,
                 "sample-client-metadata-id",
                 mapData,
-                any<MagnesSubmitListener>()
+                any<MagnesSubmitListener>(),
             )
         } throws InvalidInputException("invalid input")
 
@@ -471,7 +469,7 @@ class MagnesInternalClientUnitTest {
         sut.getClientMetadataIdWithCallback(
             context,
             prodConfiguration,
-            dataCollectorInternalRequest
+            dataCollectorInternalRequest,
         ) { cmid, error ->
             receivedClientMetadataId = cmid
             receivedError = error
