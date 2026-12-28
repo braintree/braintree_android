@@ -47,222 +47,237 @@ import java.util.Locale
  */
 @Suppress("TooManyFunctions")
 @Parcelize
-class GooglePayRequest @JvmOverloads constructor(
-    var currencyCode: String,
-    var totalPrice: String,
-    var totalPriceStatus: GooglePayTotalPriceStatus,
-    var isEmailRequired: Boolean = false,
-    var isPhoneNumberRequired: Boolean = false,
-    var isBillingAddressRequired: Boolean = false,
-    var billingAddressFormat: GooglePayBillingAddressFormat? = GooglePayBillingAddressFormat.MIN,
-    var isShippingAddressRequired: Boolean = false,
-    var shippingAddressParameters: GooglePayShippingAddressParameters? = null,
-    var allowPrepaidCards: Boolean = false,
-    var isPayPalEnabled: Boolean = true,
-    var googleMerchantName: String? = null,
-    var countryCode: String? = null,
-    var totalPriceLabel: String? = null,
-    var allowCreditCards: Boolean = true,
-    var displayItems: MutableList<GooglePayDisplayItem> = ArrayList(),
-    var checkoutOption: GooglePayCheckoutOption? = GooglePayCheckoutOption.DEFAULT,
-    var transactionId: String? = null,
-    private var environment: String? = null,
-    private val allowedPaymentMethods: MutableMap<String, String> = HashMap(),
-    private val tokenizationSpecifications: MutableMap<String, String> = HashMap(),
-    private val allowedAuthMethods: MutableMap<String, String> = HashMap(),
-    private val allowedCardNetworks: MutableMap<String, String> = HashMap()
-) : Parcelable {
+class GooglePayRequest
+    @JvmOverloads
+    constructor(
+        var currencyCode: String,
+        var totalPrice: String,
+        var totalPriceStatus: GooglePayTotalPriceStatus,
+        var isEmailRequired: Boolean = false,
+        var isPhoneNumberRequired: Boolean = false,
+        var isBillingAddressRequired: Boolean = false,
+        var billingAddressFormat: GooglePayBillingAddressFormat? = GooglePayBillingAddressFormat.MIN,
+        var isShippingAddressRequired: Boolean = false,
+        var shippingAddressParameters: GooglePayShippingAddressParameters? = null,
+        var allowPrepaidCards: Boolean = false,
+        var isPayPalEnabled: Boolean = true,
+        var googleMerchantName: String? = null,
+        var countryCode: String? = null,
+        var totalPriceLabel: String? = null,
+        var allowCreditCards: Boolean = true,
+        var displayItems: MutableList<GooglePayDisplayItem> = ArrayList(),
+        var checkoutOption: GooglePayCheckoutOption? = GooglePayCheckoutOption.DEFAULT,
+        var transactionId: String? = null,
+        private var environment: String? = null,
+        private val allowedPaymentMethods: MutableMap<String, String> = HashMap(),
+        private val tokenizationSpecifications: MutableMap<String, String> = HashMap(),
+        private val allowedAuthMethods: MutableMap<String, String> = HashMap(),
+        private val allowedCardNetworks: MutableMap<String, String> = HashMap(),
+    ) : Parcelable {
+        fun setEnvironment(environment: String?) {
+            this.environment =
+                if ("PRODUCTION" == environment?.uppercase(Locale.getDefault())) "PRODUCTION" else "TEST"
+        }
 
-    fun setEnvironment(environment: String?) {
-        this.environment =
-            if ("PRODUCTION" == environment?.uppercase(Locale.getDefault())) "PRODUCTION" else "TEST"
-    }
+        fun getEnvironment(): String? = environment
 
-    fun getEnvironment(): String? {
-        return environment
-    }
+        /**
+         * Simple wrapper to assign given parameters to specified paymentMethod
+         *
+         * @param paymentMethodType The paymentMethod to add to
+         * @param parameters        Parameters to assign to the paymentMethod
+         */
+        fun setAllowedPaymentMethod(
+            paymentMethodType: String,
+            parameters: JSONObject,
+        ) {
+            allowedPaymentMethods[paymentMethodType] = parameters.toString()
+        }
 
-    /**
-     * Simple wrapper to assign given parameters to specified paymentMethod
-     *
-     * @param paymentMethodType The paymentMethod to add to
-     * @param parameters        Parameters to assign to the paymentMethod
-     */
-    fun setAllowedPaymentMethod(paymentMethodType: String, parameters: JSONObject) {
-        allowedPaymentMethods[paymentMethodType] = parameters.toString()
-    }
+        /**
+         * Simple wrapper to configure the GooglePayRequest's tokenizationSpecification
+         *
+         * @param paymentMethodType The paymentMethod to attached tokenizationSpecification parameters to
+         * @param parameters        The tokenizationSpecification parameters to attach
+         */
+        fun setTokenizationSpecificationForType(
+            paymentMethodType: String,
+            parameters: JSONObject,
+        ) {
+            tokenizationSpecifications[paymentMethodType] = parameters.toString()
+        }
 
-    /**
-     * Simple wrapper to configure the GooglePayRequest's tokenizationSpecification
-     *
-     * @param paymentMethodType The paymentMethod to attached tokenizationSpecification parameters to
-     * @param parameters        The tokenizationSpecification parameters to attach
-     */
-    fun setTokenizationSpecificationForType(paymentMethodType: String, parameters: JSONObject) {
-        tokenizationSpecifications[paymentMethodType] = parameters.toString()
-    }
+        /**
+         * Simple wrapper to configure the GooglePayRequest's allowedAuthMethods
+         *
+         * @param paymentMethodType the paymentMethod to attach allowedAuthMethods to
+         * @param authMethods       the authMethods to allow the paymentMethodType to transact with
+         */
+        fun setAllowedAuthMethods(
+            paymentMethodType: String,
+            authMethods: JSONArray,
+        ) {
+            allowedAuthMethods[paymentMethodType] = authMethods.toString()
+        }
 
-    /**
-     * Simple wrapper to configure the GooglePayRequest's allowedAuthMethods
-     *
-     * @param paymentMethodType the paymentMethod to attach allowedAuthMethods to
-     * @param authMethods       the authMethods to allow the paymentMethodType to transact with
-     */
-    fun setAllowedAuthMethods(paymentMethodType: String, authMethods: JSONArray) {
-        allowedAuthMethods[paymentMethodType] = authMethods.toString()
-    }
+        /**
+         * Simple wrapper to configure the GooglePayRequest's cardNetworks
+         *
+         * @param paymentMethodType the paymentMethod to attach cardNetworks to
+         * @param cardNetworks      the cardNetworks to allow the paymentMethodType to transact with
+         */
+        fun setAllowedCardNetworks(
+            paymentMethodType: String,
+            cardNetworks: JSONArray,
+        ) {
+            allowedCardNetworks[paymentMethodType] = cardNetworks.toString()
+        }
 
-    /**
-     * Simple wrapper to configure the GooglePayRequest's cardNetworks
-     *
-     * @param paymentMethodType the paymentMethod to attach cardNetworks to
-     * @param cardNetworks      the cardNetworks to allow the paymentMethodType to transact with
-     */
-    fun setAllowedCardNetworks(paymentMethodType: String, cardNetworks: JSONArray) {
-        allowedCardNetworks[paymentMethodType] = cardNetworks.toString()
-    }
+        /**
+         * Assemble all declared parts of a GooglePayRequest to a JSON string
+         * for use in making requests against Google
+         *
+         * @return String
+         */
+        @SuppressWarnings("LongMethod", "CyclomaticComplexMethod", "NestedBlockDepth")
+        @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
+        fun toJson(): String {
+            val transactionInfoJson = JSONObject()
+            val allowedPaymentMethods = JSONArray()
+            val shippingAddressParameters = JSONObject()
 
-    /**
-     * Assemble all declared parts of a GooglePayRequest to a JSON string
-     * for use in making requests against Google
-     *
-     * @return String
-     */
-    @SuppressWarnings("LongMethod", "CyclomaticComplexMethod", "NestedBlockDepth")
-    @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
-    fun toJson(): String {
-        val transactionInfoJson = JSONObject()
-        val allowedPaymentMethods = JSONArray()
-        val shippingAddressParameters = JSONObject()
+            if (isShippingAddressRequired) {
+                val allowedCountryCodeList = this.shippingAddressParameters?.allowedCountryCodes
 
-        if (isShippingAddressRequired) {
-            val allowedCountryCodeList = this.shippingAddressParameters?.allowedCountryCodes
+                if (!allowedCountryCodeList.isNullOrEmpty()) {
+                    try {
+                        shippingAddressParameters.put(
+                            "allowedCountryCodes",
+                            JSONArray(allowedCountryCodeList),
+                        )
+                    } catch (ignored: JSONException) {
+                    }
+                }
+                shippingAddressParameters.putOpt(
+                    "phoneNumberRequired",
+                    this.shippingAddressParameters?.isPhoneNumberRequired,
+                )
+            }
 
-            if (!allowedCountryCodeList.isNullOrEmpty()) {
+            transactionInfoJson.put("totalPriceStatus", totalPriceStatus.stringValue)
+            transactionInfoJson.put("totalPrice", totalPrice)
+            transactionInfoJson.put("currencyCode", currencyCode)
+            transactionInfoJson.putOpt("countryCode", countryCode)
+            displayItems.takeIf { it.isNotEmpty() }?.let {
+                transactionInfoJson.put("displayItems", JSONArray(it.map { item -> item.toJson() }))
+            }
+            transactionInfoJson.putOpt("totalPriceLabel", totalPriceLabel)
+            transactionInfoJson.putOpt("checkoutOption", checkoutOption?.stringValue)
+            transactionInfoJson.putOpt("transactionId", transactionId)
+
+            for ((key, value) in this.allowedPaymentMethods) {
                 try {
-                    shippingAddressParameters.put(
-                        "allowedCountryCodes",
-                        JSONArray(allowedCountryCodeList)
-                    )
+                    val paymentMethod =
+                        JSONObject()
+                            .put("type", key)
+                            .put("parameters", JSONObject(value))
+                    val tokenSpec = tokenizationSpecifications[key]
+                    if (tokenSpec != null) {
+                        paymentMethod.put("tokenizationSpecification", JSONObject(tokenSpec))
+                    }
+
+                    if ("CARD" == key) {
+                        val paymentMethodParams = paymentMethod.getJSONObject("parameters")
+                        paymentMethodParams
+                            .put("billingAddressRequired", isBillingAddressRequired)
+                            .put("allowPrepaidCards", allowPrepaidCards)
+                            .put("allowCreditCards", allowCreditCards)
+                        try {
+                            val billingAddressParameters =
+                                JSONObject(value)["billingAddressParameters"]
+                            paymentMethodParams
+                                .put("billingAddressParameters", billingAddressParameters)
+                        } catch (ignored: JSONException) {
+                            if (isBillingAddressRequired) {
+                                paymentMethodParams
+                                    .put(
+                                        "billingAddressParameters",
+                                        JSONObject()
+                                            .put("format", billingAddressFormat)
+                                            .put("phoneNumberRequired", isPhoneNumberRequired),
+                                    )
+                            }
+                        }
+                    }
+
+                    allowedPaymentMethods.put(paymentMethod)
                 } catch (ignored: JSONException) {
                 }
             }
-            shippingAddressParameters.putOpt("phoneNumberRequired",
-                this.shippingAddressParameters?.isPhoneNumberRequired)
-        }
 
-        transactionInfoJson.put("totalPriceStatus", totalPriceStatus.stringValue)
-        transactionInfoJson.put("totalPrice", totalPrice)
-        transactionInfoJson.put("currencyCode", currencyCode)
-        transactionInfoJson.putOpt("countryCode", countryCode)
-        displayItems.takeIf { it.isNotEmpty() }?.let {
-            transactionInfoJson.put("displayItems", JSONArray(it.map { item -> item.toJson() }))
-        }
-        transactionInfoJson.putOpt("totalPriceLabel", totalPriceLabel)
-        transactionInfoJson.putOpt("checkoutOption", checkoutOption?.stringValue)
-        transactionInfoJson.putOpt("transactionId", transactionId)
+            val merchantInfo =
+                JSONObject().apply {
+                    put(
+                        "softwareInfo",
+                        JSONObject()
+                            .put("id", "android/braintree-sdk")
+                            .put("version", BuildConfig.VERSION_NAME),
+                    )
 
-        for ((key, value) in this.allowedPaymentMethods) {
+                    putOpt("merchantName", googleMerchantName)
+                }
+
+            val json = JSONObject()
+
             try {
-                val paymentMethod = JSONObject()
-                    .put("type", key)
-                    .put("parameters", JSONObject(value))
-                val tokenSpec = tokenizationSpecifications[key]
-                if (tokenSpec != null) {
-                    paymentMethod.put("tokenizationSpecification", JSONObject(tokenSpec))
-                }
+                json
+                    .put("apiVersion", 2)
+                    .put("apiVersionMinor", 0)
+                    .put("allowedPaymentMethods", allowedPaymentMethods)
+                    .put("emailRequired", isEmailRequired)
+                    .put("shippingAddressRequired", isShippingAddressRequired)
+                    .put("environment", environment)
+                    .put("merchantInfo", merchantInfo)
+                    .put("transactionInfo", transactionInfoJson)
 
-                if ("CARD" == key) {
-                    val paymentMethodParams = paymentMethod.getJSONObject("parameters")
-                    paymentMethodParams
-                        .put("billingAddressRequired", isBillingAddressRequired)
-                        .put("allowPrepaidCards", allowPrepaidCards)
-                        .put("allowCreditCards", allowCreditCards)
-                    try {
-                        val billingAddressParameters =
-                            JSONObject(value)["billingAddressParameters"]
-                        paymentMethodParams
-                            .put("billingAddressParameters", billingAddressParameters)
-                    } catch (ignored: JSONException) {
-                        if (isBillingAddressRequired) {
-                            paymentMethodParams
-                                .put(
-                                    "billingAddressParameters", JSONObject()
-                                        .put("format", billingAddressFormat)
-                                        .put("phoneNumberRequired", isPhoneNumberRequired)
-                                )
-                        }
-                    }
+                if (isShippingAddressRequired) {
+                    json.put("shippingAddressParameters", shippingAddressParameters)
                 }
-
-                allowedPaymentMethods.put(paymentMethod)
             } catch (ignored: JSONException) {
             }
+
+            return json.toString()
         }
 
-        val merchantInfo = JSONObject().apply {
-            put("softwareInfo", JSONObject()
-                .put("id", "android/braintree-sdk")
-                .put("version", BuildConfig.VERSION_NAME))
-
-            putOpt("merchantName", googleMerchantName)
-        }
-
-        val json = JSONObject()
-
-        try {
-            json
-                .put("apiVersion", 2)
-                .put("apiVersionMinor", 0)
-                .put("allowedPaymentMethods", allowedPaymentMethods)
-                .put("emailRequired", isEmailRequired)
-                .put("shippingAddressRequired", isShippingAddressRequired)
-                .put("environment", environment)
-                .put("merchantInfo", merchantInfo)
-                .put("transactionInfo", transactionInfoJson)
-
-            if (isShippingAddressRequired) {
-                json.put("shippingAddressParameters", shippingAddressParameters)
+        /**
+         * @return Allowed payment methods for a given payment method type.
+         */
+        internal fun getAllowedPaymentMethod(type: String): JSONObject? =
+            allowedPaymentMethods[type]?.let {
+                JSONObject(it)
             }
-        } catch (ignored: JSONException) {
-        }
 
-        return json.toString()
-    }
+        /**
+         * @return Tokenization specification for a given payment method type.
+         */
+        internal fun getTokenizationSpecificationForType(type: String): JSONObject? =
+            tokenizationSpecifications[type]?.let {
+                JSONObject(it)
+            }
 
-    /**
-     * @return Allowed payment methods for a given payment method type.
-     */
-    internal fun getAllowedPaymentMethod(type: String): JSONObject? {
-        return allowedPaymentMethods[type]?.let {
-            JSONObject(it)
-        }
-    }
+        /**
+         * @return Allowed authentication methods for a given payment method type.
+         */
+        internal fun getAllowedAuthMethodsForType(type: String): JSONArray? =
+            allowedAuthMethods[type]?.let {
+                JSONArray(it)
+            }
 
-    /**
-     * @return Tokenization specification for a given payment method type.
-     */
-    internal fun getTokenizationSpecificationForType(type: String): JSONObject? {
-        return tokenizationSpecifications[type]?.let {
-            JSONObject(it)
-        }
+        /**
+         * @return Allowed card networks for a given payment method type.
+         */
+        internal fun getAllowedCardNetworksForType(type: String): JSONArray? =
+            allowedCardNetworks[type]?.let {
+                JSONArray(it)
+            }
     }
-
-    /**
-     * @return Allowed authentication methods for a given payment method type.
-     */
-    internal fun getAllowedAuthMethodsForType(type: String): JSONArray? {
-        return allowedAuthMethods[type]?.let {
-            JSONArray(it)
-        }
-    }
-
-    /**
-     * @return Allowed card networks for a given payment method type.
-     */
-    internal fun getAllowedCardNetworksForType(type: String): JSONArray? {
-        return allowedCardNetworks[type]?.let {
-            JSONArray(it)
-        }
-    }
-}

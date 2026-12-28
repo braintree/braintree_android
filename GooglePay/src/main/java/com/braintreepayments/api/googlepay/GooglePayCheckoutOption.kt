@@ -5,7 +5,9 @@ package com.braintreepayments.api.googlepay
  *
  * @property stringValue The string value of the checkout option.
  */
-enum class GooglePayCheckoutOption(val stringValue: String) {
+enum class GooglePayCheckoutOption(
+    val stringValue: String,
+) {
     /**
      * Google Pay automatically determines whether to show "Continue" or "Pay".
      */
@@ -19,5 +21,5 @@ enum class GooglePayCheckoutOption(val stringValue: String) {
     /**
      * The payment sheet button is labeled "Pay now".
      */
-    COMPLETE_IMMEDIATE_PURCHASE("COMPLETE_IMMEDIATE_PURCHASE")
+    COMPLETE_IMMEDIATE_PURCHASE("COMPLETE_IMMEDIATE_PURCHASE"),
 }

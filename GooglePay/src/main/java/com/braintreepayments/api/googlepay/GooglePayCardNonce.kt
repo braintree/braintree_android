@@ -39,12 +39,11 @@ data class GooglePayCardNonce internal constructor(
     val isNetworkTokenized: Boolean,
     val billingAddress: PostalAddress,
     val shippingAddress: PostalAddress,
-    val binData: BinData
+    val binData: BinData,
 ) : PaymentMethodNonce(
-    string = string,
-    isDefault = isDefault,
-) {
-
+        string = string,
+        isDefault = isDefault,
+    ) {
     companion object {
         const val API_RESOURCE_KEY: String = "androidPayCards"
 
@@ -63,12 +62,13 @@ data class GooglePayCardNonce internal constructor(
         @JvmStatic
         @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
         fun fromJSON(inputJson: JSONObject): PaymentMethodNonce {
-            val tokenPayload = JSONObject(
-                inputJson
-                    .getJSONObject("paymentMethodData")
-                    .getJSONObject("tokenizationData")
-                    .getString("token")
-            )
+            val tokenPayload =
+                JSONObject(
+                    inputJson
+                        .getJSONObject("paymentMethodData")
+                        .getJSONObject("tokenizationData")
+                        .getString("token"),
+                )
 
             return if (tokenPayload.has(API_RESOURCE_KEY)) {
                 fromGooglePayJSON(inputJson)
@@ -81,21 +81,23 @@ data class GooglePayCardNonce internal constructor(
 
         @Throws(JSONException::class)
         private fun fromGooglePayJSON(inputJson: JSONObject): GooglePayCardNonce {
-            val tokenPayload = JSONObject(
-                inputJson
-                    .getJSONObject("paymentMethodData")
-                    .getJSONObject("tokenizationData")
-                    .getString("token")
-            )
+            val tokenPayload =
+                JSONObject(
+                    inputJson
+                        .getJSONObject("paymentMethodData")
+                        .getJSONObject("tokenizationData")
+                        .getString("token"),
+                )
 
             val androidPayCardObject = tokenPayload.getJSONArray(API_RESOURCE_KEY).getJSONObject(0)
             val nonce = androidPayCardObject.getString(PAYMENT_METHOD_NONCE_KEY)
             val isDefault = androidPayCardObject.optBoolean(PAYMENT_METHOD_DEFAULT_KEY, false)
 
             val details = androidPayCardObject.getJSONObject(CARD_DETAILS_KEY)
-            val info = inputJson
-                .getJSONObject("paymentMethodData")
-                .getJSONObject("info")
+            val info =
+                inputJson
+                    .getJSONObject("paymentMethodData")
+                    .getJSONObject("info")
 
             val cardNetwork = info.getString(CARD_NETWORK_KEY)
 
@@ -153,7 +155,8 @@ data class GooglePayCardNonce internal constructor(
         }
 
         private fun formatExtendedAddress(address: JSONObject?): String {
-            val extendedAddress = """
+            val extendedAddress =
+                """
                 ${Json.optString(address, "address2", "")}
                 ${Json.optString(address, "address3", "")}
                 ${Json.optString(address, "address4", "")}

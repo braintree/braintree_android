@@ -1,7 +1,6 @@
 package com.braintreepayments.api.googlepay
 
 internal object GooglePayAnalytics {
-
     // Payment Request Events
 
     const val PAYMENT_REQUEST_STARTED = "google-pay:payment-request:started"

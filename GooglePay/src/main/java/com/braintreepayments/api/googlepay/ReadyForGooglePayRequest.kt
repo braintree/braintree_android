@@ -8,5 +8,5 @@ package com.braintreepayments.api.googlepay
  * ready to pay with Google Pay
  */
 data class ReadyForGooglePayRequest(
-    var isExistingPaymentMethodRequired: Boolean = false
+    var isExistingPaymentMethodRequired: Boolean = false,
 )

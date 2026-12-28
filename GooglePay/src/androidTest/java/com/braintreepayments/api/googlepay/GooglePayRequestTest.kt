@@ -14,48 +14,50 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class GooglePayRequestTest {
-
     @Suppress("LongMethod")
     @Test
     fun parcels_withAllFieldsPopulated() {
-        val displayItems = mutableListOf(
-            GooglePayDisplayItem(
-                label = "Subtotal",
-                type = GooglePayDisplayItemType.SUBTOTAL,
-                price = "9.99",
-                status = GooglePayDisplayItemStatus.FINAL
-            ),
-            GooglePayDisplayItem(
-                label = "Tax",
-                type = GooglePayDisplayItemType.TAX,
-                price = "1.01",
-                status = GooglePayDisplayItemStatus.PENDING
+        val displayItems =
+            mutableListOf(
+                GooglePayDisplayItem(
+                    label = "Subtotal",
+                    type = GooglePayDisplayItemType.SUBTOTAL,
+                    price = "9.99",
+                    status = GooglePayDisplayItemStatus.FINAL,
+                ),
+                GooglePayDisplayItem(
+                    label = "Tax",
+                    type = GooglePayDisplayItemType.TAX,
+                    price = "1.01",
+                    status = GooglePayDisplayItemStatus.PENDING,
+                ),
             )
-        )
 
-        val request = GooglePayRequest(
-            currencyCode = "USD",
-            totalPrice = "11.00",
-            totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
-            isEmailRequired = true,
-            isPhoneNumberRequired = true,
-            isBillingAddressRequired = true,
-            billingAddressFormat = GooglePayBillingAddressFormat.FULL,
-            isShippingAddressRequired = true,
-            shippingAddressParameters = GooglePayShippingAddressParameters(
-                allowedCountryCodes = listOf("US", "CA"),
-                isPhoneNumberRequired = true
-            ),
-            allowPrepaidCards = true,
-            isPayPalEnabled = false,
-            googleMerchantName = "Test Merchant",
-            countryCode = "US",
-            totalPriceLabel = "Total",
-            allowCreditCards = false,
-            displayItems = displayItems,
-            checkoutOption = GooglePayCheckoutOption.COMPLETE_IMMEDIATE_PURCHASE,
-            transactionId = "transaction-id-123"
-        )
+        val request =
+            GooglePayRequest(
+                currencyCode = "USD",
+                totalPrice = "11.00",
+                totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
+                isEmailRequired = true,
+                isPhoneNumberRequired = true,
+                isBillingAddressRequired = true,
+                billingAddressFormat = GooglePayBillingAddressFormat.FULL,
+                isShippingAddressRequired = true,
+                shippingAddressParameters =
+                    GooglePayShippingAddressParameters(
+                        allowedCountryCodes = listOf("US", "CA"),
+                        isPhoneNumberRequired = true,
+                    ),
+                allowPrepaidCards = true,
+                isPayPalEnabled = false,
+                googleMerchantName = "Test Merchant",
+                countryCode = "US",
+                totalPriceLabel = "Total",
+                allowCreditCards = false,
+                displayItems = displayItems,
+                checkoutOption = GooglePayCheckoutOption.COMPLETE_IMMEDIATE_PURCHASE,
+                transactionId = "transaction-id-123",
+            )
         request.setEnvironment("production")
 
         val parcel = Parcel.obtain()
@@ -92,11 +94,12 @@ class GooglePayRequestTest {
 
     @Test
     fun parcels_withRequiredFieldsOnly() {
-        val request = GooglePayRequest(
-            currencyCode = "EUR",
-            totalPrice = "5.50",
-            totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_ESTIMATED
-        )
+        val request =
+            GooglePayRequest(
+                currencyCode = "EUR",
+                totalPrice = "5.50",
+                totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_ESTIMATED,
+            )
 
         val parcel = Parcel.obtain()
         request.writeToParcel(parcel, 0)
@@ -131,14 +134,16 @@ class GooglePayRequestTest {
     fun parcels_preservesCustomPaymentMethodsAndTokenizationSpecs() {
         val request = GooglePayRequest("USD", "1.00", GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL)
 
-        val cardParams = JSONObject()
-            .put("allowedAuthMethods", JSONArray().put("PAN_ONLY"))
-            .put("allowedCardNetworks", JSONArray().put("VISA"))
+        val cardParams =
+            JSONObject()
+                .put("allowedAuthMethods", JSONArray().put("PAN_ONLY"))
+                .put("allowedCardNetworks", JSONArray().put("VISA"))
         request.setAllowedPaymentMethod("CARD", cardParams)
 
-        val tokenSpec = JSONObject()
-            .put("type", "PAYMENT_GATEWAY")
-            .put("parameters", JSONObject().put("gateway", "braintree"))
+        val tokenSpec =
+            JSONObject()
+                .put("type", "PAYMENT_GATEWAY")
+                .put("parameters", JSONObject().put("gateway", "braintree"))
         request.setTokenizationSpecificationForType("CARD", tokenSpec)
 
         request.setAllowedAuthMethods("CARD", JSONArray().put("PAN_ONLY").put("CRYPTOGRAM_3DS"))
@@ -160,14 +165,15 @@ class GooglePayRequestTest {
 
     @Test
     fun toJson_producesCorrectTransactionInfo() {
-        val request = GooglePayRequest(
-            currencyCode = "USD",
-            totalPrice = "25.00",
-            totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
-            countryCode = "US",
-            totalPriceLabel = "Order Total",
-            checkoutOption = GooglePayCheckoutOption.COMPLETE_IMMEDIATE_PURCHASE
-        )
+        val request =
+            GooglePayRequest(
+                currencyCode = "USD",
+                totalPrice = "25.00",
+                totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
+                countryCode = "US",
+                totalPriceLabel = "Order Total",
+                checkoutOption = GooglePayCheckoutOption.COMPLETE_IMMEDIATE_PURCHASE,
+            )
         request.setEnvironment("sandbox")
 
         val json = JSONObject(request.toJson())
@@ -187,26 +193,28 @@ class GooglePayRequestTest {
 
     @Test
     fun toJson_includesDisplayItems() {
-        val displayItems = mutableListOf(
-            GooglePayDisplayItem(
-                label = "Subtotal",
-                type = GooglePayDisplayItemType.SUBTOTAL,
-                price = "10.00"
-            ),
-            GooglePayDisplayItem(
-                label = "Shipping",
-                type = GooglePayDisplayItemType.SHIPPING_OPTION,
-                price = "5.00",
-                status = GooglePayDisplayItemStatus.PENDING
+        val displayItems =
+            mutableListOf(
+                GooglePayDisplayItem(
+                    label = "Subtotal",
+                    type = GooglePayDisplayItemType.SUBTOTAL,
+                    price = "10.00",
+                ),
+                GooglePayDisplayItem(
+                    label = "Shipping",
+                    type = GooglePayDisplayItemType.SHIPPING_OPTION,
+                    price = "5.00",
+                    status = GooglePayDisplayItemStatus.PENDING,
+                ),
             )
-        )
 
-        val request = GooglePayRequest(
-            currencyCode = "USD",
-            totalPrice = "15.00",
-            totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
-            displayItems = displayItems
-        )
+        val request =
+            GooglePayRequest(
+                currencyCode = "USD",
+                totalPrice = "15.00",
+                totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
+                displayItems = displayItems,
+            )
 
         val json = JSONObject(request.toJson())
         val transactionInfo = json.getJSONObject("transactionInfo")
@@ -223,16 +231,18 @@ class GooglePayRequestTest {
 
     @Test
     fun toJson_includesShippingAddressParameters() {
-        val request = GooglePayRequest(
-            currencyCode = "USD",
-            totalPrice = "1.00",
-            totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
-            isShippingAddressRequired = true,
-            shippingAddressParameters = GooglePayShippingAddressParameters(
-                allowedCountryCodes = listOf("US", "GB"),
-                isPhoneNumberRequired = true
+        val request =
+            GooglePayRequest(
+                currencyCode = "USD",
+                totalPrice = "1.00",
+                totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
+                isShippingAddressRequired = true,
+                shippingAddressParameters =
+                    GooglePayShippingAddressParameters(
+                        allowedCountryCodes = listOf("US", "GB"),
+                        isPhoneNumberRequired = true,
+                    ),
             )
-        )
 
         val json = JSONObject(request.toJson())
 
@@ -247,12 +257,13 @@ class GooglePayRequestTest {
 
     @Test
     fun toJson_includesMerchantInfo() {
-        val request = GooglePayRequest(
-            currencyCode = "USD",
-            totalPrice = "1.00",
-            totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
-            googleMerchantName = "My Merchant"
-        )
+        val request =
+            GooglePayRequest(
+                currencyCode = "USD",
+                totalPrice = "1.00",
+                totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
+                googleMerchantName = "My Merchant",
+            )
 
         val json = JSONObject(request.toJson())
         val merchantInfo = json.getJSONObject("merchantInfo")

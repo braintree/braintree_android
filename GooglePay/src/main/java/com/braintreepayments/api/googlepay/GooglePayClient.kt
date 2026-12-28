@@ -43,7 +43,7 @@ class GooglePayClient internal constructor(
     private val analyticsParamRepository: AnalyticsParamRepository = AnalyticsParamRepository.instance,
     private val merchantRepository: MerchantRepository = MerchantRepository.instance,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Main,
-    private val coroutineScope: CoroutineScope = CoroutineScope(dispatcher)
+    private val coroutineScope: CoroutineScope = CoroutineScope(dispatcher),
 ) {
     /**
      * Initializes a new [GooglePayClient] instance
@@ -54,8 +54,8 @@ class GooglePayClient internal constructor(
     constructor(context: Context, authorization: String) : this(
         BraintreeClient(
             context,
-            authorization
-        )
+            authorization,
+        ),
     )
 
     /**
@@ -68,7 +68,7 @@ class GooglePayClient internal constructor(
      */
     fun isReadyToPay(
         context: Context,
-        callback: GooglePayIsReadyToPayCallback
+        callback: GooglePayIsReadyToPayCallback,
     ) {
         isReadyToPay(context, null, callback)
     }
@@ -88,7 +88,7 @@ class GooglePayClient internal constructor(
     fun isReadyToPay(
         context: Context,
         request: ReadyForGooglePayRequest?,
-        callback: GooglePayIsReadyToPayCallback
+        callback: GooglePayIsReadyToPayCallback,
     ) {
         coroutineScope.launch {
             val result = isReadyToPay(context, request)
@@ -107,8 +107,11 @@ class GooglePayClient internal constructor(
      * @param request  [ReadyForGooglePayRequest]
      * @return [GooglePayReadinessResult]
      */
-    suspend fun isReadyToPay(context: Context, request: ReadyForGooglePayRequest?): GooglePayReadinessResult {
-        return try {
+    suspend fun isReadyToPay(
+        context: Context,
+        request: ReadyForGooglePayRequest?,
+    ): GooglePayReadinessResult =
+        try {
             verifyGoogleWalletOnClasspath()
             val configuration = braintreeClient.getConfiguration()
             if (!configuration.isGooglePayEnabled) {
@@ -120,21 +123,23 @@ class GooglePayClient internal constructor(
                     json.put("apiVersion", 2).put("apiVersionMinor", 0).put(
                         "allowedPaymentMethods",
                         JSONArray().put(
-                            JSONObject().put("type", "CARD")
+                            JSONObject()
+                                .put("type", "CARD")
                                 .put(
-                                    "parameters", JSONObject().put(
-                                        "allowedAuthMethods",
-                                        JSONArray().put("PAN_ONLY").put("CRYPTOGRAM_3DS")
-                                    )
-                                        .put("allowedCardNetworks", allowedCardNetworks)
-                                )
-                        )
+                                    "parameters",
+                                    JSONObject()
+                                        .put(
+                                            "allowedAuthMethods",
+                                            JSONArray().put("PAN_ONLY").put("CRYPTOGRAM_3DS"),
+                                        ).put("allowedCardNetworks", allowedCardNetworks),
+                                ),
+                        ),
                     )
 
                     if (request != null) {
                         json.put(
                             "existingPaymentMethodRequired",
-                            request.isExistingPaymentMethodRequired
+                            request.isExistingPaymentMethodRequired,
                         )
                     }
                 } catch (_: JSONException) {
@@ -143,19 +148,18 @@ class GooglePayClient internal constructor(
                 internalGooglePayClient.isReadyToPay(
                     context,
                     configuration,
-                    readyToPayRequest
+                    readyToPayRequest,
                 )
             }
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             NotReadyToPay(e)
         }
-    }
 
     @Throws(
         LinkageError::class,
         ExceptionInInitializerError::class,
-        ClassNotFoundException::class
+        ClassNotFoundException::class,
     )
     private fun verifyGoogleWalletOnClasspath() {
         Class.forName(PaymentsClient::class.java.name)
@@ -175,9 +179,7 @@ class GooglePayClient internal constructor(
      *
      * @param callback [GooglePayGetTokenizationParametersCallback]
      */
-    fun getTokenizationParameters(
-        callback: GooglePayGetTokenizationParametersCallback
-    ) {
+    fun getTokenizationParameters(callback: GooglePayGetTokenizationParametersCallback) {
         coroutineScope.launch {
             val result = getTokenizationParameters()
             callback.onTokenizationParametersResult(result)
@@ -198,18 +200,17 @@ class GooglePayClient internal constructor(
      *
      * @return [GooglePayTokenizationParameters]
      */
-    suspend fun getTokenizationParameters(): GooglePayTokenizationParameters {
-        return try {
+    suspend fun getTokenizationParameters(): GooglePayTokenizationParameters =
+        try {
             val configuration = braintreeClient.getConfiguration()
             GooglePayTokenizationParameters.Success(
                 getTokenizationParameters(configuration, merchantRepository.authorization),
-                getAllowedCardNetworks(configuration)
+                getAllowedCardNetworks(configuration),
             )
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             GooglePayTokenizationParameters.Failure(e)
         }
-    }
 
     /**
      * Start the Google Pay payment flow. This will return [GooglePayPaymentAuthRequestParams] that are
@@ -221,19 +222,21 @@ class GooglePayClient internal constructor(
      */
     fun createPaymentAuthRequest(
         request: GooglePayRequest,
-        callback: GooglePayPaymentAuthRequestCallback
+        callback: GooglePayPaymentAuthRequestCallback,
     ) {
         coroutineScope.launch {
             val result = createPaymentAuthRequest(request)
             when (result) {
-                is GooglePayPaymentAuthRequest.ReadyToLaunch -> callbackPaymentRequestSuccess(
-                    result,
-                    callback
-                )
-                is GooglePayPaymentAuthRequest.Failure -> callbackPaymentRequestFailure(
-                    result,
-                    callback
-                )
+                is GooglePayPaymentAuthRequest.ReadyToLaunch ->
+                    callbackPaymentRequestSuccess(
+                        result,
+                        callback,
+                    )
+                is GooglePayPaymentAuthRequest.Failure ->
+                    callbackPaymentRequestFailure(
+                        result,
+                        callback,
+                    )
             }
         }
     }
@@ -261,7 +264,7 @@ class GooglePayClient internal constructor(
                 val params =
                     GooglePayPaymentAuthRequestParams(
                         getGooglePayEnvironment(configuration),
-                        paymentDataRequest
+                        paymentDataRequest,
                     )
 
                 return GooglePayPaymentAuthRequest.ReadyToLaunch(params)
@@ -269,8 +272,8 @@ class GooglePayClient internal constructor(
                 return GooglePayPaymentAuthRequest.Failure(
                     BraintreeException(
                         "Google Pay is not enabled for your Braintree account, " +
-                                "or Google Play Services are not configured correctly."
-                    )
+                            "or Google Play Services are not configured correctly.",
+                    ),
                 )
             }
         } catch (configError: Exception) {
@@ -289,7 +292,7 @@ class GooglePayClient internal constructor(
      */
     fun tokenize(
         paymentData: PaymentData,
-        callback: GooglePayTokenizeCallback
+        callback: GooglePayTokenizeCallback,
     ) {
         val result = tokenize(paymentData)
         when (result) {
@@ -300,15 +303,17 @@ class GooglePayClient internal constructor(
     }
 
     @SuppressWarnings("TooGenericExceptionCaught")
-    private fun tokenize(paymentData: PaymentData): GooglePayResult {
-        return try {
+    private fun tokenize(paymentData: PaymentData): GooglePayResult =
+        try {
             val result = JSONObject(paymentData.toJson())
             GooglePayResult.Success(fromJSON(result))
         } catch (_: JSONException) {
             try {
                 val token =
-                    JSONObject(paymentData.toJson()).getJSONObject("paymentMethodData")
-                        .getJSONObject("tokenizationData").getString("token")
+                    JSONObject(paymentData.toJson())
+                        .getJSONObject("paymentMethodData")
+                        .getJSONObject("tokenizationData")
+                        .getString("token")
                 GooglePayResult.Failure(fromJson(token))
             } catch (e: Exception) {
                 GooglePayResult.Failure(e)
@@ -316,14 +321,15 @@ class GooglePayClient internal constructor(
         } catch (_: NullPointerException) {
             try {
                 val token =
-                    JSONObject(paymentData.toJson()).getJSONObject("paymentMethodData")
-                        .getJSONObject("tokenizationData").getString("token")
+                    JSONObject(paymentData.toJson())
+                        .getJSONObject("paymentMethodData")
+                        .getJSONObject("tokenizationData")
+                        .getString("token")
                 GooglePayResult.Failure(fromJson(token))
             } catch (e: Exception) {
                 GooglePayResult.Failure(e)
             }
         }
-    }
 
     /**
      * After a user successfully authorizes Google Pay payment via
@@ -336,7 +342,7 @@ class GooglePayClient internal constructor(
      */
     fun tokenize(
         paymentAuthResult: GooglePayPaymentAuthResult,
-        callback: GooglePayTokenizeCallback
+        callback: GooglePayTokenizeCallback,
     ) {
         val result = tokenize(paymentAuthResult)
         when (result) {
@@ -361,35 +367,38 @@ class GooglePayClient internal constructor(
         }
     }
 
-    private fun getGooglePayEnvironment(configuration: Configuration): Int {
-        return if ("production" == configuration.googlePayEnvironment) {
+    private fun getGooglePayEnvironment(configuration: Configuration): Int =
+        if ("production" == configuration.googlePayEnvironment) {
             WalletConstants.ENVIRONMENT_PRODUCTION
         } else {
             WalletConstants.ENVIRONMENT_TEST
         }
-    }
 
     @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
     fun getTokenizationParameters(
         configuration: Configuration,
-        authorization: Authorization
+        authorization: Authorization,
     ): PaymentMethodTokenizationParameters {
-
         val metadata =
-            MetadataBuilder().integration(merchantRepository.integrationType)
-                .sessionId(analyticsParamRepository.sessionId).version().build()
+            MetadataBuilder()
+                .integration(merchantRepository.integrationType)
+                .sessionId(analyticsParamRepository.sessionId)
+                .version()
+                .build()
 
-        val version = try {
-            metadata.getString("version")
-        } catch (_: JSONException) {
-            com.braintreepayments.api.core.BuildConfig.VERSION_NAME
-        }
+        val version =
+            try {
+                metadata.getString("version")
+            } catch (_: JSONException) {
+                com.braintreepayments.api.core.BuildConfig.VERSION_NAME
+            }
 
         val parameters =
-            PaymentMethodTokenizationParameters.newBuilder().setPaymentMethodTokenizationType(
-                WalletConstants.PAYMENT_METHOD_TOKENIZATION_TYPE_PAYMENT_GATEWAY
-            )
-                .addParameter("gateway", "braintree")
+            PaymentMethodTokenizationParameters
+                .newBuilder()
+                .setPaymentMethodTokenizationType(
+                    WalletConstants.PAYMENT_METHOD_TOKENIZATION_TYPE_PAYMENT_GATEWAY,
+                ).addParameter("gateway", "braintree")
                 .addParameter("braintree:merchantId", configuration.merchantId)
                 .addParameter("braintree:apiVersion", "v1")
                 .addParameter("braintree:sdkVersion", version)
@@ -445,7 +454,7 @@ class GooglePayClient internal constructor(
 
     private fun buildCardPaymentMethodParameters(
         configuration: Configuration,
-        request: GooglePayRequest
+        request: GooglePayRequest,
     ): JSONObject {
         val defaultParameters = JSONObject()
 
@@ -456,34 +465,35 @@ class GooglePayClient internal constructor(
                 request.getAllowedAuthMethodsForType(CARD_PAYMENT_TYPE)?.let { jsonArray ->
                     request.setAllowedAuthMethods(
                         CARD_PAYMENT_TYPE,
-                        jsonArray
+                        jsonArray,
                     )
                 } ?: run {
                     request.setAllowedAuthMethods(
                         CARD_PAYMENT_TYPE,
-                        JSONArray().put("PAN_ONLY").put("CRYPTOGRAM_3DS")
+                        JSONArray().put("PAN_ONLY").put("CRYPTOGRAM_3DS"),
                     )
                 }
 
                 request.setAllowedCardNetworks(CARD_PAYMENT_TYPE, cardNetworkStrings)
             }
 
-            defaultParameters.put("billingAddressRequired", request.isBillingAddressRequired)
+            defaultParameters
+                .put("billingAddressRequired", request.isBillingAddressRequired)
                 .put("allowPrepaidCards", request.allowPrepaidCards)
                 .put(
                     "allowedAuthMethods",
-                    request.getAllowedAuthMethodsForType(CARD_PAYMENT_TYPE)
-                )
-                .put(
+                    request.getAllowedAuthMethodsForType(CARD_PAYMENT_TYPE),
+                ).put(
                     "allowedCardNetworks",
-                    request.getAllowedCardNetworksForType(CARD_PAYMENT_TYPE)
+                    request.getAllowedCardNetworksForType(CARD_PAYMENT_TYPE),
                 )
 
             if (request.isBillingAddressRequired) {
                 defaultParameters.put(
                     "billingAddressParameters",
-                    JSONObject().put("format", request.billingAddressFormat)
-                        .put("phoneNumberRequired", request.isPhoneNumberRequired)
+                    JSONObject()
+                        .put("format", request.billingAddressFormat)
+                        .put("phoneNumberRequired", request.isPhoneNumberRequired),
                 )
             }
         } catch (_: JSONException) {
@@ -495,17 +505,20 @@ class GooglePayClient internal constructor(
         val defaultParameters = JSONObject()
 
         try {
-            val purchaseContext = JSONObject().put(
-                "purchase_units", JSONArray().put(
-                    JSONObject().put(
-                        "payee", JSONObject().put(
-                            "client_id",
-                            configuration.googlePayPayPalClientId
-                        )
-                    )
-                        .put("recurring_payment", "true")
+            val purchaseContext =
+                JSONObject().put(
+                    "purchase_units",
+                    JSONArray().put(
+                        JSONObject()
+                            .put(
+                                "payee",
+                                JSONObject().put(
+                                    "client_id",
+                                    configuration.googlePayPayPalClientId,
+                                ),
+                            ).put("recurring_payment", "true"),
+                    ),
                 )
-            )
 
             defaultParameters.put("purchase_context", purchaseContext)
         } catch (_: JSONException) {
@@ -516,22 +529,27 @@ class GooglePayClient internal constructor(
 
     private fun buildCardTokenizationSpecification(
         configuration: Configuration,
-        authorization: Authorization
+        authorization: Authorization,
     ): JSONObject {
         val cardJson = JSONObject()
         val parameters = JSONObject()
         val googlePayVersion = BuildConfig.VERSION_NAME
 
         try {
-            parameters.put("gateway", "braintree").put("braintree:apiVersion", "v1")
+            parameters
+                .put("gateway", "braintree")
+                .put("braintree:apiVersion", "v1")
                 .put("braintree:sdkVersion", googlePayVersion)
                 .put("braintree:merchantId", configuration.merchantId)
                 .put(
-                    "braintree:metadata", JSONObject().put("source", "client")
+                    "braintree:metadata",
+                    JSONObject()
+                        .put("source", "client")
                         .put("integration", merchantRepository.integrationType)
                         .put("sessionId", analyticsParamRepository.sessionId)
                         .put("version", googlePayVersion)
-                        .put("platform", "android").toString()
+                        .put("platform", "android")
+                        .toString(),
                 )
 
             if (authorization is TokenizationKey) {
@@ -559,20 +577,24 @@ class GooglePayClient internal constructor(
         try {
             json.put("type", "PAYMENT_GATEWAY").put(
                 "parameters",
-                JSONObject().put("gateway", "braintree").put("braintree:apiVersion", "v1")
+                JSONObject()
+                    .put("gateway", "braintree")
+                    .put("braintree:apiVersion", "v1")
                     .put("braintree:sdkVersion", googlePayVersion)
                     .put("braintree:merchantId", configuration.merchantId)
                     .put(
                         "braintree:paypalClientId",
-                        configuration.googlePayPayPalClientId
-                    )
-                    .put(
-                        "braintree:metadata", JSONObject().put("source", "client")
+                        configuration.googlePayPayPalClientId,
+                    ).put(
+                        "braintree:metadata",
+                        JSONObject()
+                            .put("source", "client")
                             .put("integration", merchantRepository.integrationType)
                             .put("sessionId", analyticsParamRepository.sessionId)
                             .put("version", googlePayVersion)
-                            .put("platform", "android").toString()
-                    )
+                            .put("platform", "android")
+                            .toString(),
+                    ),
             )
         } catch (_: JSONException) {
         }
@@ -583,37 +605,38 @@ class GooglePayClient internal constructor(
     private fun setGooglePayRequestDefaults(
         configuration: Configuration,
         authorization: Authorization,
-        request: GooglePayRequest
+        request: GooglePayRequest,
     ) {
         if (request.getAllowedPaymentMethod(CARD_PAYMENT_TYPE) == null) {
             request.setAllowedPaymentMethod(
                 CARD_PAYMENT_TYPE,
-                buildCardPaymentMethodParameters(configuration, request)
+                buildCardPaymentMethodParameters(configuration, request),
             )
         }
 
         if (request.getTokenizationSpecificationForType(CARD_PAYMENT_TYPE) == null) {
             request.setTokenizationSpecificationForType(
                 "CARD",
-                buildCardTokenizationSpecification(configuration, authorization)
+                buildCardTokenizationSpecification(configuration, authorization),
             )
         }
 
-        val googlePayCanProcessPayPal = request.isPayPalEnabled &&
-            !TextUtils.isEmpty(configuration.googlePayPayPalClientId)
+        val googlePayCanProcessPayPal =
+            request.isPayPalEnabled &&
+                !TextUtils.isEmpty(configuration.googlePayPayPalClientId)
 
         if (googlePayCanProcessPayPal) {
             if (request.getAllowedPaymentMethod("PAYPAL") == null) {
                 request.setAllowedPaymentMethod(
                     PAYPAL_PAYMENT_TYPE,
-                    buildPayPalPaymentMethodParameters(configuration)
+                    buildPayPalPaymentMethodParameters(configuration),
                 )
             }
 
             if (request.getTokenizationSpecificationForType(PAYPAL_PAYMENT_TYPE) == null) {
                 request.setTokenizationSpecificationForType(
                     "PAYPAL",
-                    buildPayPalTokenizationSpecification(configuration)
+                    buildPayPalTokenizationSpecification(configuration),
                 )
             }
         }
@@ -623,7 +646,7 @@ class GooglePayClient internal constructor(
 
     private fun callbackPaymentRequestSuccess(
         request: GooglePayPaymentAuthRequest.ReadyToLaunch,
-        callback: GooglePayPaymentAuthRequestCallback
+        callback: GooglePayPaymentAuthRequestCallback,
     ) {
         callback.onGooglePayPaymentAuthRequest(request)
         braintreeClient.sendAnalyticsEvent(GooglePayAnalytics.PAYMENT_REQUEST_SUCCEEDED)
@@ -631,18 +654,18 @@ class GooglePayClient internal constructor(
 
     private fun callbackPaymentRequestFailure(
         request: GooglePayPaymentAuthRequest.Failure,
-        callback: GooglePayPaymentAuthRequestCallback
+        callback: GooglePayPaymentAuthRequestCallback,
     ) {
         callback.onGooglePayPaymentAuthRequest(request)
         braintreeClient.sendAnalyticsEvent(
             GooglePayAnalytics.PAYMENT_REQUEST_FAILED,
-            AnalyticsEventParams(errorDescription = request.error.message)
+            AnalyticsEventParams(errorDescription = request.error.message),
         )
     }
 
     private fun callbackTokenizeSuccess(
         result: GooglePayResult.Success,
-        callback: GooglePayTokenizeCallback
+        callback: GooglePayTokenizeCallback,
     ) {
         callback.onGooglePayResult(result)
         braintreeClient.sendAnalyticsEvent(GooglePayAnalytics.TOKENIZE_SUCCEEDED)
@@ -655,12 +678,12 @@ class GooglePayClient internal constructor(
 
     private fun callbackTokenizeFailure(
         result: GooglePayResult.Failure,
-        callback: GooglePayTokenizeCallback
+        callback: GooglePayTokenizeCallback,
     ) {
         callback.onGooglePayResult(result)
         braintreeClient.sendAnalyticsEvent(
             GooglePayAnalytics.TOKENIZE_FAILED,
-            AnalyticsEventParams(errorDescription = result.error.message)
+            AnalyticsEventParams(errorDescription = result.error.message),
         )
     }
 

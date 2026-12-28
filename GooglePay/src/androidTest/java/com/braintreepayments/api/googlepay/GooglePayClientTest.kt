@@ -23,7 +23,6 @@ import java.util.concurrent.CountDownLatch
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class GooglePayClientTest {
-
     private lateinit var context: Context
     private lateinit var sut: GooglePayClient
 
@@ -49,11 +48,11 @@ class GooglePayClientTest {
             assertEquals("v1", params.parameters.getString("braintree:apiVersion"))
             assertEquals(
                 "google-auth-fingerprint",
-                params.parameters.getString("braintree:authorizationFingerprint")
+                params.parameters.getString("braintree:authorizationFingerprint"),
             )
             assertEquals(
                 Fixtures.TOKENIZATION_KEY,
-                params.parameters.getString("braintree:clientKey")
+                params.parameters.getString("braintree:clientKey"),
             )
             countDownLatch.countDown()
         }
@@ -82,11 +81,12 @@ class GooglePayClientTest {
 
     @Test(timeout = 10000)
     fun createPaymentAuthRequest_whenGooglePayEnabled_returnsReadyToLaunch() {
-        val request = GooglePayRequest(
-            currencyCode = "USD",
-            totalPrice = "1.00",
-            totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL
-        )
+        val request =
+            GooglePayRequest(
+                currencyCode = "USD",
+                totalPrice = "1.00",
+                totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
+            )
 
         val countDownLatch = CountDownLatch(1)
 
@@ -108,11 +108,12 @@ class GooglePayClientTest {
         val configuration = Configuration.fromJson(Fixtures.CONFIGURATION_WITH_GOOGLE_PAY_PRODUCTION)
         SharedPreferencesHelper.overrideConfigurationCache(context, authorization, configuration)
 
-        val request = GooglePayRequest(
-            currencyCode = "USD",
-            totalPrice = "1.00",
-            totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL
-        )
+        val request =
+            GooglePayRequest(
+                currencyCode = "USD",
+                totalPrice = "1.00",
+                totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
+            )
 
         val countDownLatch = CountDownLatch(1)
 
@@ -121,7 +122,7 @@ class GooglePayClientTest {
             val readyToLaunch = result as GooglePayPaymentAuthRequest.ReadyToLaunch
             assertEquals(
                 WalletConstants.ENVIRONMENT_PRODUCTION,
-                readyToLaunch.requestParams.googlePayEnvironment
+                readyToLaunch.requestParams.googlePayEnvironment,
             )
             countDownLatch.countDown()
         }
@@ -135,11 +136,12 @@ class GooglePayClientTest {
         val configuration = Configuration.fromJson(Fixtures.CONFIGURATION_WITHOUT_GOOGLE_PAY)
         SharedPreferencesHelper.overrideConfigurationCache(context, authorization, configuration)
 
-        val request = GooglePayRequest(
-            currencyCode = "USD",
-            totalPrice = "1.00",
-            totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL
-        )
+        val request =
+            GooglePayRequest(
+                currencyCode = "USD",
+                totalPrice = "1.00",
+                totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
+            )
 
         val countDownLatch = CountDownLatch(1)
 
@@ -156,14 +158,15 @@ class GooglePayClientTest {
 
     @Test(timeout = 10000)
     fun createPaymentAuthRequest_includesAllowedPaymentMethods() {
-        val request = GooglePayRequest(
-            currencyCode = "USD",
-            totalPrice = "10.00",
-            totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
-            isBillingAddressRequired = true,
-            billingAddressFormat = GooglePayBillingAddressFormat.FULL,
-            isEmailRequired = true
-        )
+        val request =
+            GooglePayRequest(
+                currencyCode = "USD",
+                totalPrice = "10.00",
+                totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
+                isBillingAddressRequired = true,
+                billingAddressFormat = GooglePayBillingAddressFormat.FULL,
+                isEmailRequired = true,
+            )
 
         val countDownLatch = CountDownLatch(1)
 
@@ -175,8 +178,10 @@ class GooglePayClientTest {
 
             assertTrue(paymentDataRequestJson.getBoolean("emailRequired"))
 
-            val allowedPaymentMethods = paymentDataRequestJson.getJSONArray("allowedPaymentMethods")
-                .toJsonObjectList()
+            val allowedPaymentMethods =
+                paymentDataRequestJson
+                    .getJSONArray("allowedPaymentMethods")
+                    .toJsonObjectList()
             assertTrue(allowedPaymentMethods.isNotEmpty())
 
             val card = allowedPaymentMethods.first { it.getString("type") == "CARD" }
@@ -190,12 +195,13 @@ class GooglePayClientTest {
 
     @Test(timeout = 10000)
     fun createPaymentAuthRequest_includesPayPalWhenEnabled() {
-        val request = GooglePayRequest(
-            currencyCode = "USD",
-            totalPrice = "1.00",
-            totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
-            isPayPalEnabled = true
-        )
+        val request =
+            GooglePayRequest(
+                currencyCode = "USD",
+                totalPrice = "1.00",
+                totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
+                isPayPalEnabled = true,
+            )
 
         val countDownLatch = CountDownLatch(1)
 
@@ -204,8 +210,10 @@ class GooglePayClientTest {
             val readyToLaunch = result as GooglePayPaymentAuthRequest.ReadyToLaunch
             val paymentDataRequestJson =
                 JSONObject(readyToLaunch.requestParams.paymentDataRequest.toJson())
-            val methods = paymentDataRequestJson.getJSONArray("allowedPaymentMethods")
-                .toJsonObjectList()
+            val methods =
+                paymentDataRequestJson
+                    .getJSONArray("allowedPaymentMethods")
+                    .toJsonObjectList()
 
             assertTrue(methods.any { it.getString("type") == "PAYPAL" })
 
@@ -217,12 +225,13 @@ class GooglePayClientTest {
 
     @Test(timeout = 10000)
     fun createPaymentAuthRequest_excludesPayPalWhenDisabled() {
-        val request = GooglePayRequest(
-            currencyCode = "USD",
-            totalPrice = "1.00",
-            totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
-            isPayPalEnabled = false
-        )
+        val request =
+            GooglePayRequest(
+                currencyCode = "USD",
+                totalPrice = "1.00",
+                totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
+                isPayPalEnabled = false,
+            )
 
         val countDownLatch = CountDownLatch(1)
 
@@ -231,8 +240,10 @@ class GooglePayClientTest {
             val readyToLaunch = result as GooglePayPaymentAuthRequest.ReadyToLaunch
             val paymentDataRequestJson =
                 JSONObject(readyToLaunch.requestParams.paymentDataRequest.toJson())
-            val methods = paymentDataRequestJson.getJSONArray("allowedPaymentMethods")
-                .toJsonObjectList()
+            val methods =
+                paymentDataRequestJson
+                    .getJSONArray("allowedPaymentMethods")
+                    .toJsonObjectList()
 
             assertTrue(methods.none { it.getString("type") == "PAYPAL" })
 
@@ -244,14 +255,15 @@ class GooglePayClientTest {
 
     @Test(timeout = 10000)
     fun createPaymentAuthRequest_includesTransactionInfo() {
-        val request = GooglePayRequest(
-            currencyCode = "EUR",
-            totalPrice = "25.50",
-            totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_ESTIMATED,
-            countryCode = "DE",
-            googleMerchantName = "Test Merchant",
-            transactionId = "transaction-id-123"
-        )
+        val request =
+            GooglePayRequest(
+                currencyCode = "EUR",
+                totalPrice = "25.50",
+                totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_ESTIMATED,
+                countryCode = "DE",
+                googleMerchantName = "Test Merchant",
+                transactionId = "transaction-id-123",
+            )
 
         val countDownLatch = CountDownLatch(1)
 
@@ -320,10 +332,11 @@ class GooglePayClientTest {
 
     @Test
     fun tokenize_withUserCanceledError_returnsCancel() {
-        val paymentAuthResult = GooglePayPaymentAuthResult(
-            paymentData = null,
-            error = UserCanceledException("User canceled Google Pay.")
-        )
+        val paymentAuthResult =
+            GooglePayPaymentAuthResult(
+                paymentData = null,
+                error = UserCanceledException("User canceled Google Pay."),
+            )
 
         val countDownLatch = CountDownLatch(1)
 
@@ -338,10 +351,11 @@ class GooglePayClientTest {
     @Test
     fun tokenize_withError_returnsFailure() {
         val error = Exception("Something went wrong")
-        val paymentAuthResult = GooglePayPaymentAuthResult(
-            paymentData = null,
-            error = error
-        )
+        val paymentAuthResult =
+            GooglePayPaymentAuthResult(
+                paymentData = null,
+                error = error,
+            )
 
         val countDownLatch = CountDownLatch(1)
 
@@ -355,6 +369,5 @@ class GooglePayClientTest {
         countDownLatch.await()
     }
 
-    private fun JSONArray.toJsonObjectList(): List<JSONObject> =
-        (0 until length()).map { getJSONObject(it) }
+    private fun JSONArray.toJsonObjectList(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
 }
