@@ -36,11 +36,15 @@ class VenmoLauncherUnitTest {
     private lateinit var sut: VenmoLauncher
 
     private val appSwitchUrl = Uri.parse("http://example.com")
+    private val launchContextId = "launch-context-id"
+    private val returnContextId = "return-context-id"
 
     @BeforeEach
     fun setup() {
         every { paymentAuthRequestParams.browserSwitchOptions } returns options
         every { venmoRepository.venmoUrl } returns appSwitchUrl
+        every { options.url } returns Uri.parse("https://venmo.com/go/checkout?resource_id=$launchContextId")
+        every { intent.data } returns Uri.parse("https://example.com/success?resource_id=$returnContextId")
 
         sut = VenmoLauncher(browserSwitchClient, venmoRepository, lazy { analyticsClient })
     }
@@ -52,7 +56,10 @@ class VenmoLauncherUnitTest {
         verify {
             analyticsClient.sendEvent(
                 eventName = VenmoAnalytics.APP_SWITCH_STARTED,
-                analyticsEventParams = AnalyticsEventParams(appSwitchUrl = appSwitchUrl.toString())
+                analyticsEventParams = AnalyticsEventParams(
+                    contextId = launchContextId,
+                    appSwitchUrl = appSwitchUrl.toString()
+                )
             )
         }
     }
@@ -81,7 +88,10 @@ class VenmoLauncherUnitTest {
         verify {
             analyticsClient.sendEvent(
                 eventName = VenmoAnalytics.APP_SWITCH_SUCCEEDED,
-                analyticsEventParams = AnalyticsEventParams(appSwitchUrl = appSwitchUrl.toString())
+                analyticsEventParams = AnalyticsEventParams(
+                    contextId = launchContextId,
+                    appSwitchUrl = appSwitchUrl.toString()
+                )
             )
         }
     }
@@ -111,7 +121,10 @@ class VenmoLauncherUnitTest {
         verify {
             analyticsClient.sendEvent(
                 eventName = VenmoAnalytics.APP_SWITCH_FAILED,
-                analyticsEventParams = AnalyticsEventParams(appSwitchUrl = appSwitchUrl.toString())
+                analyticsEventParams = AnalyticsEventParams(
+                    contextId = launchContextId,
+                    appSwitchUrl = appSwitchUrl.toString()
+                )
             )
         }
     }
@@ -153,7 +166,10 @@ class VenmoLauncherUnitTest {
         verify {
             analyticsClient.sendEvent(
                 eventName = VenmoAnalytics.APP_SWITCH_FAILED,
-                analyticsEventParams = AnalyticsEventParams(appSwitchUrl = appSwitchUrl.toString())
+                analyticsEventParams = AnalyticsEventParams(
+                    contextId = launchContextId,
+                    appSwitchUrl = appSwitchUrl.toString()
+                )
             )
         }
     }
@@ -165,7 +181,10 @@ class VenmoLauncherUnitTest {
         verify {
             analyticsClient.sendEvent(
                 eventName = VenmoAnalytics.HANDLE_RETURN_STARTED,
-                analyticsEventParams = AnalyticsEventParams(appSwitchUrl = appSwitchUrl.toString())
+                analyticsEventParams = AnalyticsEventParams(
+                    contextId = returnContextId,
+                    appSwitchUrl = appSwitchUrl.toString()
+                )
             )
         }
     }
@@ -201,7 +220,10 @@ class VenmoLauncherUnitTest {
         verify {
             analyticsClient.sendEvent(
                 eventName = VenmoAnalytics.HANDLE_RETURN_SUCCEEDED,
-                analyticsEventParams = AnalyticsEventParams(appSwitchUrl = appSwitchUrl.toString())
+                analyticsEventParams = AnalyticsEventParams(
+                    contextId = returnContextId,
+                    appSwitchUrl = appSwitchUrl.toString()
+                )
             )
         }
     }
@@ -233,7 +255,10 @@ class VenmoLauncherUnitTest {
         verify {
             analyticsClient.sendEvent(
                 eventName = VenmoAnalytics.HANDLE_RETURN_NO_RESULT,
-                analyticsEventParams = AnalyticsEventParams(appSwitchUrl = appSwitchUrl.toString())
+                analyticsEventParams = AnalyticsEventParams(
+                    contextId = returnContextId,
+                    appSwitchUrl = appSwitchUrl.toString()
+                )
             )
         }
     }
@@ -248,6 +273,62 @@ class VenmoLauncherUnitTest {
         verify {
             analyticsClient.sendEvent(
                 eventName = VenmoAnalytics.HANDLE_RETURN_FAILED,
+                analyticsEventParams = AnalyticsEventParams(
+                    contextId = returnContextId,
+                    appSwitchUrl = appSwitchUrl.toString()
+                )
+            )
+        }
+    }
+
+    @Test
+    fun `when return url has no resource_id, contextId falls back to the venmo url`() {
+        val venmoUrl = Uri.parse("https://venmo.com/go/checkout?resource_id=$launchContextId")
+        every { venmoRepository.venmoUrl } returns venmoUrl
+        every { intent.data } returns Uri.parse("https://example.com/cancel")
+
+        sut.handleReturnToApp(VenmoPendingRequest.Started(pendingRequestString), intent)
+
+        verify {
+            analyticsClient.sendEvent(
+                eventName = VenmoAnalytics.HANDLE_RETURN_STARTED,
+                analyticsEventParams = AnalyticsEventParams(
+                    contextId = launchContextId,
+                    appSwitchUrl = venmoUrl.toString()
+                )
+            )
+        }
+    }
+
+    @Test
+    fun `when return url is malformed, contextId falls back to the venmo url`() {
+        val venmoUrl = Uri.parse("https://venmo.com/go/checkout?resource_id=$launchContextId")
+        every { venmoRepository.venmoUrl } returns venmoUrl
+        every { intent.data } returns
+            Uri.parse("com.example.braintree://x-callback-url/vzero/auth/venmo/success&resource_id=$returnContextId")
+
+        sut.handleReturnToApp(VenmoPendingRequest.Started(pendingRequestString), intent)
+
+        verify {
+            analyticsClient.sendEvent(
+                eventName = VenmoAnalytics.HANDLE_RETURN_STARTED,
+                analyticsEventParams = AnalyticsEventParams(
+                    contextId = launchContextId,
+                    appSwitchUrl = venmoUrl.toString()
+                )
+            )
+        }
+    }
+
+    @Test
+    fun `when no url has a resource_id, handle return events have no contextId`() {
+        every { intent.data } returns Uri.parse("https://example.com/cancel")
+
+        sut.handleReturnToApp(VenmoPendingRequest.Started(pendingRequestString), intent)
+
+        verify {
+            analyticsClient.sendEvent(
+                eventName = VenmoAnalytics.HANDLE_RETURN_STARTED,
                 analyticsEventParams = AnalyticsEventParams(appSwitchUrl = appSwitchUrl.toString())
             )
         }
