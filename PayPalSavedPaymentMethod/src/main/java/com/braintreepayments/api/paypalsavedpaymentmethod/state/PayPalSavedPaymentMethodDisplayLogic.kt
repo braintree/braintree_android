@@ -1,5 +1,6 @@
 package com.braintreepayments.api.paypalsavedpaymentmethod.state
 
+import android.content.Context
 import androidx.annotation.DrawableRes
 import com.braintreepayments.api.paypalsavedpaymentmethod.R
 import com.braintreepayments.api.paypalsavedpaymentmethod.model.PayPalSavedPaymentMethod
@@ -27,22 +28,34 @@ internal fun PayPalSavedPaymentMethod.spokenLastDigitsOrNull(): String? =
 
 /**
  * What screen readers read for the funding instrument chip, or `null` for states that show no chip. [brandName] is
- * "PayPal" when the logo and label are both hidden, otherwise `null`.
+ * "PayPal" when the logo and label are both hidden, otherwise `null`. [describe] builds the text when there are last
+ * digits to read or no label.
  */
 internal fun PayPalSavedPaymentMethodDisplayState.accessibilityLabel(
     brandName: String?,
-    endingIn: (label: String, spokenDigits: String) -> String
+    describe: (label: String?, spokenDigits: String?) -> String
 ): String? = when (this) {
     is PayPalSavedPaymentMethodDisplayState.Content -> {
-        val description =
-            paymentMethod.spokenLastDigitsOrNull()?.let { endingIn(paymentMethod.label, it) } ?: paymentMethod.label
+        val label = paymentMethod.label
+        val spokenDigits = paymentMethod.spokenLastDigitsOrNull()
+        val description = if (spokenDigits == null && label != null) label else describe(label, spokenDigits)
         listOfNotNull(brandName, description).joinToString(", ")
     }
-    is PayPalSavedPaymentMethodDisplayState.NoFundingInstrument -> payerEmail
+    is PayPalSavedPaymentMethodDisplayState.NoFundingInstrument ->
+        listOfNotNull(brandName, payerEmail).joinToString(", ")
+    PayPalSavedPaymentMethodDisplayState.AddCardRequired,
     PayPalSavedPaymentMethodDisplayState.Loading,
     PayPalSavedPaymentMethodDisplayState.NoNetwork,
     PayPalSavedPaymentMethodDisplayState.Error,
     PayPalSavedPaymentMethodDisplayState.Hidden -> null
+}
+
+/** Screen reader text such as "Visa, ending in 1 2 3 4", leaving out whichever part is missing. */
+internal fun Context.fundingInstrumentDescription(label: String?, spokenDigits: String?): String = when {
+    spokenDigits == null -> label ?: getString(R.string.paypal_saved_payment_method_funding_instrument_unlabeled)
+    label == null ->
+        getString(R.string.paypal_saved_payment_method_funding_instrument_ending_in_unlabeled, spokenDigits)
+    else -> getString(R.string.paypal_saved_payment_method_funding_instrument_ending_in, label, spokenDigits)
 }
 
 /** Whether the funding instrument row is shown. */
@@ -50,6 +63,12 @@ internal val PayPalSavedPaymentMethodDisplayState.showsFundingInstrumentRow: Boo
     get() = this !is PayPalSavedPaymentMethodDisplayState.NoNetwork &&
         this !is PayPalSavedPaymentMethodDisplayState.Error &&
         this !is PayPalSavedPaymentMethodDisplayState.Hidden
+
+/** Whether the chip is shown. The shimmer or the add card prompt can take its place. */
+internal val PayPalSavedPaymentMethodDisplayState.showsFundingInstrumentChip: Boolean
+    get() = showsFundingInstrumentRow &&
+        this != PayPalSavedPaymentMethodDisplayState.Loading &&
+        this != PayPalSavedPaymentMethodDisplayState.AddCardRequired
 
 /**
  * What the Pay Later row shows next to [fundingInstrumentState]; the two load as one unit. While the funding

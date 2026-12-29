@@ -17,6 +17,7 @@ import com.braintreepayments.api.paypal.PayPalResult
 import com.braintreepayments.api.paypalsavedpaymentmethod.model.PayPalCreditMessagingResult
 import com.braintreepayments.api.paypalsavedpaymentmethod.model.PayPalSavedPaymentMethodSummary
 import com.braintreepayments.api.sharedutils.Json
+import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import java.util.UUID
@@ -128,10 +129,12 @@ internal class PayPalSavedPaymentMethodClient internal constructor(
      * otherwise.
      * @param merchantAccountId Optional. A non-default merchant account to resolve the funding instrument against.
      * Applies to both fetch types and is omitted from the request when null.
-     * @return The funding instrument details to display for the buyer.
+     * @return The funding instrument details to display for the buyer, or a summary with `isAddInstrumentRequired` set
+     * when the buyer has to add a card.
      * @throws PayPalSavedPaymentMethodException if the authorization is not a client token, the identity field for
      * [fundingInstrumentType] is missing or blank, or the response is empty, is not valid JSON, or cannot be parsed.
-     * @throws BraintreeException if the GraphQL response contains errors, or the configuration can't be fetched.
+     * @throws BraintreeException if the GraphQL response contains any other error, or the configuration can't be
+     * fetched.
      * @throws java.io.IOException if the request fails.
      */
     @Suppress("ThrowsCount")
@@ -173,13 +176,17 @@ internal class PayPalSavedPaymentMethodClient internal constructor(
         val responseBody = braintreeClient.sendGraphQLPOST(body.toJson())
         if (responseBody.isEmpty()) throw PayPalSavedPaymentMethodException.EmptyBodyReturned()
 
-        // GraphQL returns errors in a 200 response, so they are checked here.
+        // GraphQL returns errors in a 200 response, so they are checked here. Needing a card is something to show the
+        // buyer, not a failure, so it's returned instead of thrown.
         val response = try {
             JSONObject(responseBody)
         } catch (e: JSONException) {
             throw PayPalSavedPaymentMethodException.FailedToParseSummary(e)
         }
         val errors = response.optJSONArray(GraphQLConstants.Keys.ERRORS)
+        if (errors.containsAddInstrumentRequired()) {
+            return PayPalSavedPaymentMethodSummary.ADD_INSTRUMENT_REQUIRED_SUMMARY
+        }
         if (errors != null && errors.length() > 0) {
             val message = Json.optString(errors.optJSONObject(0), GraphQLConstants.Keys.MESSAGE, null)
                 ?.takeIf { it.isNotBlank() }
@@ -249,10 +256,20 @@ internal class PayPalSavedPaymentMethodClient internal constructor(
         merchantRepository.authorization as? ClientToken
             ?: throw PayPalSavedPaymentMethodException.InvalidAuthorization()
 
+    private fun JSONArray?.containsAddInstrumentRequired(): Boolean {
+        if (this == null) return false
+        return (0 until length()).any { index ->
+            Json.optString(optJSONObject(index), GraphQLConstants.Keys.MESSAGE, null) == ADD_INSTRUMENT_REQUIRED
+        }
+    }
+
     private companion object {
         const val DATA_KEY = "data"
         const val PAYPAL_FUNDING_INSTRUMENT_DETAILS_KEY = "paypalFundingInstrumentDetails"
         const val GRAPHQL_ERROR_FALLBACK_MESSAGE = "Unable to fetch the funding instrument details."
+
+        /** The error message PayPal sends when the buyer has no funding instrument it can charge. */
+        const val ADD_INSTRUMENT_REQUIRED = "ADD_INSTRUMENT_REQUIRED"
 
         const val PRODUCTION = "production"
         const val PRODUCTION_BASE_URL = "https://api.paypal.com"

@@ -85,7 +85,11 @@ private class MeasuredRow(
     } else {
         maxOf(brand.heightOrZero, fundingInstrument.heightOrZero)
     }
-    val width = maxOf(brand.widthOrZero, fundingInstrumentX + fundingInstrument.widthOrZero)
+    // The gap only counts with a funding instrument after it, or a brand that fills the row would overflow it.
+    val width = maxOf(
+        brand.widthOrZero,
+        if (fundingInstrument == null) 0 else fundingInstrumentX + fundingInstrument.width
+    )
 
     fun Placeable.PlacementScope.place() {
         brand?.placeRelative(0, if (isStacked) 0 else (height - brand.height) / 2)

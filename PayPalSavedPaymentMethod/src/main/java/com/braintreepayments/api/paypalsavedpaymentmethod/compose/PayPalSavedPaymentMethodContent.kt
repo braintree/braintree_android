@@ -20,6 +20,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.braintreepayments.api.core.ExperimentalBetaApi
@@ -27,6 +28,7 @@ import com.braintreepayments.api.paypalsavedpaymentmethod.R
 import com.braintreepayments.api.paypalsavedpaymentmethod.state.PayPalCreditMessagingContent
 import com.braintreepayments.api.paypalsavedpaymentmethod.state.PayPalCreditMessagingDisplayState
 import com.braintreepayments.api.paypalsavedpaymentmethod.state.PayPalSavedPaymentMethodDisplayState
+import com.braintreepayments.api.paypalsavedpaymentmethod.state.showsFundingInstrumentChip
 import com.braintreepayments.api.paypalsavedpaymentmethod.state.showsFundingInstrumentRow
 import com.braintreepayments.api.paypalsavedpaymentmethod.state.visibleWith
 import com.braintreepayments.api.paypalsavedpaymentmethod.styling.PayPalSavedPaymentMethodStyleResolver
@@ -34,10 +36,10 @@ import com.braintreepayments.api.paypalsavedpaymentmethod.styling.PayPalSavedPay
 
 /**
  * Renders the component from its display states: the PayPal logo and label, the funding instrument chip and the
- * Pay Later message. Stateless. Renders nothing when hidden, or when only the logo and label would show and the
- * merchant hid both. The style is resolved again on a configuration change the activity handles itself (dark mode,
- * font scale, locale), and the merchant's height is a minimum so large text isn't clipped. While loading, the shimmer
- * takes the funding instrument's place and never stacks.
+ * Pay Later message, or instead the add card prompt under the label. Stateless. Renders nothing when hidden, or when
+ * only the logo and label would show and the merchant hid both. The style is resolved again on a configuration change
+ * the activity handles itself (dark mode, font scale, locale), and the merchant's height is a minimum so large text
+ * isn't clipped. While loading, the shimmer takes the funding instrument's place and never stacks.
  */
 @OptIn(ExperimentalBetaApi::class)
 @Composable
@@ -67,6 +69,21 @@ internal fun PayPalSavedPaymentMethodContent(
     val fundingInstrumentGap = resolvedStyle.fundingInstrumentMarginStartDp.dp
     val creditMessagingIndent = resolvedStyle.creditMessagingIndent()
     val creditMessagingSpacing = dimensionResource(R.dimen.paypal_saved_payment_method_credit_messaging_top_spacing)
+    val brandName = if (showsBrandMark) null else stringResource(R.string.paypal_saved_payment_method_label)
+    val addCardPrompt: (@Composable () -> Unit)? =
+        if (fundingInstrumentState == PayPalSavedPaymentMethodDisplayState.AddCardRequired) {
+            {
+                AddCardPrompt(
+                    resolvedStyle = resolvedStyle,
+                    enabled = editEnabled,
+                    onAddCardClick = onEditClick,
+                    modifier = Modifier.testTag(ADD_CARD_PROMPT_TEST_TAG),
+                    brandName = brandName
+                )
+            }
+        } else {
+            null
+        }
     val creditMessaging: @Composable () -> Unit = {
         if (showCreditMessaging) {
             CreditMessagingRow(
@@ -101,7 +118,7 @@ internal fun PayPalSavedPaymentMethodContent(
             FundingInstrumentLayout(
                 gap = fundingInstrumentGap,
                 stackedSpacing = dimensionResource(R.dimen.paypal_saved_payment_method_stacked_layout_spacing),
-                brand = { PayPalBrandMark(resolvedStyle, labelGap) },
+                brand = { PayPalBrandMark(resolvedStyle, labelGap, belowLabel = addCardPrompt) },
                 fundingInstrument = {
                     if (isLoading) {
                         // Tagged here: the placeholder replaces its own modifier's semantics.
@@ -111,7 +128,7 @@ internal fun PayPalSavedPaymentMethodContent(
                                     stringResource(R.string.paypal_saved_payment_method_loading_content_description)
                             )
                         }
-                    } else if (fundingInstrumentState.showsFundingInstrumentRow) {
+                    } else if (fundingInstrumentState.showsFundingInstrumentChip) {
                         FundingInstrumentChip(
                             state = fundingInstrumentState,
                             resolvedStyle = resolvedStyle,
@@ -149,3 +166,20 @@ internal const val BRAND_MARK_TEST_TAG = "paypal_saved_payment_method_brand_mark
 internal const val FUNDING_INSTRUMENT_SHIMMER_TEST_TAG = "paypal_saved_payment_method_funding_instrument_shimmer"
 internal const val FUNDING_INSTRUMENT_CHIP_TEST_TAG = "paypal_saved_payment_method_funding_instrument_chip"
 internal const val CREDIT_MESSAGING_TEST_TAG = "paypal_saved_payment_method_credit_messaging"
+internal const val ADD_CARD_PROMPT_TEST_TAG = "paypal_saved_payment_method_add_card_prompt"
+internal const val ADD_CARD_ICON_TEST_TAG = "paypal_saved_payment_method_add_card_icon"
+
+@Suppress("UnusedPrivateMember")
+@Preview(name = "Add card", showBackground = true)
+@Preview(name = "Add card - Large text", showBackground = true, fontScale = 2f)
+@OptIn(ExperimentalBetaApi::class)
+@Composable
+private fun PreviewAddCard() {
+    PayPalSavedPaymentMethodContent(
+        fundingInstrumentState = PayPalSavedPaymentMethodDisplayState.AddCardRequired,
+        creditMessagingState = PayPalCreditMessagingDisplayState.Hidden,
+        style = PayPalSavedPaymentMethodViewStyle(),
+        onEditClick = {},
+        onLearnMoreClick = {}
+    )
+}

@@ -29,8 +29,13 @@ internal fun TextView.applyTextStyle(
 ) {
     setTextColor(textColor)
     setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
+    typeface = typefaceFor(resolvedStyle, weight)
+}
+
+/** The merchant's font, or the system font, at [weight]. */
+internal fun TextView.typefaceFor(resolvedStyle: PayPalSavedPaymentMethodStyleResolver, weight: TextWeight): Typeface {
     val font = resolvedStyle.fontResId?.let { fontOrNull(it) }
-    typeface = when {
+    return when {
         weight == TextWeight.REGULAR -> font ?: Typeface.DEFAULT
         font == null -> Typeface.create(SYSTEM_MEDIUM_FONT_FAMILY, Typeface.NORMAL)
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.P -> Typeface.create(font, MEDIUM_WEIGHT, false)

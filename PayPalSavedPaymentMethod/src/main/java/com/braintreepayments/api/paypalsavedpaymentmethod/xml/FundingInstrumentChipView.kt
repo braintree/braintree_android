@@ -28,6 +28,7 @@ import com.braintreepayments.api.paypalsavedpaymentmethod.asHttpsUrlOrNull
 import com.braintreepayments.api.paypalsavedpaymentmethod.imageloader.ImageLoader
 import com.braintreepayments.api.paypalsavedpaymentmethod.state.PayPalSavedPaymentMethodDisplayState
 import com.braintreepayments.api.paypalsavedpaymentmethod.state.accessibilityLabel
+import com.braintreepayments.api.paypalsavedpaymentmethod.state.fundingInstrumentDescription
 import com.braintreepayments.api.paypalsavedpaymentmethod.state.iconRes
 import com.braintreepayments.api.paypalsavedpaymentmethod.state.lastDigitsOrNull
 import com.braintreepayments.api.paypalsavedpaymentmethod.styling.PayPalSavedPaymentMethodStyleResolver
@@ -110,9 +111,7 @@ internal class FundingInstrumentChipView @JvmOverloads constructor(
         } else {
             context.getString(R.string.paypal_saved_payment_method_label)
         }
-        contentDescription = state.accessibilityLabel(brandName) { label, spokenDigits ->
-            context.getString(R.string.paypal_saved_payment_method_funding_instrument_ending_in, label, spokenDigits)
-        }
+        contentDescription = state.accessibilityLabel(brandName, context::fundingInstrumentDescription)
         if (isEditable) {
             setOnClickListener { if (isEnabled) onEditClick() }
             ViewCompat.replaceAccessibilityAction(this, AccessibilityActionCompat.ACTION_CLICK, editActionLabel, null)
@@ -134,7 +133,7 @@ internal class FundingInstrumentChipView @JvmOverloads constructor(
                         R.string.paypal_saved_payment_method_label_funding_instrument_card_masked_number,
                         it
                     )
-                } ?: paymentMethod.label
+                } ?: paymentMethod.label.orEmpty()
                 bindIcon(paymentMethod.imageUrl, paymentMethod.iconRes())
             }
             is PayPalSavedPaymentMethodDisplayState.NoFundingInstrument -> {

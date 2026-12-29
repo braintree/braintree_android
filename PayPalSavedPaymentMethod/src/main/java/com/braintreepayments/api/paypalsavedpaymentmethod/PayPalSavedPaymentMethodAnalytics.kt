@@ -29,6 +29,7 @@ internal object PayPalSavedPaymentMethodAnalytics {
     // shown_content: what a render showed
     const val SHOWN_CONTENT_FUNDING_INSTRUMENT = "funding_instrument"
     const val SHOWN_CONTENT_EMAIL_ONLY = "email_only"
+    const val SHOWN_CONTENT_ADD_INSTRUMENT_REQUIRED = "add_instrument_required"
     const val SHOWN_CONTENT_BRAND_ONLY = "brand_only"
     const val SHOWN_CONTENT_HIDDEN = "hidden"
 }
