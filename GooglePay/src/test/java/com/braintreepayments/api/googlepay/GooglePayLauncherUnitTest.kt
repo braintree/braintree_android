@@ -35,7 +35,6 @@ import kotlin.test.assertTrue
 
 @ExtendWith(RobolectricExtension::class)
 class GooglePayLauncherUnitTest {
-
     private val activityResultLauncher = mockk<ActivityResultLauncher<Task<PaymentData>>>(relaxed = true)
     private val callback = mockk<GooglePayLauncherCallback>(relaxed = true)
     private val activityResultRegistry = mockk<ActivityResultRegistry>(relaxed = true)
@@ -47,7 +46,7 @@ class GooglePayLauncherUnitTest {
                 any(),
                 any(),
                 any<ActivityResultContract<Task<PaymentData>, Any>>(),
-                any()
+                any(),
             )
         } returns activityResultLauncher
     }
@@ -63,9 +62,10 @@ class GooglePayLauncherUnitTest {
 
         verify {
             registry.register(
-                eq(expectedKey), eq(lifecycleOwner),
+                eq(expectedKey),
+                eq(lifecycleOwner),
                 any<TaskResultContracts.GetPaymentDataResult>(),
-                any()
+                any(),
             )
         }
     }
@@ -81,9 +81,10 @@ class GooglePayLauncherUnitTest {
 
         verify {
             registry.register(
-                eq(expectedKey), eq(lifecycleOwner),
+                eq(expectedKey),
+                eq(lifecycleOwner),
                 any<TaskResultContracts.GetPaymentDataResult>(),
-                any()
+                any(),
             )
         }
     }
@@ -99,9 +100,10 @@ class GooglePayLauncherUnitTest {
 
         verify {
             registry.register(
-                eq(customKey), eq(lifecycleOwner),
+                eq(customKey),
+                eq(lifecycleOwner),
                 any<TaskResultContracts.GetPaymentDataResult>(),
-                any()
+                any(),
             )
         }
     }
@@ -120,7 +122,7 @@ class GooglePayLauncherUnitTest {
                 capture(registeredKeys),
                 any(),
                 any<TaskResultContracts.GetPaymentDataResult>(),
-                any()
+                any(),
             )
         } returns activityResultLauncher
 
@@ -137,29 +139,32 @@ class GooglePayLauncherUnitTest {
 
         verify(exactly = 2) {
             registry.register(
-                any(), eq(lifecycleOwner),
+                any(),
+                eq(lifecycleOwner),
                 any<TaskResultContracts.GetPaymentDataResult>(),
-                any()
+                any(),
             )
         }
     }
 
     @Test
+    @SuppressWarnings("LongMethod")
     fun `when two launchers register with distinct fragment lifecycle owners and keys, results do not collide`() {
         val activityController = Robolectric.buildActivity(FragmentActivity::class.java).setup()
         val activity = activityController.get()
 
         val requestCodes = mutableListOf<Int>()
-        val registry = object : ActivityResultRegistry() {
-            override fun <I, O> onLaunch(
-                requestCode: Int,
-                contract: ActivityResultContract<I, O>,
-                input: I,
-                options: ActivityOptionsCompat?
-            ) {
-                requestCodes.add(requestCode)
+        val registry =
+            object : ActivityResultRegistry() {
+                override fun <I, O> onLaunch(
+                    requestCode: Int,
+                    contract: ActivityResultContract<I, O>,
+                    input: I,
+                    options: ActivityOptionsCompat?,
+                ) {
+                    requestCodes.add(requestCode)
+                }
             }
-        }
 
         val callback1 = mockk<GooglePayLauncherCallback>(relaxed = true)
         val callback2 = mockk<GooglePayLauncherCallback>(relaxed = true)
@@ -168,14 +173,28 @@ class GooglePayLauncherUnitTest {
         val internalClient1 = MockkGooglePayInternalClientBuilder().loadPaymentDataTask(mockTask1).build()
         val internalClient2 = MockkGooglePayInternalClientBuilder().loadPaymentDataTask(mockTask2).build()
 
-        val fragment1 = GooglePayLauncherRegisteringFragment(
-            registry, "com.checkout.GOOGLE_PAY_1", internalClient1, callback1
-        )
-        val fragment2 = GooglePayLauncherRegisteringFragment(
-            registry, "com.checkout.GOOGLE_PAY_2", internalClient2, callback2
-        )
-        activity.supportFragmentManager.beginTransaction().add(fragment1, "fragment1").commitNow()
-        activity.supportFragmentManager.beginTransaction().add(fragment2, "fragment2").commitNow()
+        val fragment1 =
+            GooglePayLauncherRegisteringFragment(
+                registry,
+                "com.checkout.GOOGLE_PAY_1",
+                internalClient1,
+                callback1,
+            )
+        val fragment2 =
+            GooglePayLauncherRegisteringFragment(
+                registry,
+                "com.checkout.GOOGLE_PAY_2",
+                internalClient2,
+                callback2,
+            )
+        activity.supportFragmentManager
+            .beginTransaction()
+            .add(fragment1, "fragment1")
+            .commitNow()
+        activity.supportFragmentManager
+            .beginTransaction()
+            .add(fragment2, "fragment2")
+            .commitNow()
 
         val googlePayRequest = GooglePayRequest("USD", "1.00", GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL)
         val paymentDataRequest = PaymentDataRequest.fromJson(googlePayRequest.toJson())
@@ -216,13 +235,19 @@ class GooglePayLauncherUnitTest {
         val lifecycleOwner = FragmentActivity()
         val context = ApplicationProvider.getApplicationContext<Context>()
         val mockTask = mockk<Task<PaymentData>>(relaxed = true)
-        val internalGooglePayClient = MockkGooglePayInternalClientBuilder()
-            .loadPaymentDataTask(mockTask)
-            .build()
+        val internalGooglePayClient =
+            MockkGooglePayInternalClientBuilder()
+                .loadPaymentDataTask(mockTask)
+                .build()
 
-        val sut = GooglePayLauncher(
-            activityResultRegistry, lifecycleOwner, context, internalGooglePayClient, callback = callback
-        )
+        val sut =
+            GooglePayLauncher(
+                activityResultRegistry,
+                lifecycleOwner,
+                context,
+                internalGooglePayClient,
+                callback = callback,
+            )
 
         val googlePayRequest = GooglePayRequest("USD", "1.00", GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL)
         val paymentDataRequest = PaymentDataRequest.fromJson(googlePayRequest.toJson())
@@ -310,7 +335,7 @@ class GooglePayLauncherUnitTest {
         assertEquals(
             "An error was encountered during the Google Pay " +
                 "flow. See the status object in this exception for more details.",
-            resultSlot.captured.error!!.message
+            resultSlot.captured.error!!.message,
         )
     }
 }
@@ -323,21 +348,29 @@ internal class GooglePayLauncherRegisteringFragment(
     private val registry: ActivityResultRegistry,
     private val resultKey: String,
     private val internalGooglePayClient: GooglePayInternalClient,
-    private val resultCallback: GooglePayLauncherCallback
+    private val resultCallback: GooglePayLauncherCallback,
 ) : Fragment() {
-
     lateinit var googlePayLauncher: GooglePayLauncher
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View = View(requireContext())
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    override fun onViewCreated(
+        view: View,
+        savedInstanceState: Bundle?,
+    ) {
         super.onViewCreated(view, savedInstanceState)
-        googlePayLauncher = GooglePayLauncher(
-            registry, viewLifecycleOwner, requireContext(), internalGooglePayClient, resultKey, resultCallback
-        )
+        googlePayLauncher =
+            GooglePayLauncher(
+                registry,
+                viewLifecycleOwner,
+                requireContext(),
+                internalGooglePayClient,
+                resultKey,
+                resultCallback,
+            )
     }
 }

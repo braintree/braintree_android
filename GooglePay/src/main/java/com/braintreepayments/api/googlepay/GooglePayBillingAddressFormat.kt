@@ -12,5 +12,5 @@ enum class GooglePayBillingAddressFormat {
     /**
      * Name, street address, locality, region, country code, and postal code.
      */
-    FULL
+    FULL,
 }

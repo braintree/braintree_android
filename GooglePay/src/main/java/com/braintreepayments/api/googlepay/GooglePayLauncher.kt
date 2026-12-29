@@ -21,32 +21,34 @@ class GooglePayLauncher internal constructor(
     context: Context,
     private val internalGooglePayClient: GooglePayInternalClient = GooglePayInternalClient(),
     resultKey: String = GOOGLE_PAY_RESULT,
-    callback: GooglePayLauncherCallback
+    callback: GooglePayLauncherCallback,
 ) {
-
     private val appContext: Context = context.applicationContext
 
-    private val activityLauncher: ActivityResultLauncher<Task<PaymentData>> = registry.register(
-        resultKey, lifecycleOwner,
-        TaskResultContracts.GetPaymentDataResult()
-    ) { apiTaskResult: ApiTaskResult<PaymentData> ->
-        val result = when {
-            apiTaskResult.status.isSuccess ->
-                GooglePayPaymentAuthResult(apiTaskResult.result, null)
-            apiTaskResult.status.isCanceled ->
-                GooglePayPaymentAuthResult(null, UserCanceledException("User canceled Google Pay."))
-            else ->
-                GooglePayPaymentAuthResult(
-                    null,
-                    GooglePayException(
-                        "An error was encountered during the Google Pay " +
-                                "flow. See the status object in this exception for more details.",
-                        apiTaskResult.status
-                    )
-                )
+    private val activityLauncher: ActivityResultLauncher<Task<PaymentData>> =
+        registry.register(
+            resultKey,
+            lifecycleOwner,
+            TaskResultContracts.GetPaymentDataResult(),
+        ) { apiTaskResult: ApiTaskResult<PaymentData> ->
+            val result =
+                when {
+                    apiTaskResult.status.isSuccess ->
+                        GooglePayPaymentAuthResult(apiTaskResult.result, null)
+                    apiTaskResult.status.isCanceled ->
+                        GooglePayPaymentAuthResult(null, UserCanceledException("User canceled Google Pay."))
+                    else ->
+                        GooglePayPaymentAuthResult(
+                            null,
+                            GooglePayException(
+                                "An error was encountered during the Google Pay " +
+                                    "flow. See the status object in this exception for more details.",
+                                apiTaskResult.status,
+                            ),
+                        )
+                }
+            callback.onGooglePayLauncherResult(result)
         }
-        callback.onGooglePayLauncherResult(result)
-    }
 
     /**
      * Used to launch the Google Pay payment sheet from within an Android Fragment. This class must
@@ -59,12 +61,12 @@ class GooglePayLauncher internal constructor(
      */
     constructor(
         fragment: Fragment,
-        callback: GooglePayLauncherCallback
+        callback: GooglePayLauncherCallback,
     ) : this(
         fragment.requireActivity().activityResultRegistry,
         fragment.viewLifecycleOwner,
         fragment.requireContext(),
-        callback = callback
+        callback = callback,
     )
 
     /**
@@ -77,7 +79,7 @@ class GooglePayLauncher internal constructor(
      */
     constructor(
         activity: ComponentActivity,
-        callback: GooglePayLauncherCallback
+        callback: GooglePayLauncherCallback,
     ) : this(activity.activityResultRegistry, activity, activity, callback = callback)
 
     /**
@@ -95,7 +97,7 @@ class GooglePayLauncher internal constructor(
         registry: ActivityResultRegistry,
         lifecycleOwner: LifecycleOwner,
         context: Context,
-        callback: GooglePayLauncherCallback
+        callback: GooglePayLauncherCallback,
     ) : this(registry, lifecycleOwner, context, GooglePayInternalClient(), callback = callback)
 
     /**
@@ -112,13 +114,13 @@ class GooglePayLauncher internal constructor(
     constructor(
         fragment: Fragment,
         resultKey: String,
-        callback: GooglePayLauncherCallback
+        callback: GooglePayLauncherCallback,
     ) : this(
         fragment.requireActivity().activityResultRegistry,
         fragment.viewLifecycleOwner,
         fragment.requireContext(),
         resultKey = resultKey,
-        callback = callback
+        callback = callback,
     )
 
     /**
@@ -134,7 +136,7 @@ class GooglePayLauncher internal constructor(
     constructor(
         activity: ComponentActivity,
         resultKey: String,
-        callback: GooglePayLauncherCallback
+        callback: GooglePayLauncherCallback,
     ) : this(activity.activityResultRegistry, activity, activity, resultKey = resultKey, callback = callback)
 
     /**
@@ -155,7 +157,7 @@ class GooglePayLauncher internal constructor(
         lifecycleOwner: LifecycleOwner,
         context: Context,
         resultKey: String,
-        callback: GooglePayLauncherCallback
+        callback: GooglePayLauncherCallback,
     ) : this(registry, lifecycleOwner, context, GooglePayInternalClient(), resultKey = resultKey, callback = callback)
 
     /**
@@ -167,7 +169,8 @@ class GooglePayLauncher internal constructor(
      * received from invoking [GooglePayClient.createPaymentAuthRequest]
      */
     fun launch(paymentAuthRequest: GooglePayPaymentAuthRequest.ReadyToLaunch) {
-        internalGooglePayClient.loadPaymentData(appContext, paymentAuthRequest.requestParams)
+        internalGooglePayClient
+            .loadPaymentData(appContext, paymentAuthRequest.requestParams)
             .addOnCompleteListener { completedTask ->
                 activityLauncher.launch(completedTask)
             }

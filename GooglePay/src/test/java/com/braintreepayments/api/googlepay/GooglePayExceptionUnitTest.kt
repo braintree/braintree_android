@@ -10,21 +10,21 @@ import kotlin.test.assertEquals
 
 @ExtendWith(RobolectricExtension::class)
 class GooglePayExceptionUnitTest {
+    @Test
+    fun `parcels GooglePayException successfully`() {
+        val status = Status(1, "Some status message")
+        val exception = GooglePayException("Some message", status)
 
-        @Test
-        fun `parcels GooglePayException successfully`() {
-            val status = Status(1, "Some status message")
-            val exception = GooglePayException("Some message", status)
-
-            val parcel = Parcel.obtain().apply {
+        val parcel =
+            Parcel.obtain().apply {
                 exception.writeToParcel(this, 0)
                 setDataPosition(0)
             }
 
-            val actual = parcelableCreator<GooglePayException>().createFromParcel(parcel)
+        val actual = parcelableCreator<GooglePayException>().createFromParcel(parcel)
 
-            assertEquals("Some message", actual.message)
-            assertEquals("Some status message", actual.status?.statusMessage)
-            assertEquals(1, actual.status?.statusCode)
-        }
+        assertEquals("Some message", actual.message)
+        assertEquals("Some status message", actual.status?.statusMessage)
+        assertEquals(1, actual.status?.statusCode)
+    }
 }

@@ -13,7 +13,6 @@ import io.mockk.mockk
 
 @Suppress("MagicNumber")
 internal class MockkGooglePayInternalClientBuilder {
-
     private var isReadyToPay: Boolean = false
     private var isReadyToPayError: Exception? = null
     private var loadPaymentDataTask: Task<PaymentData> = buildCompletingTask(mockk(relaxed = true))
@@ -40,20 +39,20 @@ internal class MockkGooglePayInternalClientBuilder {
             googlePayInternalClient.isReadyToPay(
                 any<FragmentActivity>(),
                 any<Configuration>(),
-                any<IsReadyToPayRequest>()
+                any<IsReadyToPayRequest>(),
             )
         } answers { call ->
 
             isReadyToPayError?.let {
                 GooglePayReadinessResult.NotReadyToPay(isReadyToPayError!!)
             }
-            ?: let { GooglePayReadinessResult.ReadyToPay }
+                ?: let { GooglePayReadinessResult.ReadyToPay }
         }
 
         every {
             googlePayInternalClient.loadPaymentData(
                 any<Context>(),
-                any<GooglePayPaymentAuthRequestParams>()
+                any<GooglePayPaymentAuthRequestParams>(),
             )
         } returns loadPaymentDataTask
 

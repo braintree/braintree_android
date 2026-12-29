@@ -11,7 +11,9 @@ import kotlinx.parcelize.RawValue
  * @param isPhoneNumberRequired Optional. Set `true` if a phone number is required for the shipping address.
  */
 @Parcelize
-data class GooglePayShippingAddressParameters @JvmOverloads constructor(
-    var allowedCountryCodes: @RawValue List<String>? = null,
-    var isPhoneNumberRequired: Boolean = false
-) : Parcelable
+data class GooglePayShippingAddressParameters
+    @JvmOverloads
+    constructor(
+        var allowedCountryCodes: @RawValue List<String>? = null,
+        var isPhoneNumberRequired: Boolean = false,
+    ) : Parcelable

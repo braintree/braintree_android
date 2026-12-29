@@ -16,4 +16,5 @@ import kotlinx.parcelize.Parcelize
 internal class GooglePayException(
     override val message: String? = null,
     val status: Status? = null,
-) : BraintreeException(), Parcelable
+) : BraintreeException(),
+    Parcelable

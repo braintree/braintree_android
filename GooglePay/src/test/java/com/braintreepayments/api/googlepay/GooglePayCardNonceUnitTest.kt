@@ -15,15 +15,15 @@ import kotlin.test.assertTrue
 
 @ExtendWith(RobolectricExtension::class)
 class GooglePayCardNonceUnitTest {
-
     @Test
     @Throws(Exception::class)
     fun `parses JSON object and creates GooglePayCardNonce`() {
         val response = Fixtures.PAYMENT_METHODS_GOOGLE_PAY_CARD_RESPONSE
-        val billing = JSONObject(response)
-            .getJSONObject("paymentMethodData")
-            .getJSONObject("info")
-            .getJSONObject("billingAddress")
+        val billing =
+            JSONObject(response)
+                .getJSONObject("paymentMethodData")
+                .getJSONObject("info")
+                .getJSONObject("billingAddress")
         val shipping = JSONObject(response).getJSONObject("shippingAddress")
 
         val billingPostalAddress = getPostalAddressObjectFromJson(billing)
@@ -47,10 +47,12 @@ class GooglePayCardNonceUnitTest {
     @Throws(Exception::class)
     fun `parses JSON object without BillingAddress and creates GooglePayCardNonce`() {
         var response = Fixtures.PAYMENT_METHODS_GOOGLE_PAY_CARD_RESPONSE
-        val responseNoBillingAddress = JSONObject(response).apply {
-            getJSONObject("paymentMethodData")
-                .getJSONObject("info").remove("billingAddress")
-        }
+        val responseNoBillingAddress =
+            JSONObject(response).apply {
+                getJSONObject("paymentMethodData")
+                    .getJSONObject("info")
+                    .remove("billingAddress")
+            }
         response = responseNoBillingAddress.toString()
 
         val billing = JSONObject()
@@ -64,9 +66,10 @@ class GooglePayCardNonceUnitTest {
     @Throws(Exception::class)
     fun `parses JSON object without ShippingAddress and creates GooglePayCardNonce`() {
         var response = Fixtures.PAYMENT_METHODS_GOOGLE_PAY_CARD_RESPONSE
-        val responseNoShippingAddress = JSONObject(response).apply {
-            remove("shippingAddress")
-        }
+        val responseNoShippingAddress =
+            JSONObject(response).apply {
+                remove("shippingAddress")
+            }
         response = responseNoShippingAddress.toString()
 
         val shipping = JSONObject()
@@ -80,9 +83,10 @@ class GooglePayCardNonceUnitTest {
     @Throws(JSONException::class)
     fun `parses JSON object without email and creates GooglePayCardNonce`() {
         var response = Fixtures.PAYMENT_METHODS_GOOGLE_PAY_CARD_RESPONSE
-        val responseNoEmail = JSONObject(response).apply {
-            remove("email")
-        }
+        val responseNoEmail =
+            JSONObject(response).apply {
+                remove("email")
+            }
         response = responseNoEmail.toString()
 
         val googlePayCardNonce = GooglePayCardNonce.fromJSON(JSONObject(response)) as GooglePayCardNonce
@@ -94,20 +98,22 @@ class GooglePayCardNonceUnitTest {
     @Throws(Exception::class)
     fun `parcels and returns all properties correctly`() {
         val response = Fixtures.PAYMENT_METHODS_GOOGLE_PAY_CARD_RESPONSE
-        val billing = JSONObject(response)
-            .getJSONObject("paymentMethodData")
-            .getJSONObject("info")
-            .getJSONObject("billingAddress")
+        val billing =
+            JSONObject(response)
+                .getJSONObject("paymentMethodData")
+                .getJSONObject("info")
+                .getJSONObject("billingAddress")
         val shipping = JSONObject(response).getJSONObject("shippingAddress")
 
         val billingPostalAddress = getPostalAddressObjectFromJson(billing)
         val shippingPostalAddress = getPostalAddressObjectFromJson(shipping)
 
         val googlePayCardNonce = GooglePayCardNonce.fromJSON(JSONObject(response)) as GooglePayCardNonce
-        val parcel = Parcel.obtain().apply {
-            googlePayCardNonce.writeToParcel(this, 0)
-            setDataPosition(0)
-        }
+        val parcel =
+            Parcel.obtain().apply {
+                googlePayCardNonce.writeToParcel(this, 0)
+                setDataPosition(0)
+            }
         val parceled = parcelableCreator<GooglePayCardNonce>().createFromParcel(parcel)
         assertEquals("fake-google-pay-nonce", googlePayCardNonce.string)
         assertEquals("Visa", googlePayCardNonce.cardType)
@@ -123,22 +129,27 @@ class GooglePayCardNonceUnitTest {
     }
 
     private fun getPostalAddressObjectFromJson(address: JSONObject): PostalAddress {
-        val result = PostalAddress(
-            recipientName = Json.optString(address, "name", ""),
-            streetAddress = Json.optString(address, "address1", ""),
-            extendedAddress = listOf(
-                Json.optString(address, "address2", ""),
-                Json.optString(address, "address3", "")
-            ).joinToString(separator = "\n").trim(),
-            locality = Json.optString(address, "locality", ""),
-            region = Json.optString(address, "administrativeArea", ""),
-            countryCodeAlpha2 = Json.optString(address, "countryCode", ""),
-            postalCode = Json.optString(address, "postalCode", "")
-        )
+        val result =
+            PostalAddress(
+                recipientName = Json.optString(address, "name", ""),
+                streetAddress = Json.optString(address, "address1", ""),
+                extendedAddress =
+                    listOf(
+                        Json.optString(address, "address2", ""),
+                        Json.optString(address, "address3", ""),
+                    ).joinToString(separator = "\n").trim(),
+                locality = Json.optString(address, "locality", ""),
+                region = Json.optString(address, "administrativeArea", ""),
+                countryCodeAlpha2 = Json.optString(address, "countryCode", ""),
+                postalCode = Json.optString(address, "postalCode", ""),
+            )
         return result
     }
 
-    private fun assertPostalAddress(expected: PostalAddress, actual: PostalAddress) {
+    private fun assertPostalAddress(
+        expected: PostalAddress,
+        actual: PostalAddress,
+    ) {
         assertEquals(expected.toString(), actual.toString())
     }
 }

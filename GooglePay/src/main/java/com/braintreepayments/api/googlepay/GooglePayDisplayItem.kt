@@ -22,17 +22,17 @@ data class GooglePayDisplayItem(
     val label: String,
     val type: GooglePayDisplayItemType,
     val price: String,
-    val status: GooglePayDisplayItemStatus = GooglePayDisplayItemStatus.FINAL
+    val status: GooglePayDisplayItemStatus = GooglePayDisplayItemStatus.FINAL,
 ) : Parcelable {
-
     /**
      * Assembles a JSON object compatible with the Google Pay API
      */
     @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
-    fun toJson(): JSONObject = JSONObject().apply {
-        put("label", label)
-        put("type", type.stringValue)
-        put("price", price)
-        put("status", status.stringValue)
-    }
+    fun toJson(): JSONObject =
+        JSONObject().apply {
+            put("label", label)
+            put("type", type.stringValue)
+            put("price", price)
+            put("status", status.stringValue)
+        }
 }

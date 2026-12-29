@@ -17,29 +17,30 @@ import kotlin.test.assertTrue
 
 @ExtendWith(RobolectricExtension::class)
 class GooglePayRequestUnitTest {
-
-    private val displayItems = mutableListOf(
-        GooglePayDisplayItem(
-            label = "Item1",
-            type = GooglePayDisplayItemType.LINE_ITEM,
-            price = "1.00"
-        ),
-        GooglePayDisplayItem(
-            label = "Item2",
-            type = GooglePayDisplayItemType.LINE_ITEM,
-            price = "2.00"
+    private val displayItems =
+        mutableListOf(
+            GooglePayDisplayItem(
+                label = "Item1",
+                type = GooglePayDisplayItemType.LINE_ITEM,
+                price = "1.00",
+            ),
+            GooglePayDisplayItem(
+                label = "Item2",
+                type = GooglePayDisplayItemType.LINE_ITEM,
+                price = "2.00",
+            ),
         )
-    )
 
     @Test
     fun `returns all assigned values`() {
         val shippingAddressRequirements = GooglePayShippingAddressParameters()
-        val request = GooglePayRequest(
-            currencyCode = "USD",
-            totalPrice = "1.00",
-            totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
-            displayItems = displayItems
-        )
+        val request =
+            GooglePayRequest(
+                currencyCode = "USD",
+                totalPrice = "1.00",
+                totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
+                displayItems = displayItems,
+            )
 
         request.totalPriceLabel = "test"
         request.allowPrepaidCards = true
@@ -89,12 +90,13 @@ class GooglePayRequestUnitTest {
 
     @Test
     fun `parcels GooglePay request with all fields populated`() {
-        val request = GooglePayRequest(
-            currencyCode = "USD",
-            totalPrice = "1.00",
-            totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
-            displayItems = displayItems
-        )
+        val request =
+            GooglePayRequest(
+                currencyCode = "USD",
+                totalPrice = "1.00",
+                totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
+                displayItems = displayItems,
+            )
 
         request.totalPriceLabel = "test"
         request.isEmailRequired = true
@@ -165,48 +167,60 @@ class GooglePayRequestUnitTest {
 
     @Test
     @Throws(JSONException::class)
+    @SuppressWarnings("LongMethod")
     fun `generates GooglePay request and produces correct JSON output`() {
-        val request = GooglePayRequest(
-            currencyCode = "USD",
-            totalPrice = "12.24",
-            totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
-            displayItems = displayItems
-        )
+        val request =
+            GooglePayRequest(
+                currencyCode = "USD",
+                totalPrice = "12.24",
+                totalPriceStatus = GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
+                displayItems = displayItems,
+            )
         val expected = Fixtures.PAYMENT_METHODS_GOOGLE_PAY_REQUEST
         val shippingAllowedCountryCodes = listOf("US", "CA", "MX", "GB")
 
         val requirements = GooglePayShippingAddressParameters(shippingAllowedCountryCodes, true)
 
-        val tokenizationSpecificationParams = JSONObject()
-            .put("type", "PAYMENT_GATEWAY")
-            .put("parameters", JSONObject()
-                .put("gateway", "braintree")
-                .put("braintree:apiVersion", "v1")
-                .put("braintree:sdkVersion", "BETA")
-                .put("braintree:merchantId", "BRAINTREE_MERCHANT_ID")
-                .put("braintree:authorizationFingerprint", "BRAINTREE_AUTH_FINGERPRINT")
-            )
+        val tokenizationSpecificationParams =
+            JSONObject()
+                .put("type", "PAYMENT_GATEWAY")
+                .put(
+                    "parameters",
+                    JSONObject()
+                        .put("gateway", "braintree")
+                        .put("braintree:apiVersion", "v1")
+                        .put("braintree:sdkVersion", "BETA")
+                        .put("braintree:merchantId", "BRAINTREE_MERCHANT_ID")
+                        .put("braintree:authorizationFingerprint", "BRAINTREE_AUTH_FINGERPRINT"),
+                )
 
-        val cardAllowedAuthMethods = JSONArray()
-            .put("PAN_ONLY")
-            .put("CRYPTOGRAM_3DS")
+        val cardAllowedAuthMethods =
+            JSONArray()
+                .put("PAN_ONLY")
+                .put("CRYPTOGRAM_3DS")
 
-        val cardAllowedCardNetworks = JSONArray()
-            .put("VISA")
-            .put("AMEX")
-            .put("JCB")
-            .put("DISCOVER")
-            .put("MASTERCARD")
+        val cardAllowedCardNetworks =
+            JSONArray()
+                .put("VISA")
+                .put("AMEX")
+                .put("JCB")
+                .put("DISCOVER")
+                .put("MASTERCARD")
 
-        val cardAllowedPaymentMethodParams = JSONObject()
-            .put("allowedAuthMethods", cardAllowedAuthMethods)
-            .put("allowedCardNetworks", cardAllowedCardNetworks)
+        val cardAllowedPaymentMethodParams =
+            JSONObject()
+                .put("allowedAuthMethods", cardAllowedAuthMethods)
+                .put("allowedCardNetworks", cardAllowedCardNetworks)
 
-        val paypalAllowedPaymentMethodParams = JSONObject()
-            .put("purchase_context", "{" +
-                    "\"purchase_context\":{\"purchase_units\":" +
-                    "[{\"payee\":{\"client_id\":\"FAKE_PAYPAL_CLIENT_ID\"},\"recurring_payment\":false}]}" +
-                    "}")
+        val paypalAllowedPaymentMethodParams =
+            JSONObject()
+                .put(
+                    "purchase_context",
+                    "{" +
+                        "\"purchase_context\":{\"purchase_units\":" +
+                        "[{\"payee\":{\"client_id\":\"FAKE_PAYPAL_CLIENT_ID\"},\"recurring_payment\":false}]}" +
+                        "}",
+                )
         request.countryCode = "US"
         request.isPhoneNumberRequired = true
         request.isEmailRequired = true
@@ -238,36 +252,46 @@ class GooglePayRequestUnitTest {
 
         val requirements = GooglePayShippingAddressParameters(shippingAllowedCountryCodes, true)
 
-        val tokenizationSpecificationParams = JSONObject()
-            .put("type", "PAYMENT_GATEWAY")
-            .put("parameters", JSONObject()
-                .put("gateway", "braintree")
-                .put("braintree:apiVersion", "v1")
-                .put("braintree:sdkVersion", "BETA")
-                .put("braintree:merchantId", "BRAINTREE_MERCHANT_ID")
-                .put("braintree:authorizationFingerprint", "BRAINTREE_AUTH_FINGERPRINT")
-            )
+        val tokenizationSpecificationParams =
+            JSONObject()
+                .put("type", "PAYMENT_GATEWAY")
+                .put(
+                    "parameters",
+                    JSONObject()
+                        .put("gateway", "braintree")
+                        .put("braintree:apiVersion", "v1")
+                        .put("braintree:sdkVersion", "BETA")
+                        .put("braintree:merchantId", "BRAINTREE_MERCHANT_ID")
+                        .put("braintree:authorizationFingerprint", "BRAINTREE_AUTH_FINGERPRINT"),
+                )
 
-        val cardAllowedAuthMethods = JSONArray()
-            .put("PAN_ONLY")
-            .put("CRYPTOGRAM_3DS")
+        val cardAllowedAuthMethods =
+            JSONArray()
+                .put("PAN_ONLY")
+                .put("CRYPTOGRAM_3DS")
 
-        val cardAllowedCardNetworks = JSONArray()
-            .put("VISA")
-            .put("AMEX")
-            .put("JCB")
-            .put("DISCOVER")
-            .put("MASTERCARD")
+        val cardAllowedCardNetworks =
+            JSONArray()
+                .put("VISA")
+                .put("AMEX")
+                .put("JCB")
+                .put("DISCOVER")
+                .put("MASTERCARD")
 
-        val cardAllowedPaymentMethodParams = JSONObject()
-            .put("allowedAuthMethods", cardAllowedAuthMethods)
-            .put("allowedCardNetworks", cardAllowedCardNetworks)
+        val cardAllowedPaymentMethodParams =
+            JSONObject()
+                .put("allowedAuthMethods", cardAllowedAuthMethods)
+                .put("allowedCardNetworks", cardAllowedCardNetworks)
 
-        val paypalAllowedPaymentMethodParams = JSONObject()
-            .put("purchase_context", "{" +
-                    "\"purchase_context\":{\"purchase_units\":" +
-                    "[{\"payee\":{\"client_id\":\"FAKE_PAYPAL_CLIENT_ID\"},\"recurring_payment\":false}]}" +
-                    "}")
+        val paypalAllowedPaymentMethodParams =
+            JSONObject()
+                .put(
+                    "purchase_context",
+                    "{" +
+                        "\"purchase_context\":{\"purchase_units\":" +
+                        "[{\"payee\":{\"client_id\":\"FAKE_PAYPAL_CLIENT_ID\"},\"recurring_payment\":false}]}" +
+                        "}",
+                )
         request.countryCode = "US"
         request.isPhoneNumberRequired = true
         request.isEmailRequired = true
@@ -294,7 +318,8 @@ class GooglePayRequestUnitTest {
     @Throws(JSONException::class)
     fun `generates GooglePay request and produces correct JSON output with nully optional parameters`() {
         val request = GooglePayRequest("USD", "12.24", GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL)
-        val expected = "{" +
+        val expected =
+            "{" +
                 "\"apiVersion\":2,\"apiVersionMinor\":0,\"allowedPaymentMethods\":[]," +
                 "\"shippingAddressRequired\":true," +
                 "\"merchantInfo\":{},\"transactionInfo\":" +
