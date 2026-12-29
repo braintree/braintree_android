@@ -2,7 +2,6 @@ package com.braintreepayments.api.paymentactions
 
 import com.braintreepayments.api.core.AnalyticsEventParams
 import com.braintreepayments.api.core.BraintreeClient
-import com.braintreepayments.api.core.BraintreeException
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -128,7 +127,7 @@ class NextActionHandlerUnitTest {
 
     @Test
     fun `handle with a passed-in Failure returns it without fetching`() = runTest(testDispatcher) {
-        val error = IOException("Network error")
+        val error = networkError()
 
         val result = sut.handle(PaymentActionServiceResult.Failure(error))
 
@@ -213,7 +212,7 @@ class NextActionHandlerUnitTest {
 
     @Test
     fun `handle returns a service Failure as a Failure result without retrying`() = runTest(testDispatcher) {
-        val error = IOException("Network error")
+        val error = networkError()
         coEvery { service.getPaymentAction() } returns PaymentActionServiceResult.Failure(error)
 
         val result = sut.handle()
@@ -224,7 +223,7 @@ class NextActionHandlerUnitTest {
 
     @Test
     fun `handle returns a Failure that occurs while re-checking PROCESSING`() = runTest(testDispatcher) {
-        val error = IOException("Network error")
+        val error = networkError()
         coEvery { service.getPaymentAction() } returnsMany listOf(
             success(PaymentActionStatus.PROCESSING),
             PaymentActionServiceResult.Failure(error),
@@ -312,7 +311,7 @@ class NextActionHandlerUnitTest {
     @Test
     fun `handle returns Failure without signaling when device data collection fails`() =
         runTest(testDispatcher) {
-            val error = BraintreeException("setup failed")
+            val error = PaymentActionError.ThreeDSecureFailed("setup failed")
             coEvery { service.getPaymentAction() } returns requiresDeviceData()
             coEvery { threeDSecureProvider.collectDeviceData() } returns DeviceDataResult.Failed(error)
 
@@ -324,7 +323,7 @@ class NextActionHandlerUnitTest {
 
     @Test
     fun `handle returns Failure when the device data signal fails`() = runTest(testDispatcher) {
-        val error = IOException("Network error")
+        val error = networkError()
         coEvery { service.getPaymentAction() } returns requiresDeviceData()
         stubDeviceDataCollected()
         coEvery { service.signalCustomerActionComplete(ddcSignal) } returns PaymentActionServiceResult.Failure(error)
@@ -419,8 +418,8 @@ class NextActionHandlerUnitTest {
 
             val result = sut.handle()
 
-            val error = assertIs<BraintreeException>(assertIs<PaymentActionResult.Failure>(result).error)
-            assertEquals(NextActionHandler.MISSING_MPI_TRANSACTION_ID_MESSAGE, error.message)
+            val error = assertIs<PaymentActionError.ThreeDSecureFailed>(assertIs<PaymentActionResult.Failure>(result).error)
+            assertEquals(threeDSecureFailedMessage(NextActionHandler.MISSING_MPI_TRANSACTION_ID_MESSAGE), error.message)
             coVerify(exactly = 0) { threeDSecureProvider.presentChallenge(any(), any()) }
             coVerify(exactly = 0) { service.signalCustomerActionComplete(any()) }
         }
@@ -459,7 +458,7 @@ class NextActionHandlerUnitTest {
 
     @Test
     fun `handle returns Failure without signaling when the challenge fails`() = runTest(testDispatcher) {
-        val error = BraintreeException("challenge failed")
+        val error = PaymentActionError.ThreeDSecureFailed("challenge failed")
         coEvery { service.getPaymentAction() } returns requiresChallenge()
         coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns ChallengeResult.Failed(error)
 
@@ -471,7 +470,7 @@ class NextActionHandlerUnitTest {
 
     @Test
     fun `handle returns Failure when the challenge signal fails`() = runTest(testDispatcher) {
-        val error = IOException("Network error")
+        val error = networkError()
         coEvery { service.getPaymentAction() } returns requiresChallenge()
         stubChallengeCompleted()
         coEvery { service.signalCustomerActionComplete(challengeSignal) } returns
@@ -532,7 +531,7 @@ class NextActionHandlerUnitTest {
     fun `handle sends device data collection failed with the error`() = runTest(testDispatcher) {
         coEvery { service.getPaymentAction() } returns requiresDeviceData()
         coEvery { threeDSecureProvider.collectDeviceData() } returns
-            DeviceDataResult.Failed(BraintreeException("setup failed"))
+            DeviceDataResult.Failed(PaymentActionError.ThreeDSecureFailed("setup failed"))
 
         sut.handle()
 
@@ -547,7 +546,7 @@ class NextActionHandlerUnitTest {
         verify {
             braintreeClient.sendAnalyticsEvent(
                 PaymentActionsAnalytics.DEVICE_DATA_COLLECTION_FAILED,
-                AnalyticsEventParams(errorDescription = "setup failed"),
+                AnalyticsEventParams(errorDescription = threeDSecureFailedMessage("setup failed")),
             )
         }
     }
@@ -608,9 +607,9 @@ class NextActionHandlerUnitTest {
 
     @Test
     fun `handle sends challenge failed with the error for a 3DS error`() = runTest(testDispatcher) {
+        val error = PaymentActionError.ThreeDSecureFailed("Invalid transition")
         coEvery { service.getPaymentAction() } returns requiresChallenge()
-        coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns
-            ChallengeResult.Failed(BraintreeException("Invalid transition"), is3DSError = true)
+        coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns ChallengeResult.Failed(error)
 
         sut.handle()
 
@@ -621,16 +620,43 @@ class NextActionHandlerUnitTest {
         verify {
             braintreeClient.sendAnalyticsEvent(
                 PaymentActionsAnalytics.CHALLENGE_FAILED,
-                AnalyticsEventParams(errorDescription = "Invalid transition"),
+                AnalyticsEventParams(errorDescription = "3D Secure failed: Invalid transition"),
             )
         }
     }
 
     @Test
-    fun `handle sends no challenge event when the challenge can't be shown`() = runTest(testDispatcher) {
+    fun `handle sends challenge failed when the challenge can't be shown`() = runTest(testDispatcher) {
         coEvery { service.getPaymentAction() } returns requiresChallenge()
         coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns
-            ChallengeResult.Failed(BraintreeException("shell launch failed"))
+            ChallengeResult.Failed(PaymentActionError.ThreeDSecureFailed("shell launch failed"))
+
+        sut.handle()
+
+        assertEquals(
+            listOf(PaymentActionsAnalytics.VERIFY_STARTED, PaymentActionsAnalytics.CHALLENGE_FAILED),
+            sentEvents,
+        )
+    }
+
+    // only a 3D Secure failure counts as a challenge failure.
+    @Test
+    fun `handle sends no challenge event for a timeout or foreground required`() = runTest(testDispatcher) {
+        listOf(PaymentActionError.ThreeDSecureTimedOut(), PaymentActionError.ForegroundRequired()).forEach { error ->
+            sentEvents.clear()
+            coEvery { service.getPaymentAction() } returns requiresChallenge()
+            coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns ChallengeResult.Failed(error)
+
+            sut.handle()
+
+            assertEquals(listOf(PaymentActionsAnalytics.VERIFY_STARTED), sentEvents)
+        }
+    }
+
+    // the transaction id is checked before the challenge, so it isn't a challenge failure.
+    @Test
+    fun `handle sends no challenge event for a missing mpiTransactionId`() = runTest(testDispatcher) {
+        coEvery { service.getPaymentAction() } returns requiresChallenge(challenge.copy(mpiTransactionId = null))
 
         sut.handle()
 

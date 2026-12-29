@@ -11,7 +11,6 @@ import android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE
 import android.content.Context
 import android.content.Intent
 import android.os.TransactionTooLargeException
-import com.braintreepayments.api.core.BraintreeException
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -88,7 +87,7 @@ class ChallengeCoordinatorUnitTest {
 
         val result = startChallenge()
 
-        val error = assertIs<BraintreeException>(assertIs<ChallengeResult.Failed>(result).error)
+        val error = assertIs<PaymentActionError.ForegroundRequired>(assertIs<ChallengeResult.Failed>(result).error)
         assertEquals(ChallengeCoordinator.FOREGROUND_REQUIRED_MESSAGE, error.message)
         verify(exactly = 0) { context.startActivity(any()) }
     }
@@ -148,8 +147,8 @@ class ChallengeCoordinatorUnitTest {
     fun `present returns Failed when the shell doesn't attach within the handshake timeout`() = runTest {
         val result = startChallenge()
 
-        val error = assertIs<BraintreeException>(assertIs<ChallengeResult.Failed>(result).error)
-        assertEquals(ChallengeCoordinator.CHALLENGE_NOT_SHOWN_MESSAGE, error.message)
+        val error = assertIs<PaymentActionError.ThreeDSecureFailed>(assertIs<ChallengeResult.Failed>(result).error)
+        assertEquals(threeDSecureFailedMessage(ChallengeCoordinator.CHALLENGE_NOT_SHOWN_MESSAGE), error.message)
         assertEquals(ChallengeCoordinator.HANDSHAKE_TIMEOUT.inWholeMilliseconds, currentTime)
     }
 
@@ -173,7 +172,7 @@ class ChallengeCoordinatorUnitTest {
 
         val result = startChallenge()
 
-        val error = assertIs<BraintreeException>(assertIs<ChallengeResult.Failed>(result).error)
+        val error = assertIs<PaymentActionError.ThreeDSecureTimedOut>(assertIs<ChallengeResult.Failed>(result).error)
         assertEquals(ChallengeCoordinator.CHALLENGE_TIMED_OUT_MESSAGE, error.message)
         assertEquals(WATCHDOG_TIMEOUT.inWholeMilliseconds, currentTime)
         // Ending the challenge is what closes a live shell.
@@ -187,8 +186,8 @@ class ChallengeCoordinatorUnitTest {
 
         val result = startChallenge()
 
-        val error = assertIs<BraintreeException>(assertIs<ChallengeResult.Failed>(result).error)
-        assertEquals(ChallengeCoordinator.SHELL_LAUNCH_FAILED_MESSAGE, error.message)
+        val error = assertIs<PaymentActionError.ThreeDSecureFailed>(assertIs<ChallengeResult.Failed>(result).error)
+        assertEquals(threeDSecureFailedMessage(ChallengeCoordinator.SHELL_LAUNCH_FAILED_MESSAGE), error.message)
         assertSame(cause, error.cause)
     }
 

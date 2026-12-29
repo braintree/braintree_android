@@ -36,7 +36,7 @@ internal sealed class DeviceDataResult {
     /**
      * Device data collection could not complete.
      */
-    data class Failed(val error: Exception) : DeviceDataResult()
+    data class Failed(val error: PaymentActionError) : DeviceDataResult()
 }
 
 /** Outcome of [ThreeDSecureProvider.presentChallenge]. */
@@ -58,8 +58,6 @@ internal sealed class ChallengeResult {
 
     /**
      * The challenge couldn't be shown, or the provider reported an error.
-     *
-     * @param is3DSError true when the 3D Secure provider reported an error during the challenge.
      */
-    data class Failed(val error: Exception, val is3DSError: Boolean = false) : ChallengeResult()
+    data class Failed(val error: PaymentActionError) : ChallengeResult()
 }

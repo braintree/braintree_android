@@ -103,7 +103,7 @@ class PendingChallengeUnitTest {
 
     @Test
     fun `completeIfNotAttached ends a challenge the shell never attached to`() = runTest {
-        val timedOut = ChallengeResult.Failed(IllegalStateException("handshake timed out"))
+        val timedOut = ChallengeResult.Failed(PaymentActionError.ThreeDSecureFailed("handshake timed out"))
 
         assertTrue(sut.completeIfNotAttached(timedOut))
 

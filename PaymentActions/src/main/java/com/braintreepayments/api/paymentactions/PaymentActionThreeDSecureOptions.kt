@@ -19,8 +19,8 @@ import java.util.Objects
  *   customer to this app. `null` sends no URL. When set, an activity in this app must handle the URL: declare
  *   an intent filter with the `VIEW` action, the `DEFAULT` category and a `<data>` element that matches it, on
  *   an activity with `android:exported="true"` and no `android:permission`, so the other app can open it.
- *   Otherwise [PaymentActionsClient.handleNextAction] returns a [PaymentActionResult.Failure] with an
- *   [com.braintreepayments.api.core.InvalidArgumentException] before 3D Secure starts.
+ *   Otherwise [PaymentActionsClient.handleNextAction] returns a [PaymentActionResult.Failure] with a
+ *   [PaymentActionError.InvalidThreeDSecureOptions] before 3D Secure starts.
  *
  * Options, and the customizations they hold, are equal when all their values are equal.
  */

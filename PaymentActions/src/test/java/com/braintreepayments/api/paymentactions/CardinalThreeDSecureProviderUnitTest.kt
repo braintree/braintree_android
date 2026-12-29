@@ -2,7 +2,6 @@ package com.braintreepayments.api.paymentactions
 
 import android.content.Context
 import androidx.fragment.app.FragmentActivity
-import com.braintreepayments.api.core.BraintreeException
 import com.braintreepayments.api.core.Configuration
 import com.braintreepayments.api.testutils.MockkBraintreeClientBuilder
 import com.cardinalcommerce.cardinalmobilesdk.Cardinal
@@ -55,8 +54,8 @@ class CardinalThreeDSecureProviderUnitTest {
     private val challengeOutcomes = listOf(
         ChallengeResult.Completed("server-jwt"),
         ChallengeResult.Abandoned(),
-        ChallengeResult.Failed(BraintreeException("Cardinal reported an error")),
-        ChallengeResult.Failed(BraintreeException(ChallengeCoordinator.CHALLENGE_TIMED_OUT_MESSAGE)),
+        ChallengeResult.Failed(PaymentActionError.ThreeDSecureFailed("Cardinal reported an error")),
+        ChallengeResult.Failed(PaymentActionError.ThreeDSecureTimedOut()),
     )
 
     @Before
@@ -160,8 +159,8 @@ class CardinalThreeDSecureProviderUnitTest {
     fun `collectDeviceData with a missing JWT returns Failed without touching Cardinal`() = runTest {
         val result = buildSut(configuration(jwt = null)).collectDeviceData()
 
-        val error = assertIs<BraintreeException>(assertIs<DeviceDataResult.Failed>(result).error)
-        assertEquals(CardinalThreeDSecureProvider.MISSING_CARDINAL_JWT_MESSAGE, error.message)
+        val error = assertIs<PaymentActionError.ThreeDSecureNotConfigured>(assertIs<DeviceDataResult.Failed>(result).error)
+        assertEquals(PaymentActionError.THREE_D_SECURE_NOT_CONFIGURED_MESSAGE, error.message)
         verify(exactly = 0) { cardinal.configure(any(), any()) }
         verify(exactly = 0) { cardinal.init(any(), any<CardinalInitService>()) }
     }
@@ -170,8 +169,8 @@ class CardinalThreeDSecureProviderUnitTest {
     fun `collectDeviceData with an empty JWT returns Failed`() = runTest {
         val result = buildSut(configuration(jwt = "")).collectDeviceData()
 
-        val error = assertIs<BraintreeException>(assertIs<DeviceDataResult.Failed>(result).error)
-        assertEquals(CardinalThreeDSecureProvider.MISSING_CARDINAL_JWT_MESSAGE, error.message)
+        val error = assertIs<PaymentActionError.ThreeDSecureNotConfigured>(assertIs<DeviceDataResult.Failed>(result).error)
+        assertEquals(PaymentActionError.THREE_D_SECURE_NOT_CONFIGURED_MESSAGE, error.message)
     }
 
     @Test
@@ -182,8 +181,8 @@ class CardinalThreeDSecureProviderUnitTest {
 
         val result = buildSut().collectDeviceData()
 
-        val error = assertIs<BraintreeException>(assertIs<DeviceDataResult.Failed>(result).error)
-        assertEquals(CardinalThreeDSecureProvider.CARDINAL_SETUP_VALIDATION_FAILED_MESSAGE, error.message)
+        val error = assertIs<PaymentActionError.ThreeDSecureFailed>(assertIs<DeviceDataResult.Failed>(result).error)
+        assertEquals(threeDSecureFailedMessage(CardinalThreeDSecureProvider.CARDINAL_SETUP_VALIDATION_FAILED_MESSAGE), error.message)
     }
 
     @Test
@@ -197,8 +196,8 @@ class CardinalThreeDSecureProviderUnitTest {
 
         val result = buildSut().collectDeviceData()
 
-        val error = assertIs<BraintreeException>(assertIs<DeviceDataResult.Failed>(result).error)
-        assertEquals("Invalid JWT signature", error.message)
+        val error = assertIs<PaymentActionError.ThreeDSecureFailed>(assertIs<DeviceDataResult.Failed>(result).error)
+        assertEquals(threeDSecureFailedMessage("Invalid JWT signature"), error.message)
     }
 
     @Test
@@ -213,8 +212,8 @@ class CardinalThreeDSecureProviderUnitTest {
 
             val result = buildSut().collectDeviceData()
 
-            val error = assertIs<BraintreeException>(assertIs<DeviceDataResult.Failed>(result).error)
-            assertEquals(CardinalThreeDSecureProvider.CARDINAL_SETUP_VALIDATION_FAILED_MESSAGE, error.message)
+            val error = assertIs<PaymentActionError.ThreeDSecureFailed>(assertIs<DeviceDataResult.Failed>(result).error)
+            assertEquals(threeDSecureFailedMessage(CardinalThreeDSecureProvider.CARDINAL_SETUP_VALIDATION_FAILED_MESSAGE), error.message)
         }
 
     @Test
@@ -237,8 +236,8 @@ class CardinalThreeDSecureProviderUnitTest {
 
         val result = buildSut().collectDeviceData()
 
-        val error = assertIs<BraintreeException>(assertIs<DeviceDataResult.Failed>(result).error)
-        assertEquals("${CardinalThreeDSecureProvider.CARDINAL_SETUP_ERROR_MESSAGE} bad input", error.message)
+        val error = assertIs<PaymentActionError.ThreeDSecureFailed>(assertIs<DeviceDataResult.Failed>(result).error)
+        assertEquals(threeDSecureFailedMessage("${CardinalThreeDSecureProvider.CARDINAL_SETUP_ERROR_MESSAGE} bad input"), error.message)
         assertSame(cause, error.cause)
         verify(exactly = 0) { cardinal.init(any(), any<CardinalInitService>()) }
     }
@@ -250,8 +249,8 @@ class CardinalThreeDSecureProviderUnitTest {
 
         val result = buildSut().collectDeviceData()
 
-        val error = assertIs<BraintreeException>(assertIs<DeviceDataResult.Failed>(result).error)
-        assertEquals("${CardinalThreeDSecureProvider.CARDINAL_SETUP_ERROR_MESSAGE} init failed", error.message)
+        val error = assertIs<PaymentActionError.ThreeDSecureFailed>(assertIs<DeviceDataResult.Failed>(result).error)
+        assertEquals(threeDSecureFailedMessage("${CardinalThreeDSecureProvider.CARDINAL_SETUP_ERROR_MESSAGE} init failed"), error.message)
         assertSame(cause, error.cause)
     }
 
@@ -262,9 +261,9 @@ class CardinalThreeDSecureProviderUnitTest {
 
         val result = buildSut().collectDeviceData()
 
-        val error = assertIs<BraintreeException>(assertIs<DeviceDataResult.Failed>(result).error)
+        val error = assertIs<PaymentActionError.ThreeDSecureFailed>(assertIs<DeviceDataResult.Failed>(result).error)
         assertEquals(
-            "${CardinalThreeDSecureProvider.CARDINAL_SETUP_ERROR_MESSAGE} Caught in Cardinal.configure",
+            threeDSecureFailedMessage("${CardinalThreeDSecureProvider.CARDINAL_SETUP_ERROR_MESSAGE} Caught in Cardinal.configure"),
             error.message,
         )
     }
@@ -279,7 +278,9 @@ class CardinalThreeDSecureProviderUnitTest {
 
         val result = sut.collectDeviceData()
 
-        assertSame(configurationError, assertIs<DeviceDataResult.Failed>(result).error)
+        val error = assertIs<PaymentActionError.NetworkError>(assertIs<DeviceDataResult.Failed>(result).error)
+        assertEquals("No configuration", error.message)
+        assertSame(configurationError, error.cause)
         verify(exactly = 0) { cardinal.configure(any(), any()) }
     }
 
@@ -304,8 +305,8 @@ class CardinalThreeDSecureProviderUnitTest {
     fun `presentChallenge with a missing JWT returns Failed without presenting the challenge`() = runTest {
         val result = buildSut(configuration(jwt = null)).presentChallenge("mpi-tx-id", "challenge-payload")
 
-        val error = assertIs<BraintreeException>(assertIs<ChallengeResult.Failed>(result).error)
-        assertEquals(CardinalThreeDSecureProvider.MISSING_CARDINAL_JWT_MESSAGE, error.message)
+        val error = assertIs<PaymentActionError.ThreeDSecureNotConfigured>(assertIs<ChallengeResult.Failed>(result).error)
+        assertEquals(PaymentActionError.THREE_D_SECURE_NOT_CONFIGURED_MESSAGE, error.message)
         coVerify(exactly = 0) { challengeCoordinator.startChallenge(any(), any(), any()) }
     }
 
@@ -317,8 +318,8 @@ class CardinalThreeDSecureProviderUnitTest {
 
         val result = buildSut().presentChallenge("mpi-tx-id", "challenge-payload")
 
-        val error = assertIs<BraintreeException>(assertIs<ChallengeResult.Failed>(result).error)
-        assertEquals(CardinalThreeDSecureProvider.CARDINAL_SETUP_VALIDATION_FAILED_MESSAGE, error.message)
+        val error = assertIs<PaymentActionError.ThreeDSecureFailed>(assertIs<ChallengeResult.Failed>(result).error)
+        assertEquals(threeDSecureFailedMessage(CardinalThreeDSecureProvider.CARDINAL_SETUP_VALIDATION_FAILED_MESSAGE), error.message)
         coVerify(exactly = 0) { challengeCoordinator.startChallenge(any(), any(), any()) }
     }
 
@@ -515,7 +516,7 @@ class CardinalThreeDSecureProviderUnitTest {
     ) = CardinalThreeDSecureProvider.toChallengeResult(actionCode, serverJwt, errorDescription)
 
     private fun ChallengeResult.errorMessage(): String? =
-        assertIs<BraintreeException>(assertIs<ChallengeResult.Failed>(this).error).message
+        assertIs<PaymentActionError.ThreeDSecureFailed>(assertIs<ChallengeResult.Failed>(this).error).message
 
     @Test
     fun `SUCCESS and NOACTION with a server JWT complete as authenticated`() {
@@ -535,7 +536,7 @@ class CardinalThreeDSecureProviderUnitTest {
             listOf(null, "").forEach { jwt ->
                 val message = map(code, serverJwt = jwt).errorMessage()
 
-                assertEquals(CardinalThreeDSecureProvider.MISSING_SERVER_JWT_MESSAGE, message)
+                assertEquals(threeDSecureFailedMessage(CardinalThreeDSecureProvider.MISSING_SERVER_JWT_MESSAGE), message)
             }
         }
     }
@@ -550,8 +551,7 @@ class CardinalThreeDSecureProviderUnitTest {
     fun `ERROR fails with Cardinal's error description`() {
         val result = map(CardinalActionCode.ERROR, errorDescription = "Invalid transition")
 
-        assertEquals("Invalid transition", result.errorMessage())
-        assertTrue(assertIs<ChallengeResult.Failed>(result).is3DSError)
+        assertEquals(threeDSecureFailedMessage("Invalid transition"), result.errorMessage())
     }
 
     @Test
@@ -559,7 +559,7 @@ class CardinalThreeDSecureProviderUnitTest {
         listOf(null, " ").forEach { description ->
             val result = map(CardinalActionCode.ERROR, errorDescription = description)
 
-            assertEquals(CardinalThreeDSecureProvider.CHALLENGE_ERROR_MESSAGE, result.errorMessage())
+            assertEquals(threeDSecureFailedMessage(CardinalThreeDSecureProvider.CHALLENGE_ERROR_MESSAGE), result.errorMessage())
         }
     }
 
@@ -567,17 +567,7 @@ class CardinalThreeDSecureProviderUnitTest {
     fun `a missing action code fails as unrecognized`() {
         val message = map(actionCode = null).errorMessage()
 
-        assertTrue(message!!.startsWith(CardinalThreeDSecureProvider.UNRECOGNIZED_ACTION_CODE_MESSAGE))
-    }
-
-    @Test
-    fun `only ERROR is reported as a 3DS error`() {
-        val non3DSErrors = listOf(
-            map(CardinalActionCode.SUCCESS, serverJwt = null),
-            map(actionCode = null),
-        )
-
-        non3DSErrors.forEach { assertFalse(assertIs<ChallengeResult.Failed>(it).is3DSError) }
+        assertTrue(message!!.startsWith(threeDSecureFailedMessage(CardinalThreeDSecureProvider.UNRECOGNIZED_ACTION_CODE_MESSAGE)))
     }
 
     @Test

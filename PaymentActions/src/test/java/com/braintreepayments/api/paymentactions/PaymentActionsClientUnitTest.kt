@@ -1,8 +1,10 @@
 package com.braintreepayments.api.paymentactions
 
 import com.braintreepayments.api.core.AnalyticsEventParams
+import com.braintreepayments.api.core.Authorization
 import com.braintreepayments.api.core.BraintreeClient
-import com.braintreepayments.api.core.BraintreeException
+import com.braintreepayments.api.core.ClientToken
+import com.braintreepayments.api.core.TokenizationKey
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -20,7 +22,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
-import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -36,8 +37,9 @@ class PaymentActionsClientUnitTest {
 
     private fun paymentAction(status: PaymentActionStatus) = PaymentAction(id = "pa123", status = status)
 
-    private fun buildClient() = PaymentActionsClient(
+    private fun buildClient(authorization: Authorization = mockk<ClientToken>()) = PaymentActionsClient(
         braintreeClient,
+        authorization,
         threeDSecureProvider,
         service,
         testDispatcher,
@@ -62,7 +64,7 @@ class PaymentActionsClientUnitTest {
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `handleNextAction propagates service Failure`() = runTest(testDispatcher) {
-        val error = IOException("Network error")
+        val error = networkError()
         coEvery { service.getPaymentAction() } returns PaymentActionServiceResult.Failure(error)
 
         val result = buildClient().handleNextAction()
@@ -80,7 +82,9 @@ class PaymentActionsClientUnitTest {
         val result = buildClient().handleNextAction()
 
         val failure = assertIs<PaymentActionResult.Failure>(result)
-        assertSame(error, failure.error)
+        val invalidResponse = assertIs<PaymentActionError.InvalidResponse>(failure.error)
+        assertEquals(invalidResponseMessage("unexpected"), invalidResponse.message)
+        assertSame(error, invalidResponse.cause)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -104,7 +108,7 @@ class PaymentActionsClientUnitTest {
         val second = client.handleNextAction()
 
         val failure = assertIs<PaymentActionResult.Failure>(second)
-        val error = assertIs<BraintreeException>(failure.error)
+        val error = assertIs<PaymentActionError.AlreadyInProgress>(failure.error)
         assertEquals(PaymentActionsClient.HANDLE_NEXT_ACTION_IN_PROGRESS_MESSAGE, error.message)
 
         firstFetch.complete(PaymentActionServiceResult.Success(paymentAction(PaymentActionStatus.SUCCEEDED)))
@@ -297,7 +301,7 @@ class PaymentActionsClientUnitTest {
     @Test
     fun `submitForPaymentAction propagates service Failure`() = runTest(testDispatcher) {
         val creditCard = CreditCard(number = "4111111111111111", expirationMonth = "12", expirationYear = "2028")
-        val error = IOException("Network error")
+        val error = networkError()
         coEvery { service.setPaymentActionPaymentMethod(creditCard) } returns PaymentActionServiceResult.Failure(error)
 
         val result = buildClient().submitForPaymentAction(creditCard)
@@ -329,7 +333,7 @@ class PaymentActionsClientUnitTest {
             val second = client.submitForPaymentAction(creditCard)
 
             val failure = assertIs<PaymentActionResult.Failure>(second)
-            val error = assertIs<BraintreeException>(failure.error)
+            val error = assertIs<PaymentActionError.AlreadyInProgress>(failure.error)
             assertEquals(PaymentActionsClient.SUBMIT_FOR_PAYMENT_ACTION_IN_PROGRESS_MESSAGE, error.message)
             coVerify(exactly = 0) { service.setPaymentActionPaymentMethod(any()) }
             // A rejected call never started, so it sends no analytics.
@@ -354,7 +358,7 @@ class PaymentActionsClientUnitTest {
             val second = client.handleNextAction()
 
             val failure = assertIs<PaymentActionResult.Failure>(second)
-            val error = assertIs<BraintreeException>(failure.error)
+            val error = assertIs<PaymentActionError.AlreadyInProgress>(failure.error)
             assertEquals(PaymentActionsClient.HANDLE_NEXT_ACTION_IN_PROGRESS_MESSAGE, error.message)
             coVerify(exactly = 0) { service.getPaymentAction() }
 
@@ -372,11 +376,14 @@ class PaymentActionsClientUnitTest {
 
             val result = buildClient().submitForPaymentAction(creditCard)
 
-            assertSame(error, assertIs<PaymentActionResult.Failure>(result).error)
+            val invalidResponse = assertIs<PaymentActionError.InvalidResponse>(
+                assertIs<PaymentActionResult.Failure>(result).error
+            )
+            assertSame(error, invalidResponse.cause)
             verify {
                 braintreeClient.sendAnalyticsEvent(
                     PaymentActionsAnalytics.SET_PAYMENT_ACTION_PAYMENT_METHOD_FAILED,
-                    AnalyticsEventParams(errorDescription = error.message),
+                    AnalyticsEventParams(errorDescription = invalidResponseMessage("unexpected")),
                     any(),
                 )
             }
@@ -434,7 +441,7 @@ class PaymentActionsClientUnitTest {
     @Test
     fun `handleNextAction sends verify failed with the error when a 3D Secure call fails`() =
         runTest(testDispatcher) {
-            val error = IOException("Network error")
+            val error = networkError()
             coEvery { service.getPaymentAction() } returns threeDSecureChallenge
             coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns
                 ChallengeResult.Completed("server-jwt")
@@ -464,7 +471,7 @@ class PaymentActionsClientUnitTest {
         verify {
             braintreeClient.sendAnalyticsEvent(
                 PaymentActionsAnalytics.VERIFY_FAILED,
-                AnalyticsEventParams(errorDescription = "unexpected"),
+                AnalyticsEventParams(errorDescription = invalidResponseMessage("unexpected")),
             )
         }
     }
@@ -486,7 +493,7 @@ class PaymentActionsClientUnitTest {
     @Test
     fun `handleNextAction sends no verify outcome when the call never reaches 3D Secure`() =
         runTest(testDispatcher) {
-            coEvery { service.getPaymentAction() } returns PaymentActionServiceResult.Failure(IOException("offline"))
+            coEvery { service.getPaymentAction() } returns PaymentActionServiceResult.Failure(networkError("offline"))
 
             buildClient().handleNextAction()
 
@@ -558,7 +565,7 @@ class PaymentActionsClientUnitTest {
         coEvery { service.getPaymentAction() } returns threeDSecureChallenge
         coEvery { threeDSecureProvider.presentChallenge(any(), any()) } returns ChallengeResult.Completed("server-jwt")
         coEvery { service.signalCustomerActionComplete(challengeSignal) } returns
-            PaymentActionServiceResult.Failure(IOException("Network error"))
+            PaymentActionServiceResult.Failure(networkError())
 
         buildClient().handleNextAction()
 
@@ -647,5 +654,32 @@ class PaymentActionsClientUnitTest {
 
             val failure = assertIs<PaymentActionResult.Failure>(concurrentResult)
             assertEquals(PaymentActionsClient.HANDLE_NEXT_ACTION_IN_PROGRESS_MESSAGE, failure.error.message)
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `submitForPaymentAction with a tokenization key returns ClientTokenRequired without a request`() =
+        runTest(testDispatcher) {
+            val creditCard = CreditCard(number = "4111111111111111", expirationMonth = "12", expirationYear = "2028")
+
+            val result = buildClient(authorization = mockk<TokenizationKey>()).submitForPaymentAction(creditCard)
+
+            val error = assertIs<PaymentActionError.ClientTokenRequired>(assertIs<PaymentActionResult.Failure>(result).error)
+            assertEquals(PaymentActionError.CLIENT_TOKEN_REQUIRED_MESSAGE, error.message)
+            coVerify(exactly = 0) { service.setPaymentActionPaymentMethod(any()) }
+            // Like iOS, the call is rejected before it starts, so it sends no analytics.
+            verify(exactly = 0) { braintreeClient.sendAnalyticsEvent(any(), any(), any()) }
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `handleNextAction with a tokenization key returns ClientTokenRequired without a request`() =
+        runTest(testDispatcher) {
+            val result = buildClient(authorization = mockk<TokenizationKey>()).handleNextAction()
+
+            val error = assertIs<PaymentActionError.ClientTokenRequired>(assertIs<PaymentActionResult.Failure>(result).error)
+            assertEquals(PaymentActionError.CLIENT_TOKEN_REQUIRED_MESSAGE, error.message)
+            coVerify(exactly = 0) { service.getPaymentAction() }
+            verify(exactly = 0) { braintreeClient.sendAnalyticsEvent(any(), any(), any()) }
         }
 }

@@ -49,13 +49,13 @@ class PaymentActionMethodViewModel(
 
     fun submit(request: PaymentActionRequest) {
         if (inFlight?.isActive == true) return
-        inFlight = viewModelScope.launch { route(runCatchingErrors { driveToOutcome(request) }) }
+        inFlight = viewModelScope.launch { routeCatchingErrors { driveToOutcome(request) } }
     }
 
     fun advance() {
         if (inFlight?.isActive == true) return
         showProgress(R.string.payment_actions_progress_next_action)
-        inFlight = viewModelScope.launch { route(runCatchingErrors { client().handleNextAction() }) }
+        inFlight = viewModelScope.launch { routeCatchingErrors { client().handleNextAction() } }
     }
 
     /**
@@ -108,7 +108,7 @@ class PaymentActionMethodViewModel(
         _flowState.value = PaymentActionFlowState.Submitting(message)
     }
 
-    // Constructed on first use, inside runCatchingErrors: BraintreeClient construction parses the
+    // Constructed on first use, inside routeCatchingErrors: BraintreeClient construction parses the
     // authorization (throws on a malformed token) and overwrites the global MerchantRepository.
     private fun client(): PaymentActionsClient {
         return paymentActionsClient ?: PaymentActionsClient(getApplication(), clientToken).also {
@@ -116,17 +116,23 @@ class PaymentActionMethodViewModel(
         }
     }
 
-    // Throwable, not Exception: PaymentActionsService.getPaymentAction is a stub that throws
-    // NotImplementedError (an Error); the demo must surface it, not crash.
+    // Errors thrown outside the SDK (client construction, the demo backend) are shown as a failure
+    // instead of crashing the demo. Throwable, not Exception, so an Error is shown too.
     @Suppress("TooGenericExceptionCaught")
-    private suspend fun runCatchingErrors(block: suspend () -> PaymentActionResult): PaymentActionResult {
-        return try {
+    private suspend fun routeCatchingErrors(block: suspend () -> PaymentActionResult) {
+        val result = try {
             block()
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (t: Throwable) {
-            PaymentActionResult.Failure(t)
+            sendFailure(t)
+            return
         }
+        route(result)
+    }
+
+    private suspend fun sendFailure(error: Throwable) {
+        _events.send(PaymentActionMethodEvent.Terminal(STATE_FAILURE, "", error.message ?: error.toString()))
     }
 
     private suspend fun route(result: PaymentActionResult) {
@@ -139,13 +145,7 @@ class PaymentActionMethodViewModel(
                 _events.send(PaymentActionMethodEvent.Terminal(STATE_EXPIRED, result.id))
             is PaymentActionResult.Unrecognized ->
                 _events.send(PaymentActionMethodEvent.Terminal(STATE_UNRECOGNIZED, result.id))
-            is PaymentActionResult.Failure -> _events.send(
-                PaymentActionMethodEvent.Terminal(
-                    STATE_FAILURE,
-                    "",
-                    result.error.message ?: result.error.toString()
-                )
-            )
+            is PaymentActionResult.Failure -> sendFailure(result.error)
             is PaymentActionResult.ServerActionRequired ->
                 _events.send(PaymentActionMethodEvent.ServerActionRequired(result.id, result.serverAction))
             is PaymentActionResult.PaymentMethodRequired -> {

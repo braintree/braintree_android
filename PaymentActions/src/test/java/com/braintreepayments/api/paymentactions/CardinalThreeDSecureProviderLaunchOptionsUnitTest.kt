@@ -7,7 +7,6 @@ import android.content.IntentFilter
 import android.content.pm.ActivityInfo
 import androidx.test.core.app.ApplicationProvider
 import com.braintreepayments.api.core.Configuration
-import com.braintreepayments.api.core.InvalidArgumentException
 import com.braintreepayments.api.testutils.MockkBraintreeClientBuilder
 import com.cardinalcommerce.cardinalmobilesdk.Cardinal
 import com.cardinalcommerce.cardinalmobilesdk.enums.CardinalRenderType
@@ -355,7 +354,7 @@ class CardinalThreeDSecureProviderLaunchOptionsUnitTest {
 
         val result = buildSut(options).collectDeviceData()
 
-        val error = assertIs<InvalidArgumentException>(assertIs<DeviceDataResult.Failed>(result).error)
+        val error = assertIs<PaymentActionError.InvalidThreeDSecureOptions>(assertIs<DeviceDataResult.Failed>(result).error)
         assertEquals(CardinalThreeDSecureProvider.rejectedCustomizationMessage("labelCustomization"), error.message)
         assertTrue(configured.isEmpty())
     }
@@ -375,7 +374,7 @@ class CardinalThreeDSecureProviderLaunchOptionsUnitTest {
 
         val result = sut.collectDeviceData()
 
-        val error = assertIs<InvalidArgumentException>(assertIs<DeviceDataResult.Failed>(result).error)
+        val error = assertIs<PaymentActionError.InvalidThreeDSecureOptions>(assertIs<DeviceDataResult.Failed>(result).error)
         assertEquals(CardinalThreeDSecureProvider.requestorAppUrlNotHandledMessage(REQUESTOR_APP_URL), error.message)
         assertTrue(configured.isEmpty())
     }
@@ -388,7 +387,7 @@ class CardinalThreeDSecureProviderLaunchOptionsUnitTest {
 
         val result = sut.presentChallenge("mpi-tx-id", "challenge-payload")
 
-        val error = assertIs<InvalidArgumentException>(assertIs<ChallengeResult.Failed>(result).error)
+        val error = assertIs<PaymentActionError.InvalidThreeDSecureOptions>(assertIs<ChallengeResult.Failed>(result).error)
         assertEquals(CardinalThreeDSecureProvider.requestorAppUrlNotHandledMessage(REQUESTOR_APP_URL), error.message)
         assertEquals(1, configured.size)
     }
@@ -399,7 +398,7 @@ class CardinalThreeDSecureProviderLaunchOptionsUnitTest {
 
         val result = buildSut(PaymentActionThreeDSecureOptions(requestorAppUrl = REQUESTOR_APP_URL)).collectDeviceData()
 
-        assertIs<InvalidArgumentException>(assertIs<DeviceDataResult.Failed>(result).error)
+        assertIs<PaymentActionError.InvalidThreeDSecureOptions>(assertIs<DeviceDataResult.Failed>(result).error)
     }
 
     @Test
@@ -408,7 +407,7 @@ class CardinalThreeDSecureProviderLaunchOptionsUnitTest {
 
         val result = buildSut(PaymentActionThreeDSecureOptions(requestorAppUrl = REQUESTOR_APP_URL)).collectDeviceData()
 
-        assertIs<InvalidArgumentException>(assertIs<DeviceDataResult.Failed>(result).error)
+        assertIs<PaymentActionError.InvalidThreeDSecureOptions>(assertIs<DeviceDataResult.Failed>(result).error)
     }
 
     @Test
@@ -417,7 +416,7 @@ class CardinalThreeDSecureProviderLaunchOptionsUnitTest {
 
         val result = buildSut(PaymentActionThreeDSecureOptions(requestorAppUrl = REQUESTOR_APP_URL)).collectDeviceData()
 
-        assertIs<InvalidArgumentException>(assertIs<DeviceDataResult.Failed>(result).error)
+        assertIs<PaymentActionError.InvalidThreeDSecureOptions>(assertIs<DeviceDataResult.Failed>(result).error)
         assertTrue(configured.isEmpty())
     }
 
@@ -427,7 +426,7 @@ class CardinalThreeDSecureProviderLaunchOptionsUnitTest {
 
         val result = buildSut(PaymentActionThreeDSecureOptions(requestorAppUrl = REQUESTOR_APP_URL)).collectDeviceData()
 
-        assertIs<InvalidArgumentException>(assertIs<DeviceDataResult.Failed>(result).error)
+        assertIs<PaymentActionError.InvalidThreeDSecureOptions>(assertIs<DeviceDataResult.Failed>(result).error)
         assertTrue(configured.isEmpty())
     }
 
@@ -451,7 +450,7 @@ class CardinalThreeDSecureProviderLaunchOptionsUnitTest {
 
         val result = sut.presentChallenge("mpi-tx-id", "challenge-payload")
 
-        assertIs<InvalidArgumentException>(assertIs<ChallengeResult.Failed>(result).error)
+        assertIs<PaymentActionError.InvalidThreeDSecureOptions>(assertIs<ChallengeResult.Failed>(result).error)
         assertTrue(configured.isEmpty())
     }
 
