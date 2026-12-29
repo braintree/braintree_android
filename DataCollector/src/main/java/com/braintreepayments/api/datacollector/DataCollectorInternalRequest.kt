@@ -16,21 +16,21 @@ data class DataCollectorInternalRequest(
     val hasUserLocationConsent: Boolean,
     var additionalData: HashMap<String, String>? = null,
     var applicationGuid: String? = null,
-    var isDisableBeacon: Boolean = false
+    var isDisableBeacon: Boolean = false,
 ) {
-
     /**
      * @Property clientMetadataId The desired pairing ID, trimmed to 32 characters.
      */
     var clientMetadataId: String? = null
         set(value) {
-            field = value?.let {
-                if (it.length > RISK_CORRELATION_ID_MAX_LENGTH) {
-                    it.substring(0, RISK_CORRELATION_ID_MAX_LENGTH)
-                } else {
-                    it.substring(0, it.length)
+            field =
+                value?.let {
+                    if (it.length > RISK_CORRELATION_ID_MAX_LENGTH) {
+                        it.substring(0, RISK_CORRELATION_ID_MAX_LENGTH)
+                    } else {
+                        it.substring(0, it.length)
+                    }
                 }
-            }
         }
 
     companion object {

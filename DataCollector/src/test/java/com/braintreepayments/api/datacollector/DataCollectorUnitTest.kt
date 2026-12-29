@@ -29,9 +29,8 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @ExtendWith(RobolectricExtension::class)
-@Suppress("MaxLineLength")
+@Suppress("MaxLineLength", "ktlint:standard:max-line-length")
 class DataCollectorUnitTest {
-
     private val testDispatcher = StandardTestDispatcher()
 
     @MockK
@@ -61,23 +60,24 @@ class DataCollectorUnitTest {
 
     @BeforeEach
     fun beforeEach() {
-
         MockKAnnotations.init(this, relaxed = true)
 
         every { configuration.environment } returns "sandbox"
         every { uuidHelper.getInstallationGUID(context) } returns sampleInstallationGUID
-        every { magnesInternalClient.getClientMetadataId(
-            context,
-            configuration,
-            any()
-        ) } returns "paypal-clientmetadata-id"
+        every {
+            magnesInternalClient.getClientMetadataId(
+                context,
+                configuration,
+                any(),
+            )
+        } returns "paypal-clientmetadata-id"
 
         every {
             magnesInternalClient.getClientMetadataIdWithCallback(
                 context,
                 configuration,
                 any(),
-                any()
+                any(),
             )
         } answers {
             val callback = arg<(String?, Exception?) -> Unit>(3)
@@ -87,7 +87,6 @@ class DataCollectorUnitTest {
 
     @Test
     fun `when getPayPalInstallationGUID is called, the installation GUID is returned from UUIDHelper`() {
-
         val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper)
 
         assertEquals(sampleInstallationGUID, sut.getPayPalInstallationGUID(context))
@@ -105,7 +104,7 @@ class DataCollectorUnitTest {
             magnesInternalClient.getClientMetadataId(
                 context,
                 configuration,
-                capture(captor)
+                capture(captor),
             )
         }
 
@@ -117,15 +116,16 @@ class DataCollectorUnitTest {
 
     @Test
     fun `when getClientMetadataId is called with a custom request, the custom request is forwarded to magnes`() {
-
         val customRequest =
             DataCollectorInternalRequest(true)
 
-        every { magnesInternalClient.getClientMetadataId(
-            context,
-            configuration,
-            customRequest
-        ) } returns "paypal-clientmetadata-id"
+        every {
+            magnesInternalClient.getClientMetadataId(
+                context,
+                configuration,
+                customRequest,
+            )
+        } returns "paypal-clientmetadata-id"
 
         val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper)
         sut.getClientMetadataId(context, customRequest, configuration)
@@ -134,14 +134,13 @@ class DataCollectorUnitTest {
             magnesInternalClient.getClientMetadataId(
                 context,
                 configuration,
-                customRequest
+                customRequest,
             )
         }
     }
 
     @Test
     fun `when getClientMetadataId is called, the client metadata id from magnes is returned`() {
-
         val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper)
         val result = sut.getClientMetadataId(context, configuration, true)
 
@@ -149,367 +148,392 @@ class DataCollectorUnitTest {
     }
 
     @Test
-    fun `when collectDeviceData is called and configuration fetch fails, callback receives a failure result with the configuration error`() = runTest(testDispatcher) {
-        val configError = IOException("configuration error")
-        val braintreeClient = MockkBraintreeClientBuilder()
-            .configurationError(configError)
-            .build()
+    fun `when collectDeviceData is called and configuration fetch fails, callback receives a failure result with the configuration error`() =
+        runTest(testDispatcher) {
+            val configError = IOException("configuration error")
+            val braintreeClient =
+                MockkBraintreeClientBuilder()
+                    .configurationError(configError)
+                    .build()
 
-        val testScope = TestScope(testDispatcher)
-        val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
-        sut.collectDeviceData(context, dataCollectorRequest, callback)
-        advanceUntilIdle()
+            val testScope = TestScope(testDispatcher)
+            val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
+            sut.collectDeviceData(context, dataCollectorRequest, callback)
+            advanceUntilIdle()
 
-        val deviceDataCaptor = slot<DataCollectorResult>()
-        verify { callback.onDataCollectorResult(capture(deviceDataCaptor)) }
+            val deviceDataCaptor = slot<DataCollectorResult>()
+            verify { callback.onDataCollectorResult(capture(deviceDataCaptor)) }
 
-        val result = deviceDataCaptor.captured
-        assertTrue(result is DataCollectorResult.Failure)
-        assertEquals(configError, (result as DataCollectorResult.Failure).error)
-    }
-
-    @Test
-    fun `when collectDeviceData is called, the installation guid is forwarded to magnes and user location consent defaults to false`() = runTest(testDispatcher) {
-        val braintreeClient = MockkBraintreeClientBuilder()
-            .configurationSuccess(configuration)
-            .build()
-
-        val testScope = TestScope(testDispatcher)
-        val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
-        sut.collectDeviceData(context, dataCollectorRequest, callback)
-        advanceUntilIdle()
-
-        val captor = slot<DataCollectorInternalRequest>()
-        verify {
-            magnesInternalClient.getClientMetadataId(
-                context,
-                configuration,
-                capture(captor)
-            )
+            val result = deviceDataCaptor.captured
+            assertTrue(result is DataCollectorResult.Failure)
+            assertEquals(configError, (result as DataCollectorResult.Failure).error)
         }
 
-        val request = captor.captured
-        assertEquals(sampleInstallationGUID, request.applicationGuid)
-        assertFalse(request.hasUserLocationConsent)
-    }
-
     @Test
-    fun `when collectDeviceData is called with a request containing a risk correlation id, the risk correlation id is forwarded to magnes as the client metadata id`() = runTest(testDispatcher) {
-        val braintreeClient = MockkBraintreeClientBuilder()
-            .configurationSuccess(configuration)
-            .build()
+    fun `when collectDeviceData is called, the installation guid is forwarded to magnes and user location consent defaults to false`() =
+        runTest(testDispatcher) {
+            val braintreeClient =
+                MockkBraintreeClientBuilder()
+                    .configurationSuccess(configuration)
+                    .build()
 
-        val testScope = TestScope(testDispatcher)
-        val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
-        sut.collectDeviceData(context, dataCollectorRequest, callback)
-        advanceUntilIdle()
+            val testScope = TestScope(testDispatcher)
+            val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
+            sut.collectDeviceData(context, dataCollectorRequest, callback)
+            advanceUntilIdle()
 
-        val captor = slot<DataCollectorInternalRequest>()
-        verify {
-            magnesInternalClient.getClientMetadataId(
-                context,
-                configuration,
-                capture(captor)
-            )
+            val captor = slot<DataCollectorInternalRequest>()
+            verify {
+                magnesInternalClient.getClientMetadataId(
+                    context,
+                    configuration,
+                    capture(captor),
+                )
+            }
+
+            val request = captor.captured
+            assertEquals(sampleInstallationGUID, request.applicationGuid)
+            assertFalse(request.hasUserLocationConsent)
         }
 
-        val request = captor.captured
-        assertEquals(sampleInstallationGUID, request.applicationGuid)
-        assertEquals(riskCorrelationId, request.clientMetadataId)
-        assertFalse(request.hasUserLocationConsent)
-    }
+    @Test
+    fun `when collectDeviceData is called with a request containing a risk correlation id, the risk correlation id is forwarded to magnes as the client metadata id`() =
+        runTest(testDispatcher) {
+            val braintreeClient =
+                MockkBraintreeClientBuilder()
+                    .configurationSuccess(configuration)
+                    .build()
+
+            val testScope = TestScope(testDispatcher)
+            val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
+            sut.collectDeviceData(context, dataCollectorRequest, callback)
+            advanceUntilIdle()
+
+            val captor = slot<DataCollectorInternalRequest>()
+            verify {
+                magnesInternalClient.getClientMetadataId(
+                    context,
+                    configuration,
+                    capture(captor),
+                )
+            }
+
+            val request = captor.captured
+            assertEquals(sampleInstallationGUID, request.applicationGuid)
+            assertEquals(riskCorrelationId, request.clientMetadataId)
+            assertFalse(request.hasUserLocationConsent)
+        }
 
     @Test
     @Throws(Exception::class)
-    fun `when collectDeviceData succeeds, callback receives a success result containing device data json with the correlation id from magnes`() = runTest(testDispatcher) {
-        val braintreeClient = MockkBraintreeClientBuilder()
-            .configurationSuccess(configuration)
-            .build()
+    fun `when collectDeviceData succeeds, callback receives a success result containing device data json with the correlation id from magnes`() =
+        runTest(testDispatcher) {
+            val braintreeClient =
+                MockkBraintreeClientBuilder()
+                    .configurationSuccess(configuration)
+                    .build()
 
-        val testScope = TestScope(testDispatcher)
-        val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
-        sut.collectDeviceData(context, dataCollectorRequest, callback)
-        advanceUntilIdle()
+            val testScope = TestScope(testDispatcher)
+            val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
+            sut.collectDeviceData(context, dataCollectorRequest, callback)
+            advanceUntilIdle()
 
-        val deviceDataCaptor = slot<DataCollectorResult>()
-        verify { callback.onDataCollectorResult(capture(deviceDataCaptor)) }
+            val deviceDataCaptor = slot<DataCollectorResult>()
+            verify { callback.onDataCollectorResult(capture(deviceDataCaptor)) }
 
-        val result = deviceDataCaptor.captured
-        assertTrue(result is DataCollectorResult.Success)
-        val deviceData = (result as DataCollectorResult.Success).deviceData
-        val json = JSONObject(deviceData)
-        assertEquals("paypal-clientmetadata-id", json.getString("correlation_id"))
-    }
+            val result = deviceDataCaptor.captured
+            assertTrue(result is DataCollectorResult.Success)
+            val deviceData = (result as DataCollectorResult.Success).deviceData
+            val json = JSONObject(deviceData)
+            assertEquals("paypal-clientmetadata-id", json.getString("correlation_id"))
+        }
 
     @Test
     fun `when collectDeviceData is called with a request that has no user location consent, the resulting magnes request has user location consent set to false`() =
         runTest(testDispatcher) {
-        val braintreeClient = MockkBraintreeClientBuilder()
-            .configurationSuccess(configuration)
-            .build()
+            val braintreeClient =
+                MockkBraintreeClientBuilder()
+                    .configurationSuccess(configuration)
+                    .build()
 
-        val testScope = TestScope(testDispatcher)
-        val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
-        sut.collectDeviceData(context, dataCollectorRequest, callback)
-        advanceUntilIdle()
+            val testScope = TestScope(testDispatcher)
+            val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
+            sut.collectDeviceData(context, dataCollectorRequest, callback)
+            advanceUntilIdle()
 
-        val deviceDataCaptor = slot<DataCollectorResult>()
-        verify { callback.onDataCollectorResult(capture(deviceDataCaptor)) }
+            val deviceDataCaptor = slot<DataCollectorResult>()
+            verify { callback.onDataCollectorResult(capture(deviceDataCaptor)) }
 
-        val captor = slot<DataCollectorInternalRequest>()
-        verify {
-            magnesInternalClient.getClientMetadataId(
-                context,
-                configuration,
-                capture(captor)
-            )
+            val captor = slot<DataCollectorInternalRequest>()
+            verify {
+                magnesInternalClient.getClientMetadataId(
+                    context,
+                    configuration,
+                    capture(captor),
+                )
+            }
+            assertFalse(captor.captured.hasUserLocationConsent)
         }
-        assertFalse(captor.captured.hasUserLocationConsent)
-    }
 
     @Test
     fun `when collectDeviceData is called with a request that has user location consent true, the resulting magnes request has user location consent set to true`() =
         runTest(testDispatcher) {
-        val braintreeClient = MockkBraintreeClientBuilder()
-            .configurationSuccess(configuration)
-            .build()
+            val braintreeClient =
+                MockkBraintreeClientBuilder()
+                    .configurationSuccess(configuration)
+                    .build()
 
-        val testScope = TestScope(testDispatcher)
-        val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
-        val dataCollectorRequest = DataCollectorRequest(true)
-        sut.collectDeviceData(context, dataCollectorRequest, callback)
-        advanceUntilIdle()
+            val testScope = TestScope(testDispatcher)
+            val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
+            val dataCollectorRequest = DataCollectorRequest(true)
+            sut.collectDeviceData(context, dataCollectorRequest, callback)
+            advanceUntilIdle()
 
-        val deviceDataCaptor = slot<DataCollectorResult>()
-        verify { callback.onDataCollectorResult(capture(deviceDataCaptor)) }
+            val deviceDataCaptor = slot<DataCollectorResult>()
+            verify { callback.onDataCollectorResult(capture(deviceDataCaptor)) }
 
-        val captor = slot<DataCollectorInternalRequest>()
-        verify {
-            magnesInternalClient.getClientMetadataId(
-                context,
-                configuration,
-                capture(captor)
-            )
+            val captor = slot<DataCollectorInternalRequest>()
+            verify {
+                magnesInternalClient.getClientMetadataId(
+                    context,
+                    configuration,
+                    capture(captor),
+                )
+            }
+            assertTrue(captor.captured.hasUserLocationConsent)
         }
-        assertTrue(captor.captured.hasUserLocationConsent)
-    }
 
     @Test
     fun `when collectDeviceData configuration fetch throws a CancellationException, the callback is never invoked`() =
-    runTest(testDispatcher) {
-        val braintreeClient = MockkBraintreeClientBuilder()
-            .configurationError(kotlin.coroutines.cancellation.CancellationException("cancelled"))
-            .build()
+        runTest(testDispatcher) {
+            val braintreeClient =
+                MockkBraintreeClientBuilder()
+                    .configurationError(kotlin.coroutines.cancellation.CancellationException("cancelled"))
+                    .build()
 
-        val testScope = TestScope(testDispatcher)
-        val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
-        sut.collectDeviceData(context, dataCollectorRequest, callback)
-        advanceUntilIdle()
+            val testScope = TestScope(testDispatcher)
+            val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
+            sut.collectDeviceData(context, dataCollectorRequest, callback)
+            advanceUntilIdle()
 
-        verify(exactly = 0) { callback.onDataCollectorResult(any()) }
-    }
+            verify(exactly = 0) { callback.onDataCollectorResult(any()) }
+        }
 
     // Tests for collectDeviceDataOnSuccess
 
     @Test
-    fun `when collectDeviceDataOnSuccess is called and configuration fetch fails, callback receives a failure result with the configuration error`() = runTest(testDispatcher) {
-        val configError = IOException("configuration error")
-        val braintreeClient = MockkBraintreeClientBuilder()
-            .configurationError(configError)
-            .build()
+    fun `when collectDeviceDataOnSuccess is called and configuration fetch fails, callback receives a failure result with the configuration error`() =
+        runTest(testDispatcher) {
+            val configError = IOException("configuration error")
+            val braintreeClient =
+                MockkBraintreeClientBuilder()
+                    .configurationError(configError)
+                    .build()
 
-        val testScope = TestScope(testDispatcher)
-        val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
-        sut.collectDeviceDataOnSuccess(context, dataCollectorRequest, callback)
-        advanceUntilIdle()
+            val testScope = TestScope(testDispatcher)
+            val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
+            sut.collectDeviceDataOnSuccess(context, dataCollectorRequest, callback)
+            advanceUntilIdle()
 
-        val deviceDataCaptor = slot<DataCollectorResult>()
-        verify { callback.onDataCollectorResult(capture(deviceDataCaptor)) }
+            val deviceDataCaptor = slot<DataCollectorResult>()
+            verify { callback.onDataCollectorResult(capture(deviceDataCaptor)) }
 
-        val result = deviceDataCaptor.captured
-        assertTrue(result is DataCollectorResult.Failure)
-        assertEquals(configError, (result as DataCollectorResult.Failure).error)
-    }
-
-    @Test
-    fun `when collectDeviceDataOnSuccess is called, the installation guid is forwarded to magnes and user location consent defaults to false`() = runTest(testDispatcher) {
-        val braintreeClient = MockkBraintreeClientBuilder()
-            .configurationSuccess(configuration)
-            .build()
-
-        val testScope = TestScope(testDispatcher)
-        val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
-        sut.collectDeviceDataOnSuccess(context, dataCollectorRequest, callback)
-        advanceUntilIdle()
-
-        val captor = slot<DataCollectorInternalRequest>()
-        verify {
-            magnesInternalClient.getClientMetadataIdWithCallback(
-                context,
-                configuration,
-                capture(captor),
-                any()
-            )
+            val result = deviceDataCaptor.captured
+            assertTrue(result is DataCollectorResult.Failure)
+            assertEquals(configError, (result as DataCollectorResult.Failure).error)
         }
 
-        val request = captor.captured
-        assertEquals(sampleInstallationGUID, request.applicationGuid)
-        assertFalse(request.hasUserLocationConsent)
-    }
-
     @Test
-    fun `when collectDeviceDataOnSuccess is called with a request containing a risk correlation id, the risk correlation id is forwarded to magnes as the client metadata id`() = runTest(testDispatcher) {
-        val braintreeClient = MockkBraintreeClientBuilder()
-            .configurationSuccess(configuration)
-            .build()
+    fun `when collectDeviceDataOnSuccess is called, the installation guid is forwarded to magnes and user location consent defaults to false`() =
+        runTest(testDispatcher) {
+            val braintreeClient =
+                MockkBraintreeClientBuilder()
+                    .configurationSuccess(configuration)
+                    .build()
 
-        val testScope = TestScope(testDispatcher)
-        val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
-        sut.collectDeviceDataOnSuccess(context, dataCollectorRequest, callback)
-        advanceUntilIdle()
+            val testScope = TestScope(testDispatcher)
+            val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
+            sut.collectDeviceDataOnSuccess(context, dataCollectorRequest, callback)
+            advanceUntilIdle()
 
-        val captor = slot<DataCollectorInternalRequest>()
-        verify {
-            magnesInternalClient.getClientMetadataIdWithCallback(
-                context,
-                configuration,
-                capture(captor),
-                any()
-            )
+            val captor = slot<DataCollectorInternalRequest>()
+            verify {
+                magnesInternalClient.getClientMetadataIdWithCallback(
+                    context,
+                    configuration,
+                    capture(captor),
+                    any(),
+                )
+            }
+
+            val request = captor.captured
+            assertEquals(sampleInstallationGUID, request.applicationGuid)
+            assertFalse(request.hasUserLocationConsent)
         }
 
-        val request = captor.captured
-        assertEquals(sampleInstallationGUID, request.applicationGuid)
-        assertEquals("risk_correlation_id", request.clientMetadataId)
-        assertFalse(request.hasUserLocationConsent)
-    }
+    @Test
+    fun `when collectDeviceDataOnSuccess is called with a request containing a risk correlation id, the risk correlation id is forwarded to magnes as the client metadata id`() =
+        runTest(testDispatcher) {
+            val braintreeClient =
+                MockkBraintreeClientBuilder()
+                    .configurationSuccess(configuration)
+                    .build()
+
+            val testScope = TestScope(testDispatcher)
+            val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
+            sut.collectDeviceDataOnSuccess(context, dataCollectorRequest, callback)
+            advanceUntilIdle()
+
+            val captor = slot<DataCollectorInternalRequest>()
+            verify {
+                magnesInternalClient.getClientMetadataIdWithCallback(
+                    context,
+                    configuration,
+                    capture(captor),
+                    any(),
+                )
+            }
+
+            val request = captor.captured
+            assertEquals(sampleInstallationGUID, request.applicationGuid)
+            assertEquals("risk_correlation_id", request.clientMetadataId)
+            assertFalse(request.hasUserLocationConsent)
+        }
 
     @Test
     @Throws(Exception::class)
-    fun `when collectDeviceDataOnSuccess succeeds, callback receives a success result containing device data json with the correlation id from magnes`() = runTest(testDispatcher) {
-        val braintreeClient = MockkBraintreeClientBuilder()
-            .configurationSuccess(configuration)
-            .build()
+    fun `when collectDeviceDataOnSuccess succeeds, callback receives a success result containing device data json with the correlation id from magnes`() =
+        runTest(testDispatcher) {
+            val braintreeClient =
+                MockkBraintreeClientBuilder()
+                    .configurationSuccess(configuration)
+                    .build()
 
-        val testScope = TestScope(testDispatcher)
-        val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
-        sut.collectDeviceDataOnSuccess(context, dataCollectorRequest, callback)
-        advanceUntilIdle()
+            val testScope = TestScope(testDispatcher)
+            val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
+            sut.collectDeviceDataOnSuccess(context, dataCollectorRequest, callback)
+            advanceUntilIdle()
 
-        val deviceDataCaptor = slot<DataCollectorResult>()
-        verify { callback.onDataCollectorResult(capture(deviceDataCaptor)) }
+            val deviceDataCaptor = slot<DataCollectorResult>()
+            verify { callback.onDataCollectorResult(capture(deviceDataCaptor)) }
 
-        val result = deviceDataCaptor.captured
-        assertTrue(result is DataCollectorResult.Success)
-        val deviceData = (result as DataCollectorResult.Success).deviceData
-        val json = JSONObject(deviceData)
-        assertEquals("paypal-clientmetadata-id", json.getString("correlation_id"))
-    }
-
-    @Test
-    fun `when collectDeviceDataOnSuccess magnes callback returns a submit error, callback receives a failure result with the submit error`() = runTest(testDispatcher) {
-        val submitError = CallbackSubmitException.SubmitError
-        every {
-            magnesInternalClient.getClientMetadataIdWithCallback(
-                context,
-                configuration,
-                any(),
-                any()
-            )
-        } answers {
-            val callback = arg<(String?, Exception?) -> Unit>(3)
-            callback(null, submitError)
+            val result = deviceDataCaptor.captured
+            assertTrue(result is DataCollectorResult.Success)
+            val deviceData = (result as DataCollectorResult.Success).deviceData
+            val json = JSONObject(deviceData)
+            assertEquals("paypal-clientmetadata-id", json.getString("correlation_id"))
         }
 
-        val braintreeClient = MockkBraintreeClientBuilder()
-            .configurationSuccess(configuration)
-            .build()
-
-        val testScope = TestScope(testDispatcher)
-        val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
-        sut.collectDeviceDataOnSuccess(context, dataCollectorRequest, callback)
-        advanceUntilIdle()
-
-        val deviceDataCaptor = slot<DataCollectorResult>()
-        verify { callback.onDataCollectorResult(capture(deviceDataCaptor)) }
-
-        val result = deviceDataCaptor.captured
-        assertTrue(result is DataCollectorResult.Failure)
-        assertTrue((result as DataCollectorResult.Failure).error is CallbackSubmitException.SubmitError)
-    }
-
     @Test
-    fun `when collectDeviceDataOnSuccess magnes callback returns a submit timeout, callback receives a failure result with the submit timeout error`() = runTest(testDispatcher) {
-        val submitTimeout = CallbackSubmitException.SubmitTimeout
-        every {
-            magnesInternalClient.getClientMetadataIdWithCallback(
-                context,
-                configuration,
-                any(),
-                any()
-            )
-        } answers {
-            val callback = arg<(String?, Exception?) -> Unit>(3)
-            callback(null, submitTimeout)
+    fun `when collectDeviceDataOnSuccess magnes callback returns a submit error, callback receives a failure result with the submit error`() =
+        runTest(testDispatcher) {
+            val submitError = CallbackSubmitException.SubmitError
+            every {
+                magnesInternalClient.getClientMetadataIdWithCallback(
+                    context,
+                    configuration,
+                    any(),
+                    any(),
+                )
+            } answers {
+                val callback = arg<(String?, Exception?) -> Unit>(3)
+                callback(null, submitError)
+            }
+
+            val braintreeClient =
+                MockkBraintreeClientBuilder()
+                    .configurationSuccess(configuration)
+                    .build()
+
+            val testScope = TestScope(testDispatcher)
+            val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
+            sut.collectDeviceDataOnSuccess(context, dataCollectorRequest, callback)
+            advanceUntilIdle()
+
+            val deviceDataCaptor = slot<DataCollectorResult>()
+            verify { callback.onDataCollectorResult(capture(deviceDataCaptor)) }
+
+            val result = deviceDataCaptor.captured
+            assertTrue(result is DataCollectorResult.Failure)
+            assertTrue((result as DataCollectorResult.Failure).error is CallbackSubmitException.SubmitError)
         }
 
-        val braintreeClient = MockkBraintreeClientBuilder()
-            .configurationSuccess(configuration)
-            .build()
+    @Test
+    fun `when collectDeviceDataOnSuccess magnes callback returns a submit timeout, callback receives a failure result with the submit timeout error`() =
+        runTest(testDispatcher) {
+            val submitTimeout = CallbackSubmitException.SubmitTimeout
+            every {
+                magnesInternalClient.getClientMetadataIdWithCallback(
+                    context,
+                    configuration,
+                    any(),
+                    any(),
+                )
+            } answers {
+                val callback = arg<(String?, Exception?) -> Unit>(3)
+                callback(null, submitTimeout)
+            }
 
-        val testScope = TestScope(testDispatcher)
-        val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
-        sut.collectDeviceDataOnSuccess(context, dataCollectorRequest, callback)
-        advanceUntilIdle()
+            val braintreeClient =
+                MockkBraintreeClientBuilder()
+                    .configurationSuccess(configuration)
+                    .build()
 
-        val deviceDataCaptor = slot<DataCollectorResult>()
-        verify { callback.onDataCollectorResult(capture(deviceDataCaptor)) }
+            val testScope = TestScope(testDispatcher)
+            val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
+            sut.collectDeviceDataOnSuccess(context, dataCollectorRequest, callback)
+            advanceUntilIdle()
 
-        val result = deviceDataCaptor.captured
-        assertTrue(result is DataCollectorResult.Failure)
-        assertTrue((result as DataCollectorResult.Failure).error is CallbackSubmitException.SubmitTimeout)
-    }
+            val deviceDataCaptor = slot<DataCollectorResult>()
+            verify { callback.onDataCollectorResult(capture(deviceDataCaptor)) }
+
+            val result = deviceDataCaptor.captured
+            assertTrue(result is DataCollectorResult.Failure)
+            assertTrue((result as DataCollectorResult.Failure).error is CallbackSubmitException.SubmitTimeout)
+        }
 
     @Test
     fun `when collectDeviceDataOnSuccess is called with a request that has user location consent true, the resulting magnes request has user location consent set to true`() =
         runTest(testDispatcher) {
-        val braintreeClient = MockkBraintreeClientBuilder()
-            .configurationSuccess(configuration)
-            .build()
+            val braintreeClient =
+                MockkBraintreeClientBuilder()
+                    .configurationSuccess(configuration)
+                    .build()
 
-        val testScope = TestScope(testDispatcher)
-        val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
-        val dataCollectorRequest = DataCollectorRequest(true)
-        sut.collectDeviceDataOnSuccess(context, dataCollectorRequest, callback)
-        advanceUntilIdle()
+            val testScope = TestScope(testDispatcher)
+            val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
+            val dataCollectorRequest = DataCollectorRequest(true)
+            sut.collectDeviceDataOnSuccess(context, dataCollectorRequest, callback)
+            advanceUntilIdle()
 
-        val deviceDataCaptor = slot<DataCollectorResult>()
-        verify { callback.onDataCollectorResult(capture(deviceDataCaptor)) }
+            val deviceDataCaptor = slot<DataCollectorResult>()
+            verify { callback.onDataCollectorResult(capture(deviceDataCaptor)) }
 
-        val captor = slot<DataCollectorInternalRequest>()
-        verify {
-            magnesInternalClient.getClientMetadataIdWithCallback(
-                context,
-                configuration,
-                capture(captor),
-                any()
-            )
+            val captor = slot<DataCollectorInternalRequest>()
+            verify {
+                magnesInternalClient.getClientMetadataIdWithCallback(
+                    context,
+                    configuration,
+                    capture(captor),
+                    any(),
+                )
+            }
+            assertTrue(captor.captured.hasUserLocationConsent)
         }
-        assertTrue(captor.captured.hasUserLocationConsent)
-    }
 
     @Test
     fun `when collectDeviceDataOnSuccess configuration fetch throws a CancellationException, the callback is never invoked`() =
-    runTest(testDispatcher) {
-        val braintreeClient = MockkBraintreeClientBuilder()
-            .configurationError(kotlin.coroutines.cancellation.CancellationException("cancelled"))
-            .build()
+        runTest(testDispatcher) {
+            val braintreeClient =
+                MockkBraintreeClientBuilder()
+                    .configurationError(kotlin.coroutines.cancellation.CancellationException("cancelled"))
+                    .build()
 
-        val testScope = TestScope(testDispatcher)
-        val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
-        sut.collectDeviceDataOnSuccess(context, dataCollectorRequest, callback)
-        advanceUntilIdle()
+            val testScope = TestScope(testDispatcher)
+            val sut = DataCollector(braintreeClient, magnesInternalClient, uuidHelper, testDispatcher, testScope)
+            sut.collectDeviceDataOnSuccess(context, dataCollectorRequest, callback)
+            advanceUntilIdle()
 
-        verify(exactly = 0) { callback.onDataCollectorResult(any()) }
-    }
+            verify(exactly = 0) { callback.onDataCollectorResult(any()) }
+        }
 }

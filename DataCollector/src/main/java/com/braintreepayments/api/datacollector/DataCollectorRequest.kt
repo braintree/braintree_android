@@ -13,7 +13,9 @@ package com.braintreepayments.api.datacollector
  *
  * @property riskCorrelationId Optional client metadata id
  */
-data class DataCollectorRequest @JvmOverloads constructor(
-    val hasUserLocationConsent: Boolean,
-    val riskCorrelationId: String? = null
-)
+data class DataCollectorRequest
+    @JvmOverloads
+    constructor(
+        val hasUserLocationConsent: Boolean,
+        val riskCorrelationId: String? = null,
+    )

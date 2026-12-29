@@ -42,6 +42,7 @@ import org.robolectric.junit.jupiter.RobolectricExtension
 import java.io.IOException
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -87,6 +88,8 @@ class VenmoClientUnitTest {
         )
     private val CANCEL_URL: Uri = Uri.parse("sample-scheme://x-callback-url/vzero/auth/venmo/cancel")
     private val appSwitchUrl: Uri = Uri.parse("https://example.com")
+    private val REQUEST_URL_WITH_RESOURCE_ID: Uri =
+        Uri.parse("https://venmo.com/go/checkout?resource_id=request-resource-id")
 
     private val expectedAnalyticsParams: AnalyticsEventParams = AnalyticsEventParams(
         appSwitchUrl = appSwitchUrl.toString()
@@ -112,6 +115,7 @@ class VenmoClientUnitTest {
         tokenizationKey = Authorization.fromString(Fixtures.TOKENIZATION_KEY)
         browserSwitchResult = mockk(relaxed = true)
         paymentAuthResult = VenmoPaymentAuthResult.Success(browserSwitchResult)
+        every { browserSwitchResult.requestUrl } returns appSwitchUrl
 
         every { analyticsParamRepository.sessionId } returns "session-id"
         every { merchantRepository.integrationType } returns IntegrationType.CUSTOM
@@ -814,6 +818,90 @@ class VenmoClientUnitTest {
                 true
             )
         }
+    }
+
+    @Test
+    fun `tokenize on a new client sends the contextId from the request url`() = runTest(testDispatcher) {
+        val braintreeClient = MockkBraintreeClientBuilder()
+            .configurationSuccess(venmoEnabledConfiguration)
+            .build()
+
+        every { browserSwitchResult.returnUrl } returns CANCEL_URL
+        every { browserSwitchResult.requestUrl } returns REQUEST_URL_WITH_RESOURCE_ID
+        every { merchantRepository.authorization } returns clientToken
+
+        sut = VenmoClient(
+            braintreeClient,
+            apiClient,
+            venmoApi,
+            sharedPrefsWriter,
+            analyticsParamRepository,
+            merchantRepository,
+            venmoRepository,
+            getDefaultAppUseCase,
+            getAppLinksCompatibleBrowserUseCase,
+            getReturnLinkTypeUseCase,
+            getReturnLinkUseCase,
+            testDispatcher,
+            this
+        )
+        sut.tokenize(paymentAuthResult, venmoTokenizeCallback)
+        advanceUntilIdle()
+
+        verify {
+            braintreeClient.sendAnalyticsEvent(
+                VenmoAnalytics.APP_SWITCH_CANCELED,
+                AnalyticsEventParams(contextId = "request-resource-id", appSwitchUrl = appSwitchUrl.toString()),
+                true
+            )
+        }
+    }
+
+    @Test
+    fun `createPaymentAuthRequest clears the contextId from a previous flow`() = runTest(testDispatcher) {
+        val graphQLError = BraintreeException("GraphQL error")
+        val braintreeClient = MockkBraintreeClientBuilder()
+            .configurationSuccess(venmoEnabledConfiguration)
+            .build()
+        venmoApi = MockkVenmoApiBuilder()
+            .createPaymentContextError(graphQLError)
+            .build()
+
+        every { browserSwitchResult.returnUrl } returns CANCEL_URL
+        every { browserSwitchResult.requestUrl } returns REQUEST_URL_WITH_RESOURCE_ID
+        every { merchantRepository.authorization } returns clientToken
+
+        sut = VenmoClient(
+            braintreeClient,
+            apiClient,
+            venmoApi,
+            sharedPrefsWriter,
+            analyticsParamRepository,
+            merchantRepository,
+            venmoRepository,
+            getDefaultAppUseCase,
+            getAppLinksCompatibleBrowserUseCase,
+            getReturnLinkTypeUseCase,
+            getReturnLinkUseCase,
+            testDispatcher,
+            this
+        )
+        sut.tokenize(paymentAuthResult, venmoTokenizeCallback)
+        advanceUntilIdle()
+
+        val request = VenmoRequest(paymentMethodUsage = VenmoPaymentMethodUsage.SINGLE_USE)
+        sut.createPaymentAuthRequest(context, request, venmoPaymentAuthRequestCallback)
+        advanceUntilIdle()
+
+        val startedSlot = slot<AnalyticsEventParams>()
+        verify {
+            braintreeClient.sendAnalyticsEvent(
+                VenmoAnalytics.CREATE_PAYMENT_CONTEXT_STARTED,
+                capture(startedSlot),
+                any()
+            )
+        }
+        assertNull(startedSlot.captured.contextId)
     }
 
     @Test

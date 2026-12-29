@@ -15,14 +15,13 @@ import lib.android.paypal.com.magnessdk.MagnesSubmitStatus
 
 @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
 class MagnesInternalClient(
-    private val magnesSDK: MagnesSDK = MagnesSDK.getInstance()
+    private val magnesSDK: MagnesSDK = MagnesSDK.getInstance(),
 ) {
-
     @MainThread
     internal fun getClientMetadataId(
         context: Context?,
         configuration: Configuration?,
-        request: DataCollectorInternalRequest?
+        request: DataCollectorInternalRequest?,
     ): String {
         if (context == null || configuration == null || request == null) {
             return ""
@@ -38,7 +37,8 @@ class MagnesInternalClient(
 
         try {
             val magnesSettingsBuilder: MagnesSettings.Builder =
-                MagnesSettings.Builder(context.applicationContext)
+                MagnesSettings
+                    .Builder(context.applicationContext)
                     .setMagnesSource(MagnesSource.BRAINTREE)
                     .disableBeacon(request.isDisableBeacon)
                     .setMagnesEnvironment(magnesEnvironment)
@@ -46,18 +46,19 @@ class MagnesInternalClient(
                     .setHasUserLocationConsent(request.hasUserLocationConsent)
 
             magnesSDK.setUp(magnesSettingsBuilder.build())
-            val result = magnesSDK.collectAndSubmit(
-                context.applicationContext,
-                request.clientMetadataId,
-                request.additionalData
-            )
+            val result =
+                magnesSDK.collectAndSubmit(
+                    context.applicationContext,
+                    request.clientMetadataId,
+                    request.additionalData,
+                )
             return result.paypalClientMetaDataId
         } catch (e: InvalidInputException) {
             // Either clientMetadataId or appGuid exceeds their character limit
             Log.e(
                 "Exception",
                 "Error fetching client metadata ID. Contact Braintree Support for assistance.",
-                e
+                e,
             )
             return ""
         }
@@ -68,16 +69,21 @@ class MagnesInternalClient(
         context: Context?,
         configuration: Configuration?,
         request: DataCollectorInternalRequest?,
-        callback: (String?, Exception?) -> Unit
+        callback: (String?, Exception?) -> Unit,
     ) {
         if (context == null || configuration == null || request == null) {
-            val errors = buildList {
-                if (context == null) add("Context is null")
-                if (configuration == null) add("Configuration is null")
-                if (request == null) add("Request is null")
-            }
-            return callback(null, IllegalArgumentException(
-                "The following required field(s) are null: ${errors.joinToString(", ")}"))
+            val errors =
+                buildList {
+                    if (context == null) add("Context is null")
+                    if (configuration == null) add("Configuration is null")
+                    if (request == null) add("Request is null")
+                }
+            return callback(
+                null,
+                IllegalArgumentException(
+                    "The following required field(s) are null: ${errors.joinToString(", ")}",
+                ),
+            )
         }
 
         val btEnvironment = configuration.environment
@@ -90,7 +96,8 @@ class MagnesInternalClient(
 
         try {
             val magnesSettingsBuilder: MagnesSettings.Builder =
-                MagnesSettings.Builder(context.applicationContext)
+                MagnesSettings
+                    .Builder(context.applicationContext)
                     .setMagnesSource(MagnesSource.BRAINTREE)
                     .disableBeacon(request.isDisableBeacon)
                     .setMagnesEnvironment(magnesEnvironment)
@@ -100,25 +107,26 @@ class MagnesInternalClient(
             magnesSDK.setUp(magnesSettingsBuilder.build())
 
             lateinit var result: MagnesResult
-            result = magnesSDK.collectAndSubmit(
-                context.applicationContext,
-                request.clientMetadataId,
-                request.additionalData
-            ) { status, _ ->
-                // Callback is invoked when device data collection and submit API completes
-                when (status) {
-                    MagnesSubmitStatus.SUCCESS -> callback(result.paypalClientMetaDataId, null)
-                    MagnesSubmitStatus.ERROR -> callback(null, CallbackSubmitException.SubmitError)
-                    MagnesSubmitStatus.TIMEOUT -> callback(null, CallbackSubmitException.SubmitTimeout)
-                    else -> callback(null, CallbackSubmitException.Unknown(status.toString()))
+            result =
+                magnesSDK.collectAndSubmit(
+                    context.applicationContext,
+                    request.clientMetadataId,
+                    request.additionalData,
+                ) { status, _ ->
+                    // Callback is invoked when device data collection and submit API completes
+                    when (status) {
+                        MagnesSubmitStatus.SUCCESS -> callback(result.paypalClientMetaDataId, null)
+                        MagnesSubmitStatus.ERROR -> callback(null, CallbackSubmitException.SubmitError)
+                        MagnesSubmitStatus.TIMEOUT -> callback(null, CallbackSubmitException.SubmitTimeout)
+                        else -> callback(null, CallbackSubmitException.Unknown(status.toString()))
+                    }
                 }
-            }
         } catch (e: InvalidInputException) {
             // Either clientMetadataId or appGuid exceeds their character limit
             Log.e(
                 "Exception",
                 "Error fetching client metadata ID. Contact Braintree Support for assistance.",
-                e
+                e,
             )
             callback(null, e)
         }

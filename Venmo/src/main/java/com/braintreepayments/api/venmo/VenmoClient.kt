@@ -179,6 +179,7 @@ class VenmoClient internal constructor(
         context: Context,
         request: VenmoRequest
     ): VenmoPaymentAuthRequest {
+        contextId = null
         try {
             val configuration = braintreeClient.getConfiguration()
             val isVenmoEnabled = configuration.isVenmoEnabled
@@ -342,6 +343,7 @@ class VenmoClient internal constructor(
     ): VenmoResult {
         val browserSwitchResultInfo: BrowserSwitchFinalResult.Success =
             paymentAuthResult.browserSwitchSuccess
+        contextId = browserSwitchResultInfo.requestUrl.getQueryParameter("resource_id")
         val deepLinkUri: Uri = browserSwitchResultInfo.returnUrl
         braintreeClient.sendAnalyticsEvent(VenmoAnalytics.APP_SWITCH_SUCCEEDED, analyticsParams)
         return when {
