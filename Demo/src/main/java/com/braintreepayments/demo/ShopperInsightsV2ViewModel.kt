@@ -14,10 +14,10 @@ import com.braintreepayments.api.shopperinsights.v2.CustomerSessionResult
 import com.braintreepayments.api.shopperinsights.v2.PaymentOptions
 import com.braintreepayments.api.shopperinsights.v2.ShopperInsightsCampaign
 import com.braintreepayments.api.shopperinsights.v2.ShopperInsightsClientV2
-import java.security.MessageDigest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import java.security.MessageDigest
 
 @OptIn(ExperimentalBetaApi::class)
 class ShopperInsightsV2ViewModel : ViewModel() {
@@ -25,22 +25,31 @@ class ShopperInsightsV2ViewModel : ViewModel() {
 
     private val _sessionId = MutableStateFlow<String>("94f0b2db-5323-4d86-add3-paypal000000")
     val sessionId: StateFlow<String> = _sessionId
+
     @OptIn(ExperimentalBetaApi::class)
     var recommendations = MutableStateFlow<List<PaymentOptions>>(emptyList())
     var isInPayPalNetwork = MutableStateFlow<Boolean>(false)
     var error = MutableStateFlow<String>("")
     var recommendationsCompleted = MutableStateFlow<Boolean>(false)
 
-    fun initShopperInsightsClient(context: Context, authString: String) {
+    fun initShopperInsightsClient(
+        context: Context,
+        authString: String,
+    ) {
         shopperInsightsClient = ShopperInsightsClientV2(context, authString)
     }
 
-    fun handleCreateCustomerSession(emailText: String, nationalNumberText: String, campaignIdText: String) {
-        val customerSessionRequest = CustomerSessionRequest(
-            hashedEmail = emailText.sha256(),
-            hashedPhoneNumber = nationalNumberText.sha256(),
-            payPalCampaigns = campaignIdText.toShopperInsightsCampaigns()
-        )
+    fun handleCreateCustomerSession(
+        emailText: String,
+        nationalNumberText: String,
+        campaignIdText: String,
+    ) {
+        val customerSessionRequest =
+            CustomerSessionRequest(
+                hashedEmail = emailText.sha256(),
+                hashedPhoneNumber = nationalNumberText.sha256(),
+                payPalCampaigns = campaignIdText.toShopperInsightsCampaigns(),
+            )
 
         _sessionId.update { "" }
 
@@ -62,13 +71,14 @@ class ShopperInsightsV2ViewModel : ViewModel() {
         emailText: String,
         nationalNumberText: String,
         sessionId: String,
-        campaignIdText: String
+        campaignIdText: String,
     ) {
-        val customerSessionRequest = CustomerSessionRequest(
-            hashedEmail = emailText.sha256(),
-            hashedPhoneNumber = nationalNumberText.sha256(),
-            payPalCampaigns = campaignIdText.toShopperInsightsCampaigns()
-        )
+        val customerSessionRequest =
+            CustomerSessionRequest(
+                hashedEmail = emailText.sha256(),
+                hashedPhoneNumber = nationalNumberText.sha256(),
+                payPalCampaigns = campaignIdText.toShopperInsightsCampaigns(),
+            )
 
         _sessionId.update { "" }
 
@@ -96,14 +106,19 @@ class ShopperInsightsV2ViewModel : ViewModel() {
                     recommendationsCompleted.value = true
 
                     if (isInPayPalNetwork.value == true) {
-                        val paymentOption = this@ShopperInsightsV2ViewModel.recommendations.value.first().paymentOption
-                        val buttonType = if (paymentOption == "PAYPAL") {
-                            ButtonType.PAYPAL
-                        } else if (paymentOption == "VENMO") {
-                            ButtonType.VENMO
-                        } else {
-                            ButtonType.OTHER
-                        }
+                        val paymentOption =
+                            this@ShopperInsightsV2ViewModel
+                                .recommendations.value
+                                .first()
+                                .paymentOption
+                        val buttonType =
+                            if (paymentOption == "PAYPAL") {
+                                ButtonType.PAYPAL
+                            } else if (paymentOption == "VENMO") {
+                                ButtonType.VENMO
+                            } else {
+                                ButtonType.OTHER
+                            }
                         sendButtonPresentedEvent(buttonType, sessionId)
                     }
                 }
@@ -116,18 +131,24 @@ class ShopperInsightsV2ViewModel : ViewModel() {
         }
     }
 
-    fun sendButtonPresentedEvent(buttonType: ButtonType, sessionId: String) {
+    fun sendButtonPresentedEvent(
+        buttonType: ButtonType,
+        sessionId: String,
+    ) {
         shopperInsightsClient.sendPresentedEvent(
             buttonType,
             PresentmentDetails(ExperimentType.CONTROL, ButtonOrder.FIRST, PageType.OTHER),
-            sessionId
+            sessionId,
         )
     }
 
-    fun sendSelectedEvent(buttonType: ButtonType, sessionId: String) {
+    fun sendSelectedEvent(
+        buttonType: ButtonType,
+        sessionId: String,
+    ) {
         shopperInsightsClient.sendSelectedEvent(
             buttonType,
-            sessionId
+            sessionId,
         )
     }
 
@@ -136,9 +157,7 @@ class ShopperInsightsV2ViewModel : ViewModel() {
     }
 }
 
-private fun String.sha256(): String {
-    return hashString(this, "SHA-256")
-}
+private fun String.sha256(): String = hashString(this, "SHA-256")
 
 @OptIn(ExperimentalBetaApi::class)
 private fun String.toShopperInsightsCampaigns(): List<ShopperInsightsCampaign>? {
@@ -146,9 +165,11 @@ private fun String.toShopperInsightsCampaigns(): List<ShopperInsightsCampaign>? 
     return campaigns.takeIf { it.isNotEmpty() }?.map { ShopperInsightsCampaign(it) }
 }
 
-private fun hashString(input: String, algorithm: String = "SHA-256"): String {
-    return MessageDigest
+private fun hashString(
+    input: String,
+    algorithm: String = "SHA-256",
+): String =
+    MessageDigest
         .getInstance(algorithm)
         .digest(input.toByteArray())
         .toString()
-}

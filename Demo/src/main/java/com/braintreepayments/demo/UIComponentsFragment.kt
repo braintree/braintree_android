@@ -46,7 +46,7 @@ class UIComponentsFragment : BaseFragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View {
         val view = inflater.inflate(R.layout.fragment_ui_components, container, false)
         payPalButton = view.findViewById(R.id.pp_payment_button)
@@ -72,8 +72,8 @@ class UIComponentsFragment : BaseFragment() {
         cardFields.setPaymentRequest(
             Card(
                 cardholderName = "John Doe",
-                postalCode = "12345"
-            )
+                postalCode = "12345",
+            ),
         )
 
         cardFields.setCardFieldsResultCallback { result ->
@@ -81,8 +81,9 @@ class UIComponentsFragment : BaseFragment() {
                 is CardFieldsResult.Success -> {
                     // handle nonce
                     super.onPaymentMethodNonceCreated(result.nonce)
-                    val action = UIComponentsFragmentDirections
-                        .actionUiComponentsFragmentToDisplayNonceFragment(result.nonce)
+                    val action =
+                        UIComponentsFragmentDirections
+                            .actionUiComponentsFragmentToDisplayNonceFragment(result.nonce)
                     NavHostFragment.findNavController(this).navigate(action)
                 }
                 is CardFieldsResult.Failure -> {
@@ -134,107 +135,136 @@ class UIComponentsFragment : BaseFragment() {
     }
 
     private fun setupPayPalButton() {
-        val payPalRequest: PayPalRequest = PayPalRequestFactory.createPayPalCheckoutRequest(
-            /* context = */ requireContext(),
-            /* amount = */ "10.0",
-            /* buyerEmailAddress = */ null,
-            /* buyerPhoneCountryCode = */ null,
-            /* buyerPhoneNationalNumber = */ null,
-            /* isContactInformationEnabled = */ false,
-            /* shopperInsightsSessionId = */ null,
-            /* offerPayLater = */ false,
-            /* offerCredit = */ false,
-            /* isAmountBreakdownEnabled = */ false,
-            /* campaignId = */ null
-        )
+        val payPalRequest: PayPalRequest =
+            PayPalRequestFactory.createPayPalCheckoutRequest(
+                // context =
+                requireContext(),
+                // amount =
+                "10.0",
+                // buyerEmailAddress =
+                null,
+                // buyerPhoneCountryCode =
+                null,
+                // buyerPhoneNationalNumber =
+                null,
+                // isContactInformationEnabled =
+                false,
+                // shopperInsightsSessionId =
+                null,
+                // offerPayLater =
+                false,
+                // offerCredit =
+                false,
+                // isAmountBreakdownEnabled =
+                false,
+                // campaignId =
+                null,
+            )
 
         payPalButton.initialize(
             this,
             super.getAuthStringArg(),
             "https://mobile-sdk-demo-site-838cead5d3ab.herokuapp.com/braintree-payments".toUri(),
-            "com.braintreepayments.demo.braintree"
+            "com.braintreepayments.demo.braintree",
         )
         payPalButton.setPayPalRequest(payPalRequest)
-        payPalButton.payPalLaunchCallback = PayPalLaunchCallback { request: PayPalPendingRequest ->
-            when (request) {
-                is PayPalPendingRequest.Started -> {
-                    clearPayLaterPendingRequest()
-                    storePayPalPendingRequest(request)
+        payPalButton.payPalLaunchCallback =
+            PayPalLaunchCallback { request: PayPalPendingRequest ->
+                when (request) {
+                    is PayPalPendingRequest.Started -> {
+                        clearPayLaterPendingRequest()
+                        storePayPalPendingRequest(request)
+                    }
+                    is PayPalPendingRequest.Failure -> handleError(request.error)
                 }
-                is PayPalPendingRequest.Failure -> handleError(request.error)
             }
-        }
     }
 
     private fun setupPayLaterButton() {
-        val payPalCheckoutRequest = PayPalRequestFactory.createPayPalCheckoutRequest(
-            /* context = */ requireContext(),
-            /* amount = */ "10.0",
-            /* buyerEmailAddress = */ null,
-            /* buyerPhoneCountryCode = */ null,
-            /* buyerPhoneNationalNumber = */ null,
-            /* isContactInformationEnabled = */ false,
-            /* shopperInsightsSessionId = */ null,
-            /* offerPayLater = */ true,
-            /* offerCredit = */ false,
-            /* isAmountBreakdownEnabled = */ false,
-            /* campaignId = */ null
-        )
+        val payPalCheckoutRequest =
+            PayPalRequestFactory.createPayPalCheckoutRequest(
+                // context =
+                requireContext(),
+                // amount =
+                "10.0",
+                // buyerEmailAddress =
+                null,
+                // buyerPhoneCountryCode =
+                null,
+                // buyerPhoneNationalNumber =
+                null,
+                // isContactInformationEnabled =
+                false,
+                // shopperInsightsSessionId =
+                null,
+                // offerPayLater =
+                true,
+                // offerCredit =
+                false,
+                // isAmountBreakdownEnabled =
+                false,
+                // campaignId =
+                null,
+            )
 
         payLaterButton.initialize(
             this,
             super.getAuthStringArg(),
             "https://mobile-sdk-demo-site-838cead5d3ab.herokuapp.com/braintree-payments".toUri(),
-            "com.braintreepayments.demo.braintree"
+            "com.braintreepayments.demo.braintree",
         )
         payLaterButton.setPayPalRequest(payPalCheckoutRequest)
-        payLaterButton.payPalLaunchCallback = PayPalLaunchCallback { request: PayPalPendingRequest ->
-            when (request) {
-                is PayPalPendingRequest.Started -> {
-                    clearPayPalPendingRequest()
-                    storePayLaterPendingRequest(request)
+        payLaterButton.payPalLaunchCallback =
+            PayPalLaunchCallback { request: PayPalPendingRequest ->
+                when (request) {
+                    is PayPalPendingRequest.Started -> {
+                        clearPayPalPendingRequest()
+                        storePayLaterPendingRequest(request)
+                    }
+                    is PayPalPendingRequest.Failure -> handleError(request.error)
                 }
-                is PayPalPendingRequest.Failure -> handleError(request.error)
             }
-        }
     }
 
     private fun setupVenmoButton() {
         val shouldVault =
             Settings.vaultVenmo(requireActivity()) &&
-                    !TextUtils.isEmpty(Settings.getCustomerId(requireActivity()))
+                !TextUtils.isEmpty(Settings.getCustomerId(requireActivity()))
 
         val venmoPaymentMethodUsage =
             if (shouldVault) VenmoPaymentMethodUsage.MULTI_USE else VenmoPaymentMethodUsage.SINGLE_USE
-        venmoRequest = VenmoRequest(venmoPaymentMethodUsage).apply {
-            profileId = null
-            this.shouldVault = shouldVault
-            collectCustomerBillingAddress = true
-            collectCustomerShippingAddress = true
-            totalAmount = "20"
-            subTotalAmount = "18"
-            taxAmount = "1"
-            shippingAmount = "1"
-            lineItems = arrayListOf(
-                VenmoLineItem(VenmoLineItemKind.CREDIT, "Some Item", 1, "2"),
-                VenmoLineItem(VenmoLineItemKind.DEBIT, "Two Items", 2, "10")
-            )
-        }
+        venmoRequest =
+            VenmoRequest(venmoPaymentMethodUsage).apply {
+                profileId = null
+                this.shouldVault = shouldVault
+                collectCustomerBillingAddress = true
+                collectCustomerShippingAddress = true
+                totalAmount = "20"
+                subTotalAmount = "18"
+                taxAmount = "1"
+                shippingAmount = "1"
+                lineItems =
+                    arrayListOf(
+                        VenmoLineItem(VenmoLineItemKind.CREDIT, "Some Item", 1, "2"),
+                        VenmoLineItem(VenmoLineItemKind.DEBIT, "Two Items", 2, "10"),
+                    )
+            }
 
         venmoButton.initialize(
             this,
             super.getAuthStringArg(),
             "https://mobile-sdk-demo-site-838cead5d3ab.herokuapp.com/braintree-payments".toUri(),
-            "com.braintreepayments.demo.braintree"
+            "com.braintreepayments.demo.braintree",
         )
 
         venmoButton.setVenmoRequest(venmoRequest)
-        venmoButton.venmoLaunchCallback = VenmoLaunchCallback { request: VenmoPendingRequest ->
-            when (request) {
-                is VenmoPendingRequest.Started -> storeVenmoPendingRequest(request)
-                is VenmoPendingRequest.Failure -> handleError(request.error)
+        venmoButton.venmoLaunchCallback =
+            VenmoLaunchCallback { request: VenmoPendingRequest ->
+                when (request) {
+                    is VenmoPendingRequest.Started -> storeVenmoPendingRequest(request)
+                    is VenmoPendingRequest.Failure -> handleError(request.error)
+                }
             }
-        }
     }
 
     override fun onResume() {
@@ -245,7 +275,7 @@ class UIComponentsFragment : BaseFragment() {
             payPalButton.handleReturnToApp(
                 pending,
                 requireActivity().intent,
-                createPayPalCallback(isPayLaterSelected = false)
+                createPayPalCallback(isPayLaterSelected = false),
             )
             clearPayPalPendingRequest()
             requireActivity().intent.data = null
@@ -255,7 +285,7 @@ class UIComponentsFragment : BaseFragment() {
             payLaterButton.handleReturnToApp(
                 pending,
                 requireActivity().intent,
-                createPayPalCallback(isPayLaterSelected = true)
+                createPayPalCallback(isPayLaterSelected = true),
             )
             clearPayLaterPendingRequest()
             requireActivity().intent.data = null
@@ -266,7 +296,7 @@ class UIComponentsFragment : BaseFragment() {
         if (venmoPendingRequest != null) {
             venmoButton.handleReturnToApp(
                 venmoPendingRequest,
-                requireActivity().intent
+                requireActivity().intent,
             ) { venmoResult: VenmoResult? ->
                 when (venmoResult) {
                     is VenmoResult.Success -> handleVenmoAccountNonce(venmoResult.nonce)
@@ -283,26 +313,32 @@ class UIComponentsFragment : BaseFragment() {
 
     private fun handleVenmoAccountNonce(venmoAccountNonce: VenmoAccountNonce) {
         onPaymentMethodNonceCreated(venmoAccountNonce)
-        val action = UIComponentsFragmentDirections
-            .actionUiComponentsFragmentToDisplayNonceFragment(venmoAccountNonce)
+        val action =
+            UIComponentsFragmentDirections
+                .actionUiComponentsFragmentToDisplayNonceFragment(venmoAccountNonce)
         NavHostFragment.findNavController(this).navigate(action)
     }
 
-    private fun createPayPalCallback(isPayLaterSelected: Boolean) = PayPalTokenizeCallback { payPalResult ->
-        when (payPalResult) {
-            is PayPalResult.Success -> handlePayPalResult(payPalResult.nonce, isPayLaterSelected)
-            is PayPalResult.Cancel ->
-                handleError(Exception("User did not complete payment flow"))
-            is PayPalResult.Failure -> handleError(payPalResult.error)
+    private fun createPayPalCallback(isPayLaterSelected: Boolean) =
+        PayPalTokenizeCallback { payPalResult ->
+            when (payPalResult) {
+                is PayPalResult.Success -> handlePayPalResult(payPalResult.nonce, isPayLaterSelected)
+                is PayPalResult.Cancel ->
+                    handleError(Exception("User did not complete payment flow"))
+                is PayPalResult.Failure -> handleError(payPalResult.error)
+            }
         }
-    }
 
-    private fun handlePayPalResult(paymentMethodNonce: PaymentMethodNonce?, isPayLaterSelected: Boolean) {
+    private fun handlePayPalResult(
+        paymentMethodNonce: PaymentMethodNonce?,
+        isPayLaterSelected: Boolean,
+    ) {
         if (paymentMethodNonce != null) {
             onPaymentMethodNonceCreated(paymentMethodNonce)
-            val action = UIComponentsFragmentDirections
-                .actionUiComponentsFragmentToDisplayNonceFragment(paymentMethodNonce)
-                .setIsPayLaterSelected(isPayLaterSelected)
+            val action =
+                UIComponentsFragmentDirections
+                    .actionUiComponentsFragmentToDisplayNonceFragment(paymentMethodNonce)
+                    .setIsPayLaterSelected(isPayLaterSelected)
             NavHostFragment.findNavController(this).navigate(action)
         }
     }

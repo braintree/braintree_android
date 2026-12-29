@@ -45,12 +45,12 @@ import com.braintreepayments.api.card.Card
 import com.braintreepayments.api.core.PaymentMethodNonce
 import com.braintreepayments.api.paypal.PayPalResult
 import com.braintreepayments.api.paypal.PayPalTokenizeCallback
-import com.braintreepayments.api.uicomponents.PayPalButtonColor
 import com.braintreepayments.api.uicomponents.PayLaterButtonColor
-import com.braintreepayments.api.uicomponents.compose.PayLaterButton
+import com.braintreepayments.api.uicomponents.PayPalButtonColor
 import com.braintreepayments.api.uicomponents.VenmoButtonColor
 import com.braintreepayments.api.uicomponents.cardfields.CardFieldsResult
 import com.braintreepayments.api.uicomponents.compose.CardFields
+import com.braintreepayments.api.uicomponents.compose.PayLaterButton
 import com.braintreepayments.api.uicomponents.compose.PayPalButton
 import com.braintreepayments.api.uicomponents.compose.VenmoButton
 import com.braintreepayments.api.uicomponents.compose.rememberCardFieldsController
@@ -66,12 +66,11 @@ private const val FONT_SCALE_STEP = 0.05f
 private const val MIN_FONT_SCALE = 0.5f
 
 class ComposeUIComponentsFragment : BaseFragment() {
-
     @Suppress("LongMethod")
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View {
         super.onCreateView(inflater, container, savedInstanceState)
         val payPalRequest = payPalRequest(requireContext())
@@ -80,40 +79,46 @@ class ComposeUIComponentsFragment : BaseFragment() {
         return ComposeView(requireContext()).apply {
             setContent {
                 var venmoStyleId by rememberSaveable { mutableIntStateOf(VenmoButtonColor.Blue.key) }
-                val venmoStyle: VenmoButtonColor = when (venmoStyleId) {
-                    1 -> VenmoButtonColor.Black
-                    2 -> VenmoButtonColor.White
-                    else -> VenmoButtonColor.Blue
-                }
+                val venmoStyle: VenmoButtonColor =
+                    when (venmoStyleId) {
+                        1 -> VenmoButtonColor.Black
+                        2 -> VenmoButtonColor.White
+                        else -> VenmoButtonColor.Blue
+                    }
 
                 var paypalStyleId by rememberSaveable { mutableIntStateOf(PayPalButtonColor.Blue.key) }
-                val paypalStyle: PayPalButtonColor = when (paypalStyleId) {
-                    1 -> PayPalButtonColor.Black
-                    2 -> PayPalButtonColor.White
-                    else -> PayPalButtonColor.Blue
-                }
+                val paypalStyle: PayPalButtonColor =
+                    when (paypalStyleId) {
+                        1 -> PayPalButtonColor.Black
+                        2 -> PayPalButtonColor.White
+                        else -> PayPalButtonColor.Blue
+                    }
 
                 var payLaterStyleId by rememberSaveable { mutableIntStateOf(PayLaterButtonColor.Blue.key) }
-                val payLaterStyle: PayLaterButtonColor = when (payLaterStyleId) {
-                    1 -> PayLaterButtonColor.Black
-                    2 -> PayLaterButtonColor.White
-                    else -> PayLaterButtonColor.Blue
-                }
+                val payLaterStyle: PayLaterButtonColor =
+                    when (payLaterStyleId) {
+                        1 -> PayLaterButtonColor.Black
+                        2 -> PayLaterButtonColor.White
+                        else -> PayLaterButtonColor.Blue
+                    }
 
-                val cardFieldsController = rememberCardFieldsController(
-                    authorization = authStringArg,
-                    // optional customer data
-                    request = Card(
-                        cardholderName = "John Doe",
-                        postalCode = "12345"
+                val cardFieldsController =
+                    rememberCardFieldsController(
+                        authorization = authStringArg,
+                        // optional customer data
+                        request =
+                            Card(
+                                cardholderName = "John Doe",
+                                postalCode = "12345",
+                            ),
                     )
-                )
                 val isFormValid by cardFieldsController.isFormValid.collectAsState()
 
                 Column(
-                    modifier = Modifier
-                        .verticalScroll(rememberScrollState())
-                        .padding(16.dp)
+                    modifier =
+                        Modifier
+                            .verticalScroll(rememberScrollState())
+                            .padding(16.dp),
                 ) {
                     // Payment Buttons section
                     Row(modifier = Modifier.fillMaxWidth()) {
@@ -122,11 +127,11 @@ class ComposeUIComponentsFragment : BaseFragment() {
                             SingleChoiceSegmentedButton(
                                 modifier = Modifier.fillMaxWidth(),
                                 selectedIndex = venmoStyleId,
-                                onClick = { index -> venmoStyleId = index }
+                                onClick = { index -> venmoStyleId = index },
                             )
                             Box(
                                 modifier = Modifier.fillMaxWidth(),
-                                contentAlignment = Alignment.Center
+                                contentAlignment = Alignment.Center,
                             ) {
                                 VenmoButton(
                                     style = venmoStyle,
@@ -134,7 +139,7 @@ class ComposeUIComponentsFragment : BaseFragment() {
                                     authorization = authStringArg,
                                     appLinkReturnUrl = APP_LINK_RETURN_URL.toUri(),
                                     deepLinkFallbackUrlScheme = DEEP_LINK_FALLBACK_SCHEME,
-                                    venmoTokenizeCallback = venmoTokenizeCallback
+                                    venmoTokenizeCallback = venmoTokenizeCallback,
                                 )
                             }
                         }
@@ -146,11 +151,11 @@ class ComposeUIComponentsFragment : BaseFragment() {
                             SingleChoiceSegmentedButton(
                                 modifier = Modifier.fillMaxWidth(),
                                 selectedIndex = paypalStyleId,
-                                onClick = { index -> paypalStyleId = index }
+                                onClick = { index -> paypalStyleId = index },
                             )
                             Box(
                                 modifier = Modifier.fillMaxWidth(),
-                                contentAlignment = Alignment.Center
+                                contentAlignment = Alignment.Center,
                             ) {
                                 PayPalButton(
                                     style = paypalStyle,
@@ -158,7 +163,7 @@ class ComposeUIComponentsFragment : BaseFragment() {
                                     authorization = authStringArg,
                                     appLinkReturnUrl = APP_LINK_RETURN_URL.toUri(),
                                     deepLinkFallbackUrlScheme = DEEP_LINK_FALLBACK_SCHEME,
-                                    paypalTokenizeCallback = paypalTokenizeCallback
+                                    paypalTokenizeCallback = paypalTokenizeCallback,
                                 )
                             }
                         }
@@ -166,19 +171,20 @@ class ComposeUIComponentsFragment : BaseFragment() {
 
                     // Pay Later section
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 16.dp)
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(top = 16.dp),
                     ) {
                         SectionLabel(stringResource(R.string.paypal_pay_later))
                         SingleChoiceSegmentedButton(
                             modifier = Modifier.fillMaxWidth(),
                             selectedIndex = payLaterStyleId,
-                            onClick = { index -> payLaterStyleId = index }
+                            onClick = { index -> payLaterStyleId = index },
                         )
                         Box(
                             modifier = Modifier.fillMaxWidth(),
-                            contentAlignment = Alignment.Center
+                            contentAlignment = Alignment.Center,
                         ) {
                             PayLaterButton(
                                 style = payLaterStyle,
@@ -186,7 +192,7 @@ class ComposeUIComponentsFragment : BaseFragment() {
                                 authorization = authStringArg,
                                 appLinkReturnUrl = APP_LINK_RETURN_URL.toUri(),
                                 deepLinkFallbackUrlScheme = DEEP_LINK_FALLBACK_SCHEME,
-                                paypalTokenizeCallback = payLaterTokenizeCallback
+                                paypalTokenizeCallback = payLaterTokenizeCallback,
                             )
                         }
                     }
@@ -194,24 +200,26 @@ class ComposeUIComponentsFragment : BaseFragment() {
                     // Card Fields section
                     SectionLabel(
                         text = stringResource(R.string.card_fields),
-                        modifier = Modifier.padding(top = 24.dp)
+                        modifier = Modifier.padding(top = 24.dp),
                     )
                     CardFields(
                         controller = cardFieldsController,
-                        modifier = Modifier.padding(top = 4.dp)
+                        modifier = Modifier.padding(top = 4.dp),
                     )
                     Button(
-                        modifier = Modifier
-                            .height(68.dp)
-                            .fillMaxWidth()
-                            .padding(top = 16.dp),
+                        modifier =
+                            Modifier
+                                .height(68.dp)
+                                .fillMaxWidth()
+                                .padding(top = 16.dp),
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.Black,
-                            contentColor = Color.White,
-                            disabledContainerColor = Color.Gray,
-                            disabledContentColor = Color.White
-                        ),
+                        colors =
+                            ButtonDefaults.buttonColors(
+                                containerColor = Color.Black,
+                                contentColor = Color.White,
+                                disabledContainerColor = Color.Gray,
+                                disabledContentColor = Color.White,
+                            ),
                         enabled = isFormValid,
                         onClick = {
                             cardFieldsController.submit { result ->
@@ -220,7 +228,7 @@ class ComposeUIComponentsFragment : BaseFragment() {
                                     is CardFieldsResult.Failure -> handleError(result.error)
                                 }
                             }
-                        }
+                        },
                     ) {
                         Text(stringResource(R.string.card_fields_pay))
                     }
@@ -231,11 +239,14 @@ class ComposeUIComponentsFragment : BaseFragment() {
     }
 
     @Composable
-    private fun SectionLabel(text: String, modifier: Modifier = Modifier) {
+    private fun SectionLabel(
+        text: String,
+        modifier: Modifier = Modifier,
+    ) {
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
-            modifier = modifier.padding(bottom = 4.dp)
+            modifier = modifier.padding(bottom = 4.dp),
         )
     }
 
@@ -243,13 +254,14 @@ class ComposeUIComponentsFragment : BaseFragment() {
     private fun SingleChoiceSegmentedButton(
         selectedIndex: Int,
         modifier: Modifier = Modifier,
-        onClick: (Int) -> Unit = {}
+        onClick: (Int) -> Unit = {},
     ) {
-        val options = listOf(
-            stringResource(R.string.blue_button_color_option),
-            stringResource(R.string.black_button_color_option),
-            stringResource(R.string.white_button_color_option)
-        )
+        val options =
+            listOf(
+                stringResource(R.string.blue_button_color_option),
+                stringResource(R.string.black_button_color_option),
+                stringResource(R.string.white_button_color_option),
+            )
 
         SingleChoiceSegmentedButtonRow(modifier = modifier) {
             options.forEachIndexed { index, label ->
@@ -261,20 +273,25 @@ class ComposeUIComponentsFragment : BaseFragment() {
                     label = {
                         ShrinkToFitText(
                             text = label,
-                            style = MaterialTheme.typography.labelMedium
+                            style = MaterialTheme.typography.labelMedium,
                         )
-                    }
+                    },
                 )
             }
         }
     }
 
     @Composable
-    private fun ShrinkToFitText(text: String, style: TextStyle, modifier: Modifier = Modifier) {
+    private fun ShrinkToFitText(
+        text: String,
+        style: TextStyle,
+        modifier: Modifier = Modifier,
+    ) {
         var fontScale by remember(text) { mutableFloatStateOf(1f) }
-        val scaledStyle = style.copy(
-            fontSize = style.fontSize * fontScale
-        )
+        val scaledStyle =
+            style.copy(
+                fontSize = style.fontSize * fontScale,
+            )
 
         Text(
             text = text,
@@ -286,61 +303,69 @@ class ComposeUIComponentsFragment : BaseFragment() {
                     fontScale -= FONT_SCALE_STEP
                 }
             },
-            modifier = modifier
+            modifier = modifier,
         )
     }
 
-    private fun handleNonce(nonce: PaymentMethodNonce, isPayLaterSelected: Boolean = false) {
+    private fun handleNonce(
+        nonce: PaymentMethodNonce,
+        isPayLaterSelected: Boolean = false,
+    ) {
         onPaymentMethodNonceCreated(nonce)
-        val action = ComposeUIComponentsFragmentDirections
-            .actionComposeUiComponentsFragmentToDisplayNonceFragment(nonce)
-            .setIsPayLaterSelected(isPayLaterSelected)
+        val action =
+            ComposeUIComponentsFragmentDirections
+                .actionComposeUiComponentsFragmentToDisplayNonceFragment(nonce)
+                .setIsPayLaterSelected(isPayLaterSelected)
         NavHostFragment.findNavController(this).navigate(action)
     }
 
-    private fun payPalRequest(context: Context) = PayPalRequestFactory.createPayPalCheckoutRequest(
-        context,
-        "10.0",
-        null,
-        null,
-        null,
-        false,
-        null,
-        false,
-        false,
-        false,
-        null
-    )
+    private fun payPalRequest(context: Context) =
+        PayPalRequestFactory.createPayPalCheckoutRequest(
+            context,
+            "10.0",
+            null,
+            null,
+            null,
+            false,
+            null,
+            false,
+            false,
+            false,
+            null,
+        )
 
     private val paypalTokenizeCallback = createPayPalCallback(isPayLaterSelected = false)
     private val payLaterTokenizeCallback = createPayPalCallback(isPayLaterSelected = true)
 
-    private fun createPayPalCallback(isPayLaterSelected: Boolean) = PayPalTokenizeCallback { payPalResult ->
-        when (payPalResult) {
-            is PayPalResult.Success -> handleNonce(payPalResult.nonce, isPayLaterSelected)
-            is PayPalResult.Cancel ->
-                handleError(Exception("User did not complete PayPal payment flow"))
-            is PayPalResult.Failure -> handleError(payPalResult.error)
+    private fun createPayPalCallback(isPayLaterSelected: Boolean) =
+        PayPalTokenizeCallback { payPalResult ->
+            when (payPalResult) {
+                is PayPalResult.Success -> handleNonce(payPalResult.nonce, isPayLaterSelected)
+                is PayPalResult.Cancel ->
+                    handleError(Exception("User did not complete PayPal payment flow"))
+                is PayPalResult.Failure -> handleError(payPalResult.error)
+            }
         }
-    }
 
-    private val venmoRequest = VenmoRequest(VenmoPaymentMethodUsage.SINGLE_USE).apply {
-        profileId = null
-        shouldVault = false
-        collectCustomerBillingAddress = true
-        collectCustomerShippingAddress = true
-        totalAmount = "0.20"
-        subTotalAmount = "0.18"
-        taxAmount = "0.01"
-        shippingAmount = "0.01"
-    }
-
-    private val venmoTokenizeCallback = VenmoTokenizeCallback { venmoResult ->
-        when (venmoResult) {
-            is VenmoResult.Success -> handleNonce(venmoResult.nonce)
-            is VenmoResult.Cancel ->
-                handleError(Exception("User did not complete Venmo payment flow"))
-            is VenmoResult.Failure -> handleError(venmoResult.error)
+    private val venmoRequest =
+        VenmoRequest(VenmoPaymentMethodUsage.SINGLE_USE).apply {
+            profileId = null
+            shouldVault = false
+            collectCustomerBillingAddress = true
+            collectCustomerShippingAddress = true
+            totalAmount = "0.20"
+            subTotalAmount = "0.18"
+            taxAmount = "0.01"
+            shippingAmount = "0.01"
         }
-    }
+
+    private val venmoTokenizeCallback =
+        VenmoTokenizeCallback { venmoResult ->
+            when (venmoResult) {
+                is VenmoResult.Success -> handleNonce(venmoResult.nonce)
+                is VenmoResult.Cancel ->
+                    handleError(Exception("User did not complete Venmo payment flow"))
+                is VenmoResult.Failure -> handleError(venmoResult.error)
+            }
+        }
 }

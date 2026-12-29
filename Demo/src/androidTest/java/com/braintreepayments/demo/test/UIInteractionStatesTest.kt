@@ -32,7 +32,6 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class UIInteractionStatesTest : TestHelper() {
-
     private lateinit var device: UiDevice
 
     @Before
@@ -40,9 +39,12 @@ class UIInteractionStatesTest : TestHelper() {
         super.setup()
         device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
         launchApp()
-        DeviceAutomator.onDevice(UiObjectMatcher.withText("UI Components")).waitForEnabled()
+        DeviceAutomator
+            .onDevice(UiObjectMatcher.withText("UI Components"))
+            .waitForEnabled()
             .perform(AutomatorAction.click())
-        DeviceAutomator.onDevice(UiObjectMatcher.withResourceId("com.braintreepayments.demo:id/button_pp_blue"))
+        DeviceAutomator
+            .onDevice(UiObjectMatcher.withResourceId("com.braintreepayments.demo:id/button_pp_blue"))
             .waitForExists()
     }
 
@@ -116,23 +118,31 @@ class UIInteractionStatesTest : TestHelper() {
             .check(matches(hasBackgroundColor(defaultBackgroundColor)))
     }
 
-    private fun requestFocus(): ViewAction {
-        return object : ViewAction {
+    private fun requestFocus(): ViewAction =
+        object : ViewAction {
             override fun getConstraints(): Matcher<View> = isDisplayed()
+
             override fun getDescription(): String = "Request focus on view"
-            override fun perform(uiController: UiController, view: View) {
+
+            override fun perform(
+                uiController: UiController,
+                view: View,
+            ) {
                 view.requestFocus()
                 uiController.loopMainThreadUntilIdle()
             }
         }
-    }
 
-    private fun hoverAction(enter: Boolean): ViewAction {
-        return object : ViewAction {
+    private fun hoverAction(enter: Boolean): ViewAction =
+        object : ViewAction {
             override fun getConstraints(): Matcher<View> = isDisplayed()
+
             override fun getDescription(): String = if (enter) "Hover over view" else "Exit hover from view"
 
-            override fun perform(uiController: UiController, view: View) {
+            override fun perform(
+                uiController: UiController,
+                view: View,
+            ) {
                 val location = IntArray(2)
                 view.getLocationOnScreen(location)
 
@@ -140,20 +150,22 @@ class UIInteractionStatesTest : TestHelper() {
                 val centerY = location[1] + view.height / 2f
                 val downTime = SystemClock.uptimeMillis()
 
-                val action = if (enter) {
-                    MotionEvent.ACTION_HOVER_ENTER
-                } else {
-                    MotionEvent.ACTION_HOVER_EXIT
-                }
+                val action =
+                    if (enter) {
+                        MotionEvent.ACTION_HOVER_ENTER
+                    } else {
+                        MotionEvent.ACTION_HOVER_EXIT
+                    }
 
-                val hoverEvent = MotionEvent.obtain(
-                    downTime,
-                    SystemClock.uptimeMillis(),
-                    action,
-                    centerX,
-                    centerY,
-                    0
-                )
+                val hoverEvent =
+                    MotionEvent.obtain(
+                        downTime,
+                        SystemClock.uptimeMillis(),
+                        action,
+                        centerX,
+                        centerY,
+                        0,
+                    )
                 hoverEvent.source = InputDevice.SOURCE_MOUSE
 
                 view.dispatchGenericMotionEvent(hoverEvent)
@@ -162,20 +174,22 @@ class UIInteractionStatesTest : TestHelper() {
                 uiController.loopMainThreadUntilIdle()
             }
         }
-    }
 
-    private fun captureBackgroundColor(onColorCaptured: (Int?) -> Unit): ViewAction {
-        return object : ViewAction {
+    private fun captureBackgroundColor(onColorCaptured: (Int?) -> Unit): ViewAction =
+        object : ViewAction {
             override fun getConstraints(): Matcher<View> = isDisplayed()
+
             override fun getDescription(): String = "Capture background color"
 
-            override fun perform(uiController: UiController, view: View) {
+            override fun perform(
+                uiController: UiController,
+                view: View,
+            ) {
                 val color = extractBackgroundColor(view)
                 onColorCaptured(color)
                 uiController.loopMainThreadUntilIdle()
             }
         }
-    }
 
     private fun extractBackgroundColor(view: View): Int? {
         val background = view.background
@@ -192,7 +206,10 @@ class UIInteractionStatesTest : TestHelper() {
         }
     }
 
-    private fun backgroundColorChanged(defaultColor: Int?, hoveredColor: Int?): Matcher<View> {
+    private fun backgroundColorChanged(
+        defaultColor: Int?,
+        hoveredColor: Int?,
+    ): Matcher<View> {
         return object : BoundedMatcher<View, View>(View::class.java) {
             override fun describeTo(description: Description) {
                 description.appendText("background color changed from $defaultColor to $hoveredColor")

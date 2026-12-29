@@ -19,11 +19,11 @@ import com.braintreepayments.api.uicomponents.PayPalButton
 import com.braintreepayments.api.uicomponents.VenmoButton
 import com.braintreepayments.demo.R
 import com.braintreepayments.demo.test.utilities.TestHelper
-import java.util.Objects
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.Objects
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class PaymentButtonsColorTest : TestHelper() {
@@ -31,9 +31,12 @@ class PaymentButtonsColorTest : TestHelper() {
     override fun setup() {
         super.setup()
         launchApp()
-        DeviceAutomator.onDevice(UiObjectMatcher.withText("UI Components")).waitForEnabled()
+        DeviceAutomator
+            .onDevice(UiObjectMatcher.withText("UI Components"))
+            .waitForEnabled()
             .perform(AutomatorAction.click())
-        DeviceAutomator.onDevice(UiObjectMatcher.withResourceId("com.braintreepayments.demo:id/button_pp_blue"))
+        DeviceAutomator
+            .onDevice(UiObjectMatcher.withResourceId("com.braintreepayments.demo:id/button_pp_blue"))
             .waitForExists()
     }
 
@@ -63,77 +66,95 @@ class PaymentButtonsColorTest : TestHelper() {
     fun testPayPalButton_changesToBlue() {
         Espresso.onView(ViewMatchers.withId(R.id.button_pp_blue)).perform(ViewActions.click())
 
-        Espresso.onView(ViewMatchers.withId(R.id.pp_payment_button))
-            .check(ViewAssertion { view: View?, noViewFoundException: NoMatchingViewException? ->
-                val button = view as PayPalButton
-                val background = button.background as LayerDrawable
-                val actualColor = getColorFromDrawable(background)
-                Assert.assertEquals(-0x9f3201, actualColor.toLong())
-            })
+        Espresso
+            .onView(ViewMatchers.withId(R.id.pp_payment_button))
+            .check(
+                ViewAssertion { view: View?, noViewFoundException: NoMatchingViewException? ->
+                    val button = view as PayPalButton
+                    val background = button.background as LayerDrawable
+                    val actualColor = getColorFromDrawable(background)
+                    Assert.assertEquals(-0x9f3201, actualColor.toLong())
+                },
+            )
     }
 
     @Test(timeout = 30000)
     fun testPayPalButton_changesToBlack() {
         Espresso.onView(ViewMatchers.withId(R.id.button_pp_black)).perform(ViewActions.click())
 
-        Espresso.onView(ViewMatchers.withId(R.id.pp_payment_button))
-            .check(ViewAssertion { view: View?, noViewFoundException: NoMatchingViewException? ->
-                val button = view as PayPalButton
-                val background = button.background as LayerDrawable
-                val actualColor = getColorFromDrawable(background)
-                Assert.assertEquals(-0x1000000, actualColor.toLong())
-            })
+        Espresso
+            .onView(ViewMatchers.withId(R.id.pp_payment_button))
+            .check(
+                ViewAssertion { view: View?, noViewFoundException: NoMatchingViewException? ->
+                    val button = view as PayPalButton
+                    val background = button.background as LayerDrawable
+                    val actualColor = getColorFromDrawable(background)
+                    Assert.assertEquals(-0x1000000, actualColor.toLong())
+                },
+            )
     }
 
     @Test(timeout = 30000)
     fun testPayPalButton_changesToWhite() {
         Espresso.onView(ViewMatchers.withId(R.id.button_pp_white)).perform(ViewActions.click())
 
-        Espresso.onView(ViewMatchers.withId(R.id.pp_payment_button))
-            .check(ViewAssertion { view: View?, noViewFoundException: NoMatchingViewException? ->
-                val button = view as PayPalButton
-                val background = button.background as LayerDrawable
-                val actualColor = getColorFromDrawable(background)
-                Assert.assertEquals(-0x1, actualColor.toLong())
-            })
+        Espresso
+            .onView(ViewMatchers.withId(R.id.pp_payment_button))
+            .check(
+                ViewAssertion { view: View?, noViewFoundException: NoMatchingViewException? ->
+                    val button = view as PayPalButton
+                    val background = button.background as LayerDrawable
+                    val actualColor = getColorFromDrawable(background)
+                    Assert.assertEquals(-0x1, actualColor.toLong())
+                },
+            )
     }
 
     @Test(timeout = 30000)
     fun testVenmoButton_changesToBlue() {
         Espresso.onView(ViewMatchers.withId(R.id.button_venmo_blue)).perform(ViewActions.click())
 
-        Espresso.onView(ViewMatchers.withId(R.id.venmo_payment_button))
-            .check(ViewAssertion { view: View?, noViewFoundException: NoMatchingViewException? ->
-                val button = view as VenmoButton
-                val background = button.background as LayerDrawable
-                val actualColor = getColorFromDrawable(background)
-                Assert.assertEquals(-0xff7301, actualColor.toLong())
-            })
+        Espresso
+            .onView(ViewMatchers.withId(R.id.venmo_payment_button))
+            .check(
+                ViewAssertion { view: View?, noViewFoundException: NoMatchingViewException? ->
+                    val button = view as VenmoButton
+                    val background = button.background as LayerDrawable
+                    val actualColor = getColorFromDrawable(background)
+                    Assert.assertEquals(-0xff7301, actualColor.toLong())
+                },
+            )
     }
 
     @Test(timeout = 30000)
     fun testVenmoButton_changesToBlack() {
         Espresso.onView(ViewMatchers.withId(R.id.button_venmo_black)).perform(ViewActions.click())
 
-        Espresso.onView(ViewMatchers.withId(R.id.venmo_payment_button))
-            .check(ViewAssertion { view: View?, noViewFoundException: NoMatchingViewException? ->
-                val button = view as VenmoButton
-                val background = button.background as LayerDrawable
-                val actualColor = getColorFromDrawable(background)
-                Assert.assertEquals(-0x1000000, actualColor.toLong())
-            })
+        Espresso
+            .onView(ViewMatchers.withId(R.id.venmo_payment_button))
+            .check(
+                ViewAssertion { view: View?, noViewFoundException: NoMatchingViewException? ->
+                    val button = view as VenmoButton
+                    val background = button.background as LayerDrawable
+                    val actualColor = getColorFromDrawable(background)
+                    Assert.assertEquals(-0x1000000, actualColor.toLong())
+                },
+            )
     }
 
     @Test(timeout = 30000)
     fun testVenmoButton_changesToWhite() {
         Espresso.onView(ViewMatchers.withId(R.id.button_venmo_white)).perform(ViewActions.click())
 
-        Espresso.onView(ViewMatchers.withId(R.id.venmo_payment_button))
-            .check(ViewAssertion { view: View?, noViewFoundException: NoMatchingViewException? ->
-                val button = view as VenmoButton
-                val background = button.background as LayerDrawable
-                val actualColor = getColorFromDrawable(background)
-                Assert.assertEquals(-0x1, actualColor.toLong())
-            })
+        Espresso
+            .onView(ViewMatchers.withId(R.id.venmo_payment_button))
+            .check(
+                ViewAssertion { view: View?, noViewFoundException: NoMatchingViewException? ->
+                    val button = view as VenmoButton
+                    val background = button.background as LayerDrawable
+                    val actualColor = getColorFromDrawable(background)
+                    Assert.assertEquals(-0x1, actualColor.toLong())
+                },
+            )
     }
 }

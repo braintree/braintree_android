@@ -44,7 +44,6 @@ import com.google.android.material.textfield.TextInputLayout
 @SuppressLint("SetTextI18n")
 @OptIn(ExperimentalBetaApi::class)
 class ShopperInsightsFragment : BaseFragment() {
-
     private lateinit var responseTextView: TextView
     private lateinit var actionButton: Button
     private lateinit var payPalVaultButton: Button
@@ -70,22 +69,26 @@ class ShopperInsightsFragment : BaseFragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
         shopperInsightsClient = ShopperInsightsClient(requireContext(), authStringArg, shopperSessionId)
 
         venmoClient = VenmoClient(requireContext(), super.getAuthStringArg(), null)
-        payPalClient = PayPalClient(
-            requireContext(),
-            super.getAuthStringArg(),
-            Uri.parse("https://mobile-sdk-demo-site-838cead5d3ab.herokuapp.com/braintree-payments"),
-            "com.braintreepayments.demo.braintree"
-        )
+        payPalClient =
+            PayPalClient(
+                requireContext(),
+                super.getAuthStringArg(),
+                Uri.parse("https://mobile-sdk-demo-site-838cead5d3ab.herokuapp.com/braintree-payments"),
+                "com.braintreepayments.demo.braintree",
+            )
 
         return inflater.inflate(R.layout.fragment_shopping_insights, container, false)
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    override fun onViewCreated(
+        view: View,
+        savedInstanceState: Bundle?,
+    ) {
         super.onViewCreated(view, savedInstanceState)
         initializeViews(view)
 
@@ -130,7 +133,7 @@ class ShopperInsightsFragment : BaseFragment() {
                             val action =
                                 ShopperInsightsFragmentDirections
                                     .actionShopperInsightsFragmentToDisplayNonceFragment(
-                                        it.nonce
+                                        it.nonce,
                                     )
                             NavHostFragment.findNavController(this).navigate(action)
                         }
@@ -164,7 +167,7 @@ class ShopperInsightsFragment : BaseFragment() {
                             val action =
                                 ShopperInsightsFragmentDirections
                                     .actionShopperInsightsFragmentToDisplayNonceFragment(
-                                        it.nonce
+                                        it.nonce,
                                     )
                             NavHostFragment.findNavController(this).navigate(action)
                         }
@@ -192,15 +195,16 @@ class ShopperInsightsFragment : BaseFragment() {
         val nationalNumber =
             if (phoneNullSwitch.isChecked) null else nationalNumberInput.editText?.text.toString()
 
-        val request = if (countryCode != null && nationalNumber != null) {
-            ShopperInsightsRequest(email, ShopperInsightsBuyerPhone(countryCode, nationalNumber))
-        } else {
-            ShopperInsightsRequest(email, null)
-        }
+        val request =
+            if (countryCode != null && nationalNumber != null) {
+                ShopperInsightsRequest(email, ShopperInsightsBuyerPhone(countryCode, nationalNumber))
+            } else {
+                ShopperInsightsRequest(email, null)
+            }
 
         shopperInsightsClient.getRecommendedPaymentMethods(
             request,
-            """{"exp_name":"PaymentReady","treatment_name":"test"}"""
+            """{"exp_name":"PaymentReady","treatment_name":"test"}""",
         ) { result ->
             when (result) {
                 is ShopperInsightsResult.Success -> {
@@ -211,8 +215,8 @@ class ShopperInsightsFragment : BaseFragment() {
                             PresentmentDetails(
                                 ExperimentType.TEST,
                                 ButtonOrder.FIRST,
-                                PageType.HOMEPAGE
-                            )
+                                PageType.HOMEPAGE,
+                            ),
                         )
                     }
 
@@ -223,16 +227,16 @@ class ShopperInsightsFragment : BaseFragment() {
                             PresentmentDetails(
                                 ExperimentType.TEST,
                                 ButtonOrder.OTHER,
-                                PageType.HOMEPAGE
-                            )
+                                PageType.HOMEPAGE,
+                            ),
                         )
                     }
 
                     responseTextView.text =
                         """
-                            Eligible in PayPal Network: ${result.response.isEligibleInPayPalNetwork}
-                            PayPal Recommended: ${result.response.isPayPalRecommended}
-                            Venmo Recommended: ${result.response.isVenmoRecommended}
+                        Eligible in PayPal Network: ${result.response.isEligibleInPayPalNetwork}
+                        PayPal Recommended: ${result.response.isPayPalRecommended}
+                        Venmo Recommended: ${result.response.isVenmoRecommended}
                         """.trimIndent()
                 }
 
@@ -245,7 +249,7 @@ class ShopperInsightsFragment : BaseFragment() {
 
     private fun launchPayPalVault() {
         shopperInsightsClient.sendSelectedEvent(
-            ButtonType.PAYPAL
+            ButtonType.PAYPAL,
         )
 
         payPalClient.createPaymentAuthRequest(
@@ -255,9 +259,8 @@ class ShopperInsightsFragment : BaseFragment() {
                 emailInput.editText?.text.toString(),
                 countryCodeInput.editText?.text.toString(),
                 nationalNumberInput.editText?.text.toString(),
-                shopperSessionId
-
-            )
+                shopperSessionId,
+            ),
         ) { authRequest ->
             when (authRequest) {
                 is PayPalPaymentAuthRequest.Failure -> {
@@ -271,11 +274,12 @@ class ShopperInsightsFragment : BaseFragment() {
                         }
 
                         is PayPalPendingRequest.Failure -> {
-                            Toast.makeText(
-                                requireContext(),
-                                paypalPendingRequest.error.message,
-                                Toast.LENGTH_LONG
-                            ).show()
+                            Toast
+                                .makeText(
+                                    requireContext(),
+                                    paypalPendingRequest.error.message,
+                                    Toast.LENGTH_LONG,
+                                ).show()
                         }
                     }
                 }
@@ -285,7 +289,7 @@ class ShopperInsightsFragment : BaseFragment() {
 
     private fun launchVenmo() {
         shopperInsightsClient.sendSelectedEvent(
-            ButtonType.VENMO
+            ButtonType.VENMO,
         )
 
         val venmoRequest = VenmoRequest(VenmoPaymentMethodUsage.SINGLE_USE)
@@ -305,11 +309,12 @@ class ShopperInsightsFragment : BaseFragment() {
                         }
 
                         is VenmoPendingRequest.Failure -> {
-                            Toast.makeText(
-                                requireContext(),
-                                venmoPendingRequest.error.message,
-                                Toast.LENGTH_LONG
-                            ).show()
+                            Toast
+                                .makeText(
+                                    requireContext(),
+                                    venmoPendingRequest.error.message,
+                                    Toast.LENGTH_LONG,
+                                ).show()
                         }
                     }
                 }
