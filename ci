@@ -10,6 +10,7 @@ case $command_name in
     # replace this block with a single `./gradlew ktlintCheck`.
     ./gradlew :AmericanExpress:ktlintCheck
     ./gradlew :Card:ktlintCheck
+    ./gradlew :DataCollector:ktlintCheck
     ;;
   unit_tests)
     ./gradlew --continue clean testRelease
