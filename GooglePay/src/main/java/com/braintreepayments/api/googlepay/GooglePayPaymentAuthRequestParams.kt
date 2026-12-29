@@ -10,5 +10,5 @@ import com.google.android.gms.wallet.PaymentDataRequest
 @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
 class GooglePayPaymentAuthRequestParams internal constructor(
     val googlePayEnvironment: Int,
-    val paymentDataRequest: PaymentDataRequest
+    val paymentDataRequest: PaymentDataRequest,
 )

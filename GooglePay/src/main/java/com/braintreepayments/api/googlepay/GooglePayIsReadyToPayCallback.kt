@@ -5,7 +5,6 @@ package com.braintreepayments.api.googlepay
  * [GooglePayClient.isReadyToPay].
  */
 fun interface GooglePayIsReadyToPayCallback {
-
     /**
      * @param googlePayReadinessResult a [GooglePayReadinessResult] signifying if a user is ready to
      * pay.

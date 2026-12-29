@@ -8,5 +8,5 @@ import com.google.android.gms.wallet.PaymentData
  */
 class GooglePayPaymentAuthResult internal constructor(
     internal val paymentData: PaymentData?,
-    internal val error: Exception?
+    internal val error: Exception?,
 )

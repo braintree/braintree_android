@@ -5,6 +5,5 @@ package com.braintreepayments.api.googlepay
  * payment flow
  */
 fun interface GooglePayLauncherCallback {
-
     fun onGooglePayLauncherResult(googlePayPaymentAuthResult: GooglePayPaymentAuthResult)
 }

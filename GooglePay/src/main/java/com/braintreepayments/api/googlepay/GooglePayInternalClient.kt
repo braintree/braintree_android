@@ -17,16 +17,19 @@ internal class GooglePayInternalClient {
     suspend fun isReadyToPay(
         context: Context,
         configuration: Configuration,
-        isReadyToPayRequest: IsReadyToPayRequest
-    ): GooglePayReadinessResult {
-        return suspendCoroutine { continuation ->
-            val paymentsClient = Wallet.getPaymentsClient(
-                context,
-                WalletOptions.Builder()
-                    .setEnvironment(getGooglePayEnvironment(configuration))
-                    .build()
-            )
-            paymentsClient.isReadyToPay(isReadyToPayRequest)
+        isReadyToPayRequest: IsReadyToPayRequest,
+    ): GooglePayReadinessResult =
+        suspendCoroutine { continuation ->
+            val paymentsClient =
+                Wallet.getPaymentsClient(
+                    context,
+                    WalletOptions
+                        .Builder()
+                        .setEnvironment(getGooglePayEnvironment(configuration))
+                        .build(),
+                )
+            paymentsClient
+                .isReadyToPay(isReadyToPayRequest)
                 .addOnCompleteListener { task: Task<Boolean> ->
                     try {
                         val isReady = task.getResult(ApiException::class.java)
@@ -40,21 +43,23 @@ internal class GooglePayInternalClient {
                     }
                 }
         }
-    }
 
-    fun loadPaymentData(context: Context, params: GooglePayPaymentAuthRequestParams): Task<PaymentData> {
-        val paymentsClient = Wallet.getPaymentsClient(
-            context,
-            WalletOptions.Builder().setEnvironment(params.googlePayEnvironment).build()
-        )
+    fun loadPaymentData(
+        context: Context,
+        params: GooglePayPaymentAuthRequestParams,
+    ): Task<PaymentData> {
+        val paymentsClient =
+            Wallet.getPaymentsClient(
+                context,
+                WalletOptions.Builder().setEnvironment(params.googlePayEnvironment).build(),
+            )
         return paymentsClient.loadPaymentData(params.paymentDataRequest)
     }
 
-    private fun getGooglePayEnvironment(configuration: Configuration): Int {
-        return if ("production" == configuration.googlePayEnvironment) {
+    private fun getGooglePayEnvironment(configuration: Configuration): Int =
+        if ("production" == configuration.googlePayEnvironment) {
             WalletConstants.ENVIRONMENT_PRODUCTION
         } else {
             WalletConstants.ENVIRONMENT_TEST
         }
-    }
 }
