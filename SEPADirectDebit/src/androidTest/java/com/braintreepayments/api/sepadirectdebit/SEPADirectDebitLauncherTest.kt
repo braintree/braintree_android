@@ -12,7 +12,6 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class SEPADirectDebitLauncherTest {
-
     private val returnUrlScheme = "com.braintreepayments.test"
 
     @Test
@@ -20,14 +19,15 @@ class SEPADirectDebitLauncherTest {
         val launcher = SEPADirectDebitLauncher()
         val pendingRequest = buildPendingRequest()
 
-        val intent = Intent().apply {
-            data = Uri.parse("$returnUrlScheme://sepa/success?success=true")
-        }
+        val intent =
+            Intent().apply {
+                data = Uri.parse("$returnUrlScheme://sepa/success?success=true")
+            }
 
         val result = launcher.handleReturnToApp(pendingRequest, intent)
         assertTrue(
             "Expected Success but got ${result::class.simpleName}",
-            result is SEPADirectDebitPaymentAuthResult.Success
+            result is SEPADirectDebitPaymentAuthResult.Success,
         )
     }
 
@@ -36,14 +36,15 @@ class SEPADirectDebitLauncherTest {
         val launcher = SEPADirectDebitLauncher()
         val pendingRequest = buildPendingRequest()
 
-        val intent = Intent().apply {
-            data = Uri.parse("$returnUrlScheme://sepa/cancel")
-        }
+        val intent =
+            Intent().apply {
+                data = Uri.parse("$returnUrlScheme://sepa/cancel")
+            }
 
         val result = launcher.handleReturnToApp(pendingRequest, intent)
         assertTrue(
             "Expected Success but got ${result::class.simpleName}",
-            result is SEPADirectDebitPaymentAuthResult.Success
+            result is SEPADirectDebitPaymentAuthResult.Success,
         )
     }
 
@@ -57,27 +58,30 @@ class SEPADirectDebitLauncherTest {
         val result = launcher.handleReturnToApp(pendingRequest, intent)
         assertTrue(
             "Expected NoResult but got ${result::class.simpleName}",
-            result is SEPADirectDebitPaymentAuthResult.NoResult
+            result is SEPADirectDebitPaymentAuthResult.NoResult,
         )
     }
 
     private fun buildPendingRequest(): SEPADirectDebitPendingRequest.Started {
-        val metadata = JSONObject()
-            .put("ibanLastFour", "6610")
-            .put("customerId", "a-customer-id")
-            .put("bankReferenceToken", "QkEtWDZDQkpCUU5TWENDVw")
-            .put("mandateType", "RECURRENT")
+        val metadata =
+            JSONObject()
+                .put("ibanLastFour", "6610")
+                .put("customerId", "a-customer-id")
+                .put("bankReferenceToken", "QkEtWDZDQkpCUU5TWENDVw")
+                .put("mandateType", "RECURRENT")
 
-        val pendingRequestJson = JSONObject()
-            .put("requestCode", BraintreeRequestCodes.SEPA_DEBIT.code)
-            .put("url", "https://api.test19.stage.paypal.com/directdebit/mandate/authorize")
-            .put("returnUrlScheme", returnUrlScheme)
-            .put("metadata", metadata)
+        val pendingRequestJson =
+            JSONObject()
+                .put("requestCode", BraintreeRequestCodes.SEPA_DEBIT.code)
+                .put("url", "https://api.test19.stage.paypal.com/directdebit/mandate/authorize")
+                .put("returnUrlScheme", returnUrlScheme)
+                .put("metadata", metadata)
 
-        val pendingRequestString = Base64.encodeToString(
-            pendingRequestJson.toString().toByteArray(Charsets.UTF_8),
-            Base64.DEFAULT
-        )
+        val pendingRequestString =
+            Base64.encodeToString(
+                pendingRequestJson.toString().toByteArray(Charsets.UTF_8),
+                Base64.DEFAULT,
+            )
 
         return SEPADirectDebitPendingRequest.Started(pendingRequestString)
     }

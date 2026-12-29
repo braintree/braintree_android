@@ -6,12 +6,11 @@ import org.json.JSONException
 import org.json.JSONObject
 
 internal class SEPADirectDebitApi(
-    private val braintreeClient: BraintreeClient
+    private val braintreeClient: BraintreeClient,
 ) {
-
     suspend fun createMandate(
         sepaDirectDebitRequest: SEPADirectDebitRequest,
-        returnUrlScheme: String
+        returnUrlScheme: String,
     ): CreateMandateResult {
         val jsonObject = buildCreateMandateRequest(sepaDirectDebitRequest, returnUrlScheme)
         val url = "/v1/sepa_debit"
@@ -23,7 +22,7 @@ internal class SEPADirectDebitApi(
         ibanLastFour: String,
         customerId: String,
         bankReferenceToken: String,
-        mandateType: String
+        mandateType: String,
     ): SEPADirectDebitNonce {
         val jsonObject = buildTokenizeRequest(ibanLastFour, customerId, bankReferenceToken, mandateType)
         val url = "/v1/payment_methods/sepa_debit_accounts"
@@ -39,16 +38,20 @@ internal class SEPADirectDebitApi(
 
     @Throws(JSONException::class)
     private fun buildTokenizeRequest(
-        ibanLastFour: String, customerId: String,
-        bankReferenceToken: String, mandateType: String
+        ibanLastFour: String,
+        customerId: String,
+        bankReferenceToken: String,
+        mandateType: String,
     ): JSONObject {
-        val accountData = JSONObject()
-            .put("last_4", ibanLastFour)
-            .put("merchant_or_partner_customer_id", customerId)
-            .put("bank_reference_token", bankReferenceToken)
-            .put("mandate_type", mandateType)
-        val requestData = JSONObject()
-            .put("sepa_debit_account", accountData)
+        val accountData =
+            JSONObject()
+                .put("last_4", ibanLastFour)
+                .put("merchant_or_partner_customer_id", customerId)
+                .put("bank_reference_token", bankReferenceToken)
+                .put("mandate_type", mandateType)
+        val requestData =
+            JSONObject()
+                .put("sepa_debit_account", accountData)
 
         return requestData
     }
@@ -56,8 +59,11 @@ internal class SEPADirectDebitApi(
     @Throws(JSONException::class)
     private fun parseCreateMandateResponse(responseBody: String): CreateMandateResult {
         val json = JSONObject(responseBody)
-        val sepaDebitAccount = json.getJSONObject("message").getJSONObject("body")
-            .getJSONObject("sepaDebitAccount")
+        val sepaDebitAccount =
+            json
+                .getJSONObject("message")
+                .getJSONObject("body")
+                .getJSONObject("sepaDebitAccount")
         val approvalUrl = sepaDebitAccount.getString("approvalUrl")
         val ibanLastFour = sepaDebitAccount.getString("last4")
         val customerId = sepaDebitAccount.getString("merchantOrPartnerCustomerId")
@@ -69,47 +75,45 @@ internal class SEPADirectDebitApi(
             ibanLastFour,
             customerId,
             bankReferenceToken,
-            SEPADirectDebitMandateType.valueOf(mandateType)
+            SEPADirectDebitMandateType.valueOf(mandateType),
         )
     }
 
     @Throws(JSONException::class)
     private fun buildCreateMandateRequest(
         sepaDirectDebitRequest: SEPADirectDebitRequest,
-        returnUrlScheme: String
+        returnUrlScheme: String,
     ): JSONObject {
-        val sepaDebitData = JSONObject()
-            .putOpt("account_holder_name", sepaDirectDebitRequest.accountHolderName)
-            .putOpt("merchant_or_partner_customer_id", sepaDirectDebitRequest.customerId)
-            .putOpt("iban", sepaDirectDebitRequest.iban)
-            .putOpt("mandate_type", sepaDirectDebitRequest.mandateType.toString())
+        val sepaDebitData =
+            JSONObject()
+                .putOpt("account_holder_name", sepaDirectDebitRequest.accountHolderName)
+                .putOpt("merchant_or_partner_customer_id", sepaDirectDebitRequest.customerId)
+                .putOpt("iban", sepaDirectDebitRequest.iban)
+                .putOpt("mandate_type", sepaDirectDebitRequest.mandateType.toString())
 
         val requestBillingAddress = sepaDirectDebitRequest.billingAddress
         if (requestBillingAddress != null) {
-            val billingAddress = JSONObject()
-                .putOpt(
-                    "address_line_1",
-                    requestBillingAddress.streetAddress
-                )
-                .putOpt(
-                    "address_line_2",
-                    requestBillingAddress.extendedAddress
-                )
-                .putOpt(
-                    "admin_area_1",
-                    requestBillingAddress.locality
-                )
-                .putOpt("admin_area_2",
-                    requestBillingAddress.region
-                )
-                .putOpt(
-                    "postal_code",
-                    requestBillingAddress.postalCode
-                )
-                .putOpt(
-                    "country_code",
-                    requestBillingAddress.countryCodeAlpha2
-                )
+            val billingAddress =
+                JSONObject()
+                    .putOpt(
+                        "address_line_1",
+                        requestBillingAddress.streetAddress,
+                    ).putOpt(
+                        "address_line_2",
+                        requestBillingAddress.extendedAddress,
+                    ).putOpt(
+                        "admin_area_1",
+                        requestBillingAddress.locality,
+                    ).putOpt(
+                        "admin_area_2",
+                        requestBillingAddress.region,
+                    ).putOpt(
+                        "postal_code",
+                        requestBillingAddress.postalCode,
+                    ).putOpt(
+                        "country_code",
+                        requestBillingAddress.countryCodeAlpha2,
+                    )
 
             sepaDebitData.put("billing_address", billingAddress)
         }
@@ -117,15 +121,16 @@ internal class SEPADirectDebitApi(
         val cancelUrl = "$returnUrlScheme://sepa/cancel"
         val successUrl = "$returnUrlScheme://sepa/success"
 
-        val requestData = JSONObject()
-            .put("sepa_debit", sepaDebitData)
-            .put("cancel_url", cancelUrl)
-            .put("return_url", successUrl)
+        val requestData =
+            JSONObject()
+                .put("sepa_debit", sepaDebitData)
+                .put("cancel_url", cancelUrl)
+                .put("return_url", successUrl)
 
         if (sepaDirectDebitRequest.merchantAccountId != null) {
             requestData.putOpt(
                 "merchant_account_id",
-                sepaDirectDebitRequest.merchantAccountId
+                sepaDirectDebitRequest.merchantAccountId,
             )
         }
 

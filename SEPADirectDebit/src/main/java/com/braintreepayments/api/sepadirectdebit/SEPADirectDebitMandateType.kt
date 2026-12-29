@@ -5,5 +5,5 @@ package com.braintreepayments.api.sepadirectdebit
  */
 enum class SEPADirectDebitMandateType {
     RECURRENT,
-    ONE_OFF
+    ONE_OFF,
 }

@@ -12,7 +12,6 @@ import kotlin.test.assertEquals
 
 @ExtendWith(RobolectricExtension::class)
 class SEPADirectDebitNonceUnitTest {
-
     @Test
     @Throws(JSONException::class)
     fun `from JSON parses response correctly`() {
@@ -28,10 +27,11 @@ class SEPADirectDebitNonceUnitTest {
     @Throws(JSONException::class)
     fun `from JSON parses response and parcels it correctly`() {
         val sut = SEPADirectDebitNonce.fromJSON(JSONObject(Fixtures.SEPA_DEBIT_TOKENIZE_RESPONSE))
-        val parcel = Parcel.obtain().apply {
-            sut.writeToParcel(this, 0)
-            setDataPosition(0)
-        }
+        val parcel =
+            Parcel.obtain().apply {
+                sut.writeToParcel(this, 0)
+                setDataPosition(0)
+            }
 
         val parceled = parcelableCreator<SEPADirectDebitNonce>().createFromParcel(parcel)
 
