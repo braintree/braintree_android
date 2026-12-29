@@ -8,8 +8,6 @@ import androidx.annotation.VisibleForTesting
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import com.braintreepayments.api.core.BraintreeClient
-import com.braintreepayments.api.core.BraintreeException
-import com.braintreepayments.api.core.InvalidArgumentException
 import com.cardinalcommerce.cardinalmobilesdk.Cardinal
 import com.cardinalcommerce.cardinalmobilesdk.enums.CardinalEnvironment
 import com.cardinalcommerce.cardinalmobilesdk.enums.CardinalRenderType
@@ -102,7 +100,7 @@ internal class CardinalThreeDSecureProvider(
         val requestorAppUrl = launchOptions.requestorAppUrl
         if (requestorAppUrl != null && !isHandledByThisApp(requestorAppUrl)) {
             return DeviceDataResult.Failed(
-                InvalidArgumentException(requestorAppUrlNotHandledMessage(requestorAppUrl))
+                PaymentActionError.InvalidThreeDSecureOptions(requestorAppUrlNotHandledMessage(requestorAppUrl))
             )
         }
 
@@ -111,19 +109,21 @@ internal class CardinalThreeDSecureProvider(
             braintreeClient.getConfiguration()
         } catch (error: Exception) {
             if (error is CancellationException) throw error
-            return DeviceDataResult.Failed(error)
+            return DeviceDataResult.Failed(error.toPaymentActionError())
         }
 
         val jwt = configuration.cardinalAuthenticationJwt
         if (jwt.isNullOrEmpty()) {
-            return DeviceDataResult.Failed(BraintreeException(MISSING_CARDINAL_JWT_MESSAGE))
+            return DeviceDataResult.Failed(PaymentActionError.ThreeDSecureNotConfigured())
         }
 
         // Mapped apart from configure() so a merchant can tell their own input from a Cardinal failure.
         val parameters = try {
             cardinalParameters(configuration.environment)
         } catch (error: RejectedCustomizationException) {
-            return DeviceDataResult.Failed(InvalidArgumentException(rejectedCustomizationMessage(error.part)))
+            return DeviceDataResult.Failed(
+                PaymentActionError.InvalidThreeDSecureOptions(rejectedCustomizationMessage(error.part), error.cause)
+            )
         }
 
         return try {
@@ -133,7 +133,7 @@ internal class CardinalThreeDSecureProvider(
             setUpSession(jwt).also { if (it is DeviceDataResult.Collected) sessionOptions = launchOptions }
         } catch (error: RuntimeException) {
             if (error is CancellationException) throw error
-            DeviceDataResult.Failed(BraintreeException(cardinalSetupErrorMessage(error), error))
+            DeviceDataResult.Failed(PaymentActionError.ThreeDSecureFailed(cardinalSetupErrorMessage(error), error))
         }
     }
 
@@ -160,7 +160,7 @@ internal class CardinalThreeDSecureProvider(
                     val message = validateResponse?.errorDescription
                         ?.takeIf { it.isNotBlank() }
                         ?: CARDINAL_SETUP_VALIDATION_FAILED_MESSAGE
-                    resumeOnce(DeviceDataResult.Failed(BraintreeException(message)))
+                    resumeOnce(DeviceDataResult.Failed(PaymentActionError.ThreeDSecureFailed(message)))
                 }
             }
 
@@ -223,8 +223,6 @@ internal class CardinalThreeDSecureProvider(
         /** Cardinal's challenge timeout plus one minute, to catch Cardinal going silent. */
         internal val CHALLENGE_WATCHDOG_TIMEOUT: Duration = (CHALLENGE_TIMEOUT_MINUTES + 1).minutes
 
-        internal const val MISSING_CARDINAL_JWT_MESSAGE =
-            "Payment Actions configuration is missing the Cardinal authentication JWT."
         internal const val CARDINAL_SETUP_VALIDATION_FAILED_MESSAGE =
             "Cardinal failed to validate the Cardinal authentication JWT during session setup."
         internal const val CARDINAL_SETUP_ERROR_MESSAGE = "Cardinal SDK setup error."
@@ -262,7 +260,7 @@ internal class CardinalThreeDSecureProvider(
             // FAILURE is a failed authentication, not an error
             CardinalActionCode.SUCCESS, CardinalActionCode.NOACTION, CardinalActionCode.FAILURE ->
                 if (serverJwt.isNullOrEmpty()) {
-                    ChallengeResult.Failed(BraintreeException(MISSING_SERVER_JWT_MESSAGE))
+                    ChallengeResult.Failed(PaymentActionError.ThreeDSecureFailed(MISSING_SERVER_JWT_MESSAGE))
                 } else {
                     ChallengeResult.Completed(serverJwt, isAuthenticated = actionCode != CardinalActionCode.FAILURE)
                 }
@@ -272,11 +270,14 @@ internal class CardinalThreeDSecureProvider(
             CardinalActionCode.TIMEOUT -> ChallengeResult.Abandoned(isTimedOut = true)
 
             CardinalActionCode.ERROR -> ChallengeResult.Failed(
-                BraintreeException(errorDescription?.takeIf { it.isNotBlank() } ?: CHALLENGE_ERROR_MESSAGE),
-                is3DSError = true,
+                PaymentActionError.ThreeDSecureFailed(
+                    errorDescription?.takeIf { it.isNotBlank() } ?: CHALLENGE_ERROR_MESSAGE
+                )
             )
 
-            else -> ChallengeResult.Failed(BraintreeException("$UNRECOGNIZED_ACTION_CODE_MESSAGE $actionCode"))
+            else -> ChallengeResult.Failed(
+                PaymentActionError.ThreeDSecureFailed("$UNRECOGNIZED_ACTION_CODE_MESSAGE $actionCode")
+            )
         }
     }
 }

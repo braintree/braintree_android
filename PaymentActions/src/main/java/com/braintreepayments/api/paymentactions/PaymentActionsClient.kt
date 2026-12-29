@@ -2,8 +2,9 @@ package com.braintreepayments.api.paymentactions
 
 import android.content.Context
 import com.braintreepayments.api.core.AnalyticsEventParams
+import com.braintreepayments.api.core.Authorization
 import com.braintreepayments.api.core.BraintreeClient
-import com.braintreepayments.api.core.BraintreeException
+import com.braintreepayments.api.core.ClientToken
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,6 +32,8 @@ fun interface PaymentActionCallback {
  */
 class PaymentActionsClient internal constructor(
     private val braintreeClient: BraintreeClient,
+    // Held here rather than read from MerchantRepository, which another client's authorization can overwrite.
+    private val authorization: Authorization,
     threeDSecureProvider: ThreeDSecureProvider,
     private val service: PaymentActionsService = PaymentActionsService(braintreeClient),
     private val dispatcher: CoroutineDispatcher = Dispatchers.Main,
@@ -62,6 +65,7 @@ class PaymentActionsClient internal constructor(
     ) : this(
         context.applicationContext,
         BraintreeClient(context, authorization),
+        Authorization.fromString(authorization),
         threeDSecureLaunchOptions,
     )
 
@@ -70,9 +74,11 @@ class PaymentActionsClient internal constructor(
     private constructor(
         applicationContext: Context,
         braintreeClient: BraintreeClient,
+        authorization: Authorization,
         threeDSecureLaunchOptions: PaymentActionThreeDSecureOptions,
     ) : this(
         braintreeClient,
+        authorization,
         CardinalThreeDSecureProvider(applicationContext, braintreeClient, threeDSecureLaunchOptions),
     )
 
@@ -83,7 +89,7 @@ class PaymentActionsClient internal constructor(
      * [PaymentActionResult] variant describing the next required step.
      *
      * On failure the [PaymentActionCallback.onResult] method will be invoked with a
-     * [PaymentActionResult.Failure] containing an exception.
+     * [PaymentActionResult.Failure] containing a [PaymentActionError].
      *
      * @param request  [PaymentActionRequest]
      * @param callback [PaymentActionCallback]
@@ -96,20 +102,26 @@ class PaymentActionsClient internal constructor(
      *
      * On success a [PaymentActionResult] variant describing the next required step is returned.
      *
-     * On failure [PaymentActionResult.Failure] containing an exception is returned.
+     * On failure [PaymentActionResult.Failure] containing a [PaymentActionError] is returned.
      *
      * If the Payment Action is still PROCESSING after the SDK's bounded retries,
      * [PaymentActionResult.Processing] is returned. Wait briefly, then call [handleNextAction] to
      * continue.
      *
      * @param request [PaymentActionRequest]
-     * @return [PaymentActionResult], or a [PaymentActionResult.Failure] with a [BraintreeException]
-     *   if called while a previous [submitForPaymentAction] or [handleNextAction] call on this
-     *   client hasn't completed.
+     * @return [PaymentActionResult], or a [PaymentActionResult.Failure] with
+     *   [PaymentActionError.ClientTokenRequired] if the client wasn't created with a client token, or
+     *   [PaymentActionError.AlreadyInProgress] if called while a previous [submitForPaymentAction] or
+     *   [handleNextAction] call on this client hasn't completed.
      */
     suspend fun submitForPaymentAction(request: PaymentActionRequest): PaymentActionResult {
+        if (authorization !is ClientToken) {
+            return PaymentActionResult.Failure(PaymentActionError.ClientTokenRequired())
+        }
         if (!isHandlingNextAction.compareAndSet(false, true)) {
-            return PaymentActionResult.Failure(BraintreeException(SUBMIT_FOR_PAYMENT_ACTION_IN_PROGRESS_MESSAGE))
+            return PaymentActionResult.Failure(
+                PaymentActionError.AlreadyInProgress(SUBMIT_FOR_PAYMENT_ACTION_IN_PROGRESS_MESSAGE)
+            )
         }
         // The outer try releases the guard only after the outcome is sent, since that reads handler state.
         return try {
@@ -119,7 +131,7 @@ class PaymentActionsClient internal constructor(
                 nextActionHandler.handle(serviceResult)
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
-                PaymentActionResult.Failure(error)
+                PaymentActionResult.Failure(error.toPaymentActionError())
             }
 
             sendThreeDSecureOutcome(result)
@@ -161,13 +173,19 @@ class PaymentActionsClient internal constructor(
      * exhausted while the Payment Action was still settling server-side — wait briefly, then call
      * `handleNextAction` again.
      *
-     * @return the resulting [PaymentActionResult], or a [PaymentActionResult.Failure] wrapping the
-     *   underlying fetch/parsing error, or a [BraintreeException] if called while a previous
-     *   invocation on this client hasn't completed.
+     * @return the resulting [PaymentActionResult], or a [PaymentActionResult.Failure] whose
+     *   [PaymentActionError] says what went wrong: for example [PaymentActionError.ClientTokenRequired] if the
+     *   client wasn't created with a client token, or [PaymentActionError.AlreadyInProgress] if called while a
+     *   previous invocation on this client hasn't completed.
      */
     suspend fun handleNextAction(): PaymentActionResult {
+        if (authorization !is ClientToken) {
+            return PaymentActionResult.Failure(PaymentActionError.ClientTokenRequired())
+        }
         if (!isHandlingNextAction.compareAndSet(false, true)) {
-            return PaymentActionResult.Failure(BraintreeException(HANDLE_NEXT_ACTION_IN_PROGRESS_MESSAGE))
+            return PaymentActionResult.Failure(
+                PaymentActionError.AlreadyInProgress(HANDLE_NEXT_ACTION_IN_PROGRESS_MESSAGE)
+            )
         }
         // The outer try releases the guard only after the outcome is sent, since that reads handler state.
         return try {
@@ -175,7 +193,7 @@ class PaymentActionsClient internal constructor(
                 nextActionHandler.handle()
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
-                PaymentActionResult.Failure(error)
+                PaymentActionResult.Failure(error.toPaymentActionError())
             }
             sendThreeDSecureOutcome(result)
             result

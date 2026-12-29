@@ -5,7 +5,6 @@ import android.os.Looper
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.FragmentActivity
 import androidx.test.core.app.ApplicationProvider
-import com.braintreepayments.api.core.BraintreeException
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
@@ -54,7 +53,7 @@ class ChallengeShellActivityUnitTest {
 
     /** Ends [challenge] from a background thread, as the coordinator's watchdog or a cancellation does. */
     private fun endFromBackground(challenge: PendingChallenge, message: String) {
-        Thread { challenge.complete(ChallengeResult.Failed(BraintreeException(message))) }.apply {
+        Thread { challenge.complete(ChallengeResult.Failed(PaymentActionError.ThreeDSecureFailed(message))) }.apply {
             start()
             join()
         }
@@ -79,7 +78,7 @@ class ChallengeShellActivityUnitTest {
     @Test
     fun `a shell for a challenge that already ended finishes without touching the provider`() {
         val challenge = pendingChallenge()
-        challenge.complete(ChallengeResult.Failed(BraintreeException("handshake timed out")))
+        challenge.complete(ChallengeResult.Failed(PaymentActionError.ThreeDSecureFailed("handshake timed out")))
 
         val controller = shell(register(challenge)).create()
 
@@ -165,7 +164,7 @@ class ChallengeShellActivityUnitTest {
         val controller = shell(register(challenge)).setup()
         idleMainLooper()
 
-        challenge.complete(ChallengeResult.Failed(BraintreeException("timed out")))
+        challenge.complete(ChallengeResult.Failed(PaymentActionError.ThreeDSecureFailed("timed out")))
         idleMainLooper()
 
         assertTrue(controller.get().isFinishing)
@@ -206,8 +205,8 @@ class ChallengeShellActivityUnitTest {
 
         idleMainLooper()
 
-        val error = assertIs<BraintreeException>(assertIs<ChallengeResult.Failed>(challenge.outcome()).error)
-        assertEquals(ChallengeShellActivity.CHALLENGE_START_FAILED_MESSAGE, error.message)
+        val error = assertIs<PaymentActionError.ThreeDSecureFailed>(assertIs<ChallengeResult.Failed>(challenge.outcome()).error)
+        assertEquals(threeDSecureFailedMessage(ChallengeShellActivity.CHALLENGE_START_FAILED_MESSAGE), error.message)
         assertSame(cause, error.cause)
         assertTrue(controller.get().isFinishing)
     }
@@ -232,7 +231,7 @@ class ChallengeShellActivityUnitTest {
         val controller = shell(register(challenge)).create()
 
         // For example, handleNextAction canceled on a background dispatcher right after the shell attached.
-        Thread { challenge.complete(ChallengeResult.Failed(BraintreeException("interrupted"))) }.apply {
+        Thread { challenge.complete(ChallengeResult.Failed(PaymentActionError.ThreeDSecureFailed("interrupted"))) }.apply {
             start()
             join()
         }

@@ -277,7 +277,7 @@ internal class HybridPaymentActionsStub(
                 .put(
                     "nextAction",
                     JSONObject()
-                        .put("__typename", "PaymentActionThreeDSecureAuthentication")
+                        .put("__typename", "PaymentActionThreeDSecureInitiationAction")
                         .put("bin", bin)
                 )
             // acsRenderingType is left out rather than sent as null
@@ -286,7 +286,7 @@ internal class HybridPaymentActionsStub(
                 .put(
                     "nextAction",
                     JSONObject()
-                        .put("__typename", "PaymentActionThreeDSecureChallenge")
+                        .put("__typename", "PaymentActionThreeDSecureChallengeAction")
                         .put("acsUrl", challenge?.acsUrl.orEmpty())
                         .put("challengePayload", challenge?.payload.orEmpty())
                         .put("mpiTransactionId", challenge?.transactionId.orEmpty())

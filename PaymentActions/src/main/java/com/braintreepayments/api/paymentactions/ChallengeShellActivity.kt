@@ -8,7 +8,6 @@ import android.os.Handler
 import android.os.Looper
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import com.braintreepayments.api.core.BraintreeException
 import kotlinx.coroutines.launch
 
 /**
@@ -58,7 +57,9 @@ internal class ChallengeShellActivity : AppCompatActivity() {
         try {
             starter.start(challenge.transactionId, challenge.payload)
         } catch (error: RuntimeException) {
-            challenge.complete(ChallengeResult.Failed(BraintreeException(CHALLENGE_START_FAILED_MESSAGE, error)))
+            challenge.complete(
+                ChallengeResult.Failed(PaymentActionError.ThreeDSecureFailed(CHALLENGE_START_FAILED_MESSAGE, error))
+            )
         }
     }
 

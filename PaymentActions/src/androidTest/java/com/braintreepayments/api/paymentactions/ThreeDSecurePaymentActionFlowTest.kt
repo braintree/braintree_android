@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Base64
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.internal.runner.junit4.AndroidJUnit4ClassRunner
+import com.braintreepayments.api.core.Authorization
 import com.braintreepayments.api.core.BraintreeClient
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -186,11 +187,12 @@ class ThreeDSecurePaymentActionFlowTest {
     @Test(timeout = TEST_TIMEOUT_MS)
     fun deviceDataCollectionFailure_returnsFailureWithoutSignaling() = runFlow {
         graphQL.submitResponse = paymentAction("REQUIRES_CUSTOMER_ACTION", 1, authentication)
-        provider.deviceDataResult = DeviceDataResult.Failed(IllegalStateException("cardinal setup failed"))
+        provider.deviceDataResult = DeviceDataResult.Failed(PaymentActionError.ThreeDSecureFailed("cardinal setup failed"))
 
         val failure = assertResult<PaymentActionResult.Failure>(submitForPaymentAction(card))
 
-        assertEquals("cardinal setup failed", failure.error.message)
+        assertTrue(failure.error is PaymentActionError.ThreeDSecureFailed)
+        assertEquals("3D Secure failed: cardinal setup failed", failure.error.message)
         assertTrue(graphQL.signalledActions.isEmpty())
     }
 
@@ -220,7 +222,13 @@ class ThreeDSecurePaymentActionFlowTest {
                 signalResponses += paymentAction("SUCCEEDED", 3, id = "pa-$name")
             }
             graphQLByFingerprint[fingerprint] = api
-            Triple(name, api, PaymentActionsClient(BraintreeClient(context, clientToken(fingerprint)), FakeThreeDSecureProvider()))
+            val token = clientToken(fingerprint)
+            val client = PaymentActionsClient(
+                BraintreeClient(context, token),
+                Authorization.fromString(token),
+                FakeThreeDSecureProvider(),
+            )
+            Triple(name, api, client)
         }
 
         val results = withTimeout(FLOW_TIMEOUT_MS) {
@@ -237,8 +245,9 @@ class ThreeDSecurePaymentActionFlowTest {
 
     /** Builds a real client pointed at [mockWebServer] and runs [block] against it. */
     private fun runFlow(block: suspend PaymentActionsClient.() -> Unit) = runBlocking {
-        val braintreeClient = BraintreeClient(context, clientToken())
-        withTimeout(FLOW_TIMEOUT_MS) { PaymentActionsClient(braintreeClient, provider).block() }
+        val token = clientToken()
+        val client = PaymentActionsClient(BraintreeClient(context, token), Authorization.fromString(token), provider)
+        withTimeout(FLOW_TIMEOUT_MS) { client.block() }
     }
 
     /** Asserts [actual] is a [T] and returns it, failing with a readable message otherwise. */
@@ -267,10 +276,10 @@ class ThreeDSecurePaymentActionFlowTest {
         .put("graphQL", JSONObject().put("url", mockWebServer.url(GRAPHQL_PATH).toString()))
         .toString()
 
-    private val authentication = """{"__typename":"PaymentActionThreeDSecureAuthentication","bin":"400000"}"""
+    private val authentication = """{"__typename":"PaymentActionThreeDSecureInitiationAction","bin":"400000"}"""
 
     private val challenge = """
-        {"__typename":"PaymentActionThreeDSecureChallenge","acsUrl":"https://acs.example.com",
+        {"__typename":"PaymentActionThreeDSecureChallengeAction","acsUrl":"https://acs.example.com",
          "challengePayload":"payload-1","mpiTransactionId":"mpi-1"}
     """.trimIndent()
 

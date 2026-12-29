@@ -2,6 +2,7 @@ package com.braintreepayments.api.paymentactions
 
 import com.braintreepayments.api.core.BraintreeClient
 import com.braintreepayments.api.core.BraintreeException
+import com.braintreepayments.api.core.ConfigurationException
 import com.braintreepayments.api.testutils.MockkBraintreeClientBuilder
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -18,6 +19,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.skyscreamer.jsonassert.JSONAssert
 import java.io.IOException
+import kotlin.test.assertIs
+import kotlin.test.assertSame
 
 @Suppress("MaxLineLength")
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -274,7 +277,7 @@ class PaymentActionsServiceUnitTest {
         }
 
     @Test
-    fun `when BraintreeClient throws IOException, Failure is returned with the same exception`() =
+    fun `when BraintreeClient throws IOException, Failure is returned with a NetworkError`() =
         runTest(testDispatcher) {
             val error = IOException("Network error")
 
@@ -286,12 +289,13 @@ class PaymentActionsServiceUnitTest {
             val result = service.setPaymentActionPaymentMethod(mockPaymentMethod())
             advanceUntilIdle()
 
-            assertTrue(result is PaymentActionServiceResult.Failure)
-            assertEquals(error, (result as PaymentActionServiceResult.Failure).error)
+            val failure = result.failure<PaymentActionError.NetworkError>()
+            assertEquals(error.message, failure.message)
+            assertSame(error, failure.cause)
         }
 
     @Test
-    fun `when BraintreeClient throws a non-IOException, Failure is returned with the same exception`() =
+    fun `when BraintreeClient throws a JSONException, Failure is returned with an InvalidResponse`() =
         runTest(testDispatcher) {
             val error = JSONException("parse error")
 
@@ -302,8 +306,9 @@ class PaymentActionsServiceUnitTest {
             val result = service.setPaymentActionPaymentMethod(mockPaymentMethod())
             advanceUntilIdle()
 
-            assertTrue(result is PaymentActionServiceResult.Failure)
-            assertEquals(error, (result as PaymentActionServiceResult.Failure).error)
+            val failure = result.failure<PaymentActionError.InvalidResponse>()
+            assertEquals(invalidResponseMessage(error.message!!), failure.message)
+            assertSame(error, failure.cause)
         }
 
     @Test
@@ -326,7 +331,7 @@ class PaymentActionsServiceUnitTest {
         }
 
     @Test
-    fun `when responseBody has a non-empty errors array, Failure is returned with a BraintreeException`() =
+    fun `when responseBody has a non-empty errors array, Failure is returned with the server's message`() =
         runTest(testDispatcher) {
             val responseBody = """
                 {
@@ -344,8 +349,11 @@ class PaymentActionsServiceUnitTest {
             val result = service.setPaymentActionPaymentMethod(mockPaymentMethod())
             advanceUntilIdle()
 
-            assertTrue(result is PaymentActionServiceResult.Failure)
-            assertTrue((result as PaymentActionServiceResult.Failure).error is BraintreeException)
+            val failure = result.failure<PaymentActionError.InvalidResponse>()
+            assertEquals(invalidResponseMessage("payment action not found"), failure.message)
+            // The raw response is kept for debugging, but not shown as the message.
+            val cause = assertIs<BraintreeException>(failure.cause)
+            assertTrue(cause.message!!.contains("\"errors\""))
         }
 
     @Test
@@ -378,7 +386,7 @@ class PaymentActionsServiceUnitTest {
         }
 
     @Test
-    fun `when responseBody is malformed JSON, Failure is returned with a JSONException`() =
+    fun `when responseBody is malformed JSON, Failure is returned with an InvalidResponse`() =
         runTest(testDispatcher) {
             val braintreeClient = MockkBraintreeClientBuilder()
                 .sendGraphQLPostSuccessfulResponse("not valid json")
@@ -388,12 +396,11 @@ class PaymentActionsServiceUnitTest {
             val result = service.setPaymentActionPaymentMethod(mockPaymentMethod())
             advanceUntilIdle()
 
-            assertTrue(result is PaymentActionServiceResult.Failure)
-            assertTrue((result as PaymentActionServiceResult.Failure).error is JSONException)
+            assertIs<JSONException>(result.failure<PaymentActionError.InvalidResponse>().cause)
         }
 
     @Test
-    fun `when responseBody is missing the data key, Failure is returned with a JSONException`() =
+    fun `when responseBody is missing the data key, Failure is returned with an InvalidResponse`() =
         runTest(testDispatcher) {
             val braintreeClient = MockkBraintreeClientBuilder()
                 .sendGraphQLPostSuccessfulResponse("{}")
@@ -403,12 +410,11 @@ class PaymentActionsServiceUnitTest {
             val result = service.setPaymentActionPaymentMethod(mockPaymentMethod())
             advanceUntilIdle()
 
-            assertTrue(result is PaymentActionServiceResult.Failure)
-            assertTrue((result as PaymentActionServiceResult.Failure).error is JSONException)
+            assertIs<JSONException>(result.failure<PaymentActionError.InvalidResponse>().cause)
         }
 
     @Test
-    fun `when responseBody's data value is not an object, Failure is returned with a JSONException`() =
+    fun `when responseBody's data value is not an object, Failure is returned with an InvalidResponse`() =
         runTest(testDispatcher) {
             val responseBody = """
                 {
@@ -424,12 +430,11 @@ class PaymentActionsServiceUnitTest {
             val result = service.setPaymentActionPaymentMethod(mockPaymentMethod())
             advanceUntilIdle()
 
-            assertTrue(result is PaymentActionServiceResult.Failure)
-            assertTrue((result as PaymentActionServiceResult.Failure).error is JSONException)
+            assertIs<JSONException>(result.failure<PaymentActionError.InvalidResponse>().cause)
         }
 
     @Test
-    fun `when responseBody's errors value is not an array, Failure is returned with a JSONException`() =
+    fun `when responseBody's errors value is not an array, Failure is returned with an InvalidResponse`() =
         runTest(testDispatcher) {
             val responseBody = """
                 {
@@ -445,12 +450,11 @@ class PaymentActionsServiceUnitTest {
             val result = service.setPaymentActionPaymentMethod(mockPaymentMethod())
             advanceUntilIdle()
 
-            assertTrue(result is PaymentActionServiceResult.Failure)
-            assertTrue((result as PaymentActionServiceResult.Failure).error is JSONException)
+            assertIs<JSONException>(result.failure<PaymentActionError.InvalidResponse>().cause)
         }
 
     @Test
-    fun `when responseBody is missing the paymentAction key, Failure is returned with a JSONException`() =
+    fun `when responseBody is missing the paymentAction key, Failure is returned with an InvalidResponse`() =
         runTest(testDispatcher) {
             val responseBody = """
                 {
@@ -468,12 +472,11 @@ class PaymentActionsServiceUnitTest {
             val result = service.setPaymentActionPaymentMethod(mockPaymentMethod())
             advanceUntilIdle()
 
-            assertTrue(result is PaymentActionServiceResult.Failure)
-            assertTrue((result as PaymentActionServiceResult.Failure).error is JSONException)
+            assertIs<JSONException>(result.failure<PaymentActionError.InvalidResponse>().cause)
         }
 
     @Test
-    fun `when responseBody is missing the id field, Failure is returned with a JSONException`() =
+    fun `when responseBody is missing the id field, Failure is returned with an InvalidResponse`() =
         runTest(testDispatcher) {
             val responseBody = """
                 {
@@ -495,12 +498,11 @@ class PaymentActionsServiceUnitTest {
             val result = service.setPaymentActionPaymentMethod(mockPaymentMethod())
             advanceUntilIdle()
 
-            assertTrue(result is PaymentActionServiceResult.Failure)
-            assertTrue((result as PaymentActionServiceResult.Failure).error is JSONException)
+            assertEquals(invalidResponseMessage(PaymentActionsService.MISSING_ID_MESSAGE), result.failure<PaymentActionError.InvalidResponse>().message)
         }
 
     @Test
-    fun `when responseBody is missing the status field, Failure is returned with a JSONException`() =
+    fun `when responseBody is missing the status field, Failure is returned with an InvalidResponse`() =
         runTest(testDispatcher) {
             val responseBody = """
                 {
@@ -522,8 +524,10 @@ class PaymentActionsServiceUnitTest {
             val result = service.setPaymentActionPaymentMethod(mockPaymentMethod())
             advanceUntilIdle()
 
-            assertTrue(result is PaymentActionServiceResult.Failure)
-            assertTrue((result as PaymentActionServiceResult.Failure).error is JSONException)
+            assertEquals(
+                invalidResponseMessage(PaymentActionsService.MISSING_STATUS_MESSAGE),
+                result.failure<PaymentActionError.InvalidResponse>().message,
+            )
         }
 
     // MARK: - getPaymentAction
@@ -716,7 +720,7 @@ class PaymentActionsServiceUnitTest {
         }
 
     @Test
-    fun `when getPaymentAction's nextAction is missing required fields, Failure is returned with a JSONException`() =
+    fun `when getPaymentAction's nextAction is missing required fields, Failure names the missing field`() =
         runTest(testDispatcher) {
             val responseBody = """
                 {
@@ -740,12 +744,14 @@ class PaymentActionsServiceUnitTest {
             val result = service.getPaymentAction()
             advanceUntilIdle()
 
-            assertTrue(result is PaymentActionServiceResult.Failure)
-            assertTrue((result as PaymentActionServiceResult.Failure).error is JSONException)
+            assertEquals(
+                invalidResponseMessage(PaymentActionsService.MISSING_BIN_MESSAGE),
+                result.failure<PaymentActionError.InvalidResponse>().message,
+            )
         }
 
     @Test
-    fun `when getPaymentAction's BraintreeClient throws an IOException, Failure is returned with the same exception`() =
+    fun `when getPaymentAction's BraintreeClient throws an IOException, Failure is returned with a NetworkError`() =
         runTest(testDispatcher) {
             val error = IOException("Network error")
 
@@ -757,8 +763,9 @@ class PaymentActionsServiceUnitTest {
             val result = service.getPaymentAction()
             advanceUntilIdle()
 
-            assertTrue(result is PaymentActionServiceResult.Failure)
-            assertEquals(error, (result as PaymentActionServiceResult.Failure).error)
+            val failure = result.failure<PaymentActionError.NetworkError>()
+            assertEquals(error.message, failure.message)
+            assertSame(error, failure.cause)
         }
 
     @Test
@@ -955,9 +962,123 @@ class PaymentActionsServiceUnitTest {
             )
             advanceUntilIdle()
 
-            assertTrue(result is PaymentActionServiceResult.Failure)
-            assertEquals(error, (result as PaymentActionServiceResult.Failure).error)
+            val failure = result.failure<PaymentActionError.NetworkError>()
+            assertEquals(error.message, failure.message)
+            assertSame(error, failure.cause)
         }
 
     private fun String.normalizeWhitespace(): String = trim().replace(Regex("\\s+"), " ")
+
+    // MARK: - Typed errors
+
+    @Test
+    fun `when the errors array has no message, Failure has a generic message`() = runTest(testDispatcher) {
+        val result = setPaymentActionPaymentMethodWith(""" { "errors": [ { "extensions": {} } ] } """)
+
+        assertEquals(
+            PaymentActionError.INVALID_RESPONSE_PREFIX + PaymentActionError.UNKNOWN_REASON,
+            result.failure<PaymentActionError.InvalidResponse>().message,
+        )
+    }
+
+    @Test
+    fun `when the id is empty, Failure is returned with an InvalidResponse`() = runTest(testDispatcher) {
+        val result = setPaymentActionPaymentMethodWith(paymentActionBody(""" "id": "", "status": "succeeded" """))
+
+        assertEquals(invalidResponseMessage(PaymentActionsService.MISSING_ID_MESSAGE), result.failure<PaymentActionError.InvalidResponse>().message)
+    }
+
+    @Test
+    fun `when the id is JSON null, Failure is returned with an InvalidResponse`() = runTest(testDispatcher) {
+        val result = setPaymentActionPaymentMethodWith(paymentActionBody(""" "id": null, "status": "succeeded" """))
+
+        assertEquals(invalidResponseMessage(PaymentActionsService.MISSING_ID_MESSAGE), result.failure<PaymentActionError.InvalidResponse>().message)
+    }
+
+    @Test
+    fun `when the status is empty, Failure is returned with an InvalidResponse`() = runTest(testDispatcher) {
+        val result = setPaymentActionPaymentMethodWith(paymentActionBody(""" "id": "pa123", "status": "" """))
+
+        assertEquals(
+            invalidResponseMessage(PaymentActionsService.MISSING_STATUS_MESSAGE),
+            result.failure<PaymentActionError.InvalidResponse>().message,
+        )
+    }
+
+    @Test
+    fun `when the status is JSON null, Failure is returned with an InvalidResponse`() = runTest(testDispatcher) {
+        val result = setPaymentActionPaymentMethodWith(paymentActionBody(""" "id": "pa123", "status": null """))
+
+        assertEquals(
+            invalidResponseMessage(PaymentActionsService.MISSING_STATUS_MESSAGE),
+            result.failure<PaymentActionError.InvalidResponse>().message,
+        )
+    }
+
+    @Test
+    fun `when a 3DS challenge is missing its acsUrl, Failure names the field`() = runTest(testDispatcher) {
+        val result = getPaymentActionWithChallenge(""" "challengePayload": "payload", "mpiTransactionId": "txn" """)
+
+        assertEquals(
+            invalidResponseMessage(PaymentActionsService.MISSING_ACS_URL_MESSAGE),
+            result.failure<PaymentActionError.InvalidResponse>().message,
+        )
+    }
+
+    @Test
+    fun `when a 3DS challenge is missing its challengePayload, Failure names the field`() = runTest(testDispatcher) {
+        val result = getPaymentActionWithChallenge(""" "acsUrl": "https://acs.example.com", "mpiTransactionId": "txn" """)
+
+        assertEquals(
+            invalidResponseMessage(PaymentActionsService.MISSING_CHALLENGE_PAYLOAD_MESSAGE),
+            result.failure<PaymentActionError.InvalidResponse>().message,
+        )
+    }
+
+    @Test
+    fun `when the configuration can't be fetched, Failure is returned with a NetworkError`() =
+        runTest(testDispatcher) {
+            val ioError = IOException("offline")
+            val braintreeClient = mockk<BraintreeClient>(relaxed = true)
+            coEvery { braintreeClient.sendGraphQLPOST(any()) } throws
+                ConfigurationException("Request for configuration has failed: offline", ioError)
+
+            val result = PaymentActionsService(braintreeClient).getPaymentAction()
+
+            val failure = result.failure<PaymentActionError.NetworkError>()
+            assertEquals("Request for configuration has failed: offline", failure.message)
+        }
+
+    private fun paymentActionBody(fields: String) = """
+        { "data": { "setPaymentActionPaymentMethod": { "paymentAction": { $fields } } } }
+    """.trimIndent()
+
+    private suspend fun setPaymentActionPaymentMethodWith(responseBody: String): PaymentActionServiceResult {
+        val braintreeClient = MockkBraintreeClientBuilder()
+            .sendGraphQLPostSuccessfulResponse(responseBody)
+            .build()
+        return PaymentActionsService(braintreeClient).setPaymentActionPaymentMethod(mockPaymentMethod())
+    }
+
+    private suspend fun getPaymentActionWithChallenge(fields: String): PaymentActionServiceResult {
+        val responseBody = """
+            {
+                "data": {
+                    "paymentAction": {
+                        "id": "pa123",
+                        "status": "requires_customer_action",
+                        "nextAction": { "__typename": "PaymentActionThreeDSecureChallengeAction", $fields }
+                    }
+                }
+            }
+        """.trimIndent()
+        val braintreeClient = MockkBraintreeClientBuilder()
+            .sendGraphQLPostSuccessfulResponse(responseBody)
+            .build()
+        return PaymentActionsService(braintreeClient).getPaymentAction()
+    }
+
+    /** Asserts this is a [PaymentActionServiceResult.Failure] whose error is a [T], and returns the error. */
+    private inline fun <reified T : PaymentActionError> PaymentActionServiceResult.failure(): T =
+        assertIs<T>(assertIs<PaymentActionServiceResult.Failure>(this).error)
 }

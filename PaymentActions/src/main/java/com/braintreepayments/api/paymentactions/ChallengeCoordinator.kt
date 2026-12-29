@@ -4,7 +4,6 @@ import android.app.ActivityManager
 import android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
 import android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE
 import android.content.Context
-import com.braintreepayments.api.core.BraintreeException
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -25,7 +24,7 @@ internal class ChallengeCoordinator(
     /** Starts the shell and suspends until the challenge ends. */
     suspend fun startChallenge(transactionId: String, payload: String, registrar: ChallengeRegistrar): ChallengeResult {
         if (!applicationStateProvider.isApplicationActive()) {
-            return ChallengeResult.Failed(BraintreeException(FOREGROUND_REQUIRED_MESSAGE))
+            return ChallengeResult.Failed(PaymentActionError.ForegroundRequired())
         }
 
         val challenge = PendingChallenge(transactionId, payload, registrar)
@@ -34,7 +33,9 @@ internal class ChallengeCoordinator(
             return startShell(token) ?: awaitOutcome(challenge)
         } finally {
             // If this call is canceled, end the challenge so a live shell closes.
-            challenge.complete(ChallengeResult.Failed(BraintreeException(CHALLENGE_INTERRUPTED_MESSAGE)))
+            challenge.complete(
+                ChallengeResult.Failed(PaymentActionError.ThreeDSecureFailed(CHALLENGE_INTERRUPTED_MESSAGE))
+            )
             PendingChallenges.remove(token)
         }
     }
@@ -45,19 +46,21 @@ internal class ChallengeCoordinator(
         context.startActivity(ChallengeShellActivity.createIntent(context, token))
         null
     } catch (error: RuntimeException) {
-        ChallengeResult.Failed(BraintreeException(SHELL_LAUNCH_FAILED_MESSAGE, error))
+        ChallengeResult.Failed(PaymentActionError.ThreeDSecureFailed(SHELL_LAUNCH_FAILED_MESSAGE, error))
     }
 
     private suspend fun awaitOutcome(challenge: PendingChallenge): ChallengeResult {
         // Launch handshake: startActivity returns normally even when Android blocks the launch.
         val attached = withTimeoutOrNull(handshakeTimeout) { challenge.awaitAttached() } != null
         if (!attached) {
-            challenge.completeIfNotAttached(ChallengeResult.Failed(BraintreeException(CHALLENGE_NOT_SHOWN_MESSAGE)))
+            challenge.completeIfNotAttached(
+                ChallengeResult.Failed(PaymentActionError.ThreeDSecureFailed(CHALLENGE_NOT_SHOWN_MESSAGE))
+            )
         }
 
         // Watchdog: bounds silence from the provider once the shell is up.
         if (withTimeoutOrNull(watchdogTimeout) { challenge.awaitOutcome() } == null) {
-            challenge.complete(ChallengeResult.Failed(BraintreeException(CHALLENGE_TIMED_OUT_MESSAGE)))
+            challenge.complete(ChallengeResult.Failed(PaymentActionError.ThreeDSecureTimedOut()))
         }
         return challenge.awaitOutcome()
     }

@@ -21,7 +21,7 @@ internal class PaymentActionsService(
      * Submits a payment method to `setPaymentActionPaymentMethod` GraphQL mutation.
      *
      * On success returns a [PaymentActionServiceResult.Success] wrapping the raw [PaymentAction].
-     * On failure returns a [PaymentActionServiceResult.Failure] wrapping an [Exception].
+     * On failure returns a [PaymentActionServiceResult.Failure] wrapping a [PaymentActionError].
      *
      * @param paymentMethod the [PaymentActionRequest] to submit to GraphQL.
      * @return a [PaymentActionServiceResult] wrapper denoting success or failure.
@@ -37,7 +37,7 @@ internal class PaymentActionsService(
                 }
         } catch (exception: Exception) {
             if (exception is CancellationException) throw exception
-            PaymentActionServiceResult.Failure(exception)
+            PaymentActionServiceResult.Failure(exception.toPaymentActionError())
         }
     }
 
@@ -45,7 +45,7 @@ internal class PaymentActionsService(
      * Self-fetches the current state of the Payment Action scoped to this client's authorization.
      *
      * On success returns a [PaymentActionServiceResult.Success] wrapping the raw [PaymentAction].
-     * On failure returns a [PaymentActionServiceResult.Failure] wrapping an [Exception].
+     * On failure returns a [PaymentActionServiceResult.Failure] wrapping a [PaymentActionError].
      *
      * @return a [PaymentActionServiceResult] wrapper denoting success or failure.
      */
@@ -56,7 +56,7 @@ internal class PaymentActionsService(
                 .toPaymentActionServiceResult { data -> data.getJSONObject(PAYMENT_ACTION_KEY) }
         } catch (exception: Exception) {
             if (exception is CancellationException) throw exception
-            PaymentActionServiceResult.Failure(exception)
+            PaymentActionServiceResult.Failure(exception.toPaymentActionError())
         }
     }
 
@@ -66,7 +66,7 @@ internal class PaymentActionsService(
      *
      * On success returns a [PaymentActionServiceResult.Success] wrapping the raw [PaymentAction],
      * which may carry a new `nextAction` if another customer action is required.
-     * On failure returns a [PaymentActionServiceResult.Failure] wrapping an [Exception].
+     * On failure returns a [PaymentActionServiceResult.Failure] wrapping a [PaymentActionError].
      *
      * @param completedAction the completed action's payload — mirrors the GraphQL `@oneOf` input.
      * @return a [PaymentActionServiceResult] wrapper denoting success or failure.
@@ -82,7 +82,7 @@ internal class PaymentActionsService(
                 }
         } catch (exception: Exception) {
             if (exception is CancellationException) throw exception
-            PaymentActionServiceResult.Failure(exception)
+            PaymentActionServiceResult.Failure(exception.toPaymentActionError())
         }
     }
 
@@ -162,23 +162,30 @@ internal class PaymentActionsService(
     ): PaymentActionServiceResult {
         return try {
             val responseJson = JSONObject(this)
-            if (responseJson.has(GraphQLConstants.Keys.ERRORS) &&
-                responseJson.getJSONArray(GraphQLConstants.Keys.ERRORS).length() > 0
-            ) {
-                return PaymentActionServiceResult.Failure(BraintreeException(responseJson.toString()))
+            val errors = responseJson.optJSONArray(GraphQLConstants.Keys.ERRORS)
+            if (errors != null && errors.length() > 0) {
+                // The raw response stays in the cause for debugging; the message is the server's own.
+                val message = Json.optString(errors.optJSONObject(0), MESSAGE_KEY, null)
+                    ?.takeIf { it.isNotBlank() }
+                    ?: PaymentActionError.UNKNOWN_REASON
+                return PaymentActionServiceResult.Failure(
+                    PaymentActionError.InvalidResponse(message, BraintreeException(responseJson.toString()))
+                )
             }
 
             val paymentActionJson = extractPaymentAction(responseJson.getJSONObject(DATA_KEY))
             PaymentActionServiceResult.Success(paymentActionJson.toPaymentAction())
         } catch (jex: JSONException) {
-            PaymentActionServiceResult.Failure(jex)
+            PaymentActionServiceResult.Failure(jex.toPaymentActionError())
+        } catch (error: PaymentActionError) {
+            PaymentActionServiceResult.Failure(error)
         }
     }
 
     private fun JSONObject.toPaymentAction(): PaymentAction {
         return PaymentAction(
-            id = getString(ID_KEY),
-            status = getString(STATUS_KEY).toPaymentActionStatus(),
+            id = requireString(ID_KEY, MISSING_ID_MESSAGE),
+            status = requireString(STATUS_KEY, MISSING_STATUS_MESSAGE).toPaymentActionStatus(),
             version = Json.optString(this, VERSION_KEY, null),
             nextAction = optJSONObject(NEXT_ACTION_KEY)?.toNextAction(),
         )
@@ -188,16 +195,25 @@ internal class PaymentActionsService(
         val typeName = optString(TYPENAME_KEY).takeIf { it.isNotEmpty() }
         return when (typeName) {
             PaymentActionsGraphQLConstants.TypeNames.THREE_D_SECURE_AUTHENTICATION ->
-                NextAction.ThreeDSecureAuthentication(bin = getString(BIN_KEY))
+                NextAction.ThreeDSecureAuthentication(bin = requireString(BIN_KEY, MISSING_BIN_MESSAGE))
             PaymentActionsGraphQLConstants.TypeNames.THREE_D_SECURE_CHALLENGE ->
                 NextAction.ThreeDSecureChallenge(
-                    acsUrl = getString(ACS_URL_KEY),
-                    challengePayload = getString(CHALLENGE_PAYLOAD_KEY),
+                    acsUrl = requireString(ACS_URL_KEY, MISSING_ACS_URL_MESSAGE),
+                    challengePayload = requireString(CHALLENGE_PAYLOAD_KEY, MISSING_CHALLENGE_PAYLOAD_MESSAGE),
                     mpiTransactionId = Json.optString(this, MPI_TRANSACTION_ID_KEY, null),
                 )
             else -> NextAction.Unrecognized(typeName)
         }
     }
+
+    /**
+     * Reads a required string field. A missing, `null` or empty value throws [PaymentActionError.InvalidResponse]
+     * with [message]. Reading through [Json.optString] makes JSON `null` a missing value on every org.json version,
+     * rather than the string "null" some versions return.
+     */
+    private fun JSONObject.requireString(key: String, message: String): String =
+        Json.optString(this, key, null)?.takeIf { it.isNotEmpty() }
+            ?: throw PaymentActionError.InvalidResponse(message)
 
     private fun String.toPaymentActionStatus(): PaymentActionStatus {
         return try {
@@ -208,6 +224,15 @@ internal class PaymentActionsService(
     }
 
     companion object {
+        internal const val MISSING_ID_MESSAGE = "Missing Payment Action id."
+        internal const val MISSING_STATUS_MESSAGE = "Missing Payment Action status."
+
+        internal const val MISSING_BIN_MESSAGE = "The device data collection next action is missing `bin`."
+        internal const val MISSING_ACS_URL_MESSAGE = "The challenge next action is missing a valid `acsUrl`."
+        internal const val MISSING_CHALLENGE_PAYLOAD_MESSAGE =
+            "The challenge next action is missing `challengePayload`."
+
+        private const val MESSAGE_KEY = "message"
         private const val PAYMENT_METHOD_KEY = "paymentMethod"
         private const val DATA_KEY = "data"
         private const val SET_PAYMENT_ACTION_PAYMENT_METHOD_KEY = "setPaymentActionPaymentMethod"

@@ -206,38 +206,43 @@ internal enum class PaymentActionStatus {
  */
 internal sealed class PaymentActionServiceResult {
     class Success(val paymentAction: PaymentAction) : PaymentActionServiceResult()
-    class Failure(val error: Exception) : PaymentActionServiceResult()
+    class Failure(val error: PaymentActionError) : PaymentActionServiceResult()
 }
 
 /**
  * The result of a Payment Action operation.
  */
 sealed class PaymentActionResult {
-    class Completed(val id: String) : PaymentActionResult()
-    class Canceled(val id: String) : PaymentActionResult()
-    class Expired(val id: String) : PaymentActionResult()
-    class ServerActionRequired(
+    class Completed internal constructor(val id: String) : PaymentActionResult()
+    class Canceled internal constructor(val id: String) : PaymentActionResult()
+    class Expired internal constructor(val id: String) : PaymentActionResult()
+    class ServerActionRequired internal constructor(
         val id: String,
         val serverAction: ServerAction,
     ) : PaymentActionResult()
 
-    class PaymentMethodRequired(val id: String) : PaymentActionResult()
-    class CustomerActionRequired(val id: String, ) : PaymentActionResult()
+    class PaymentMethodRequired internal constructor(val id: String) : PaymentActionResult()
+    class CustomerActionRequired internal constructor(val id: String) : PaymentActionResult()
 
     /**
      * The customer left the 3D Secure challenge: they canceled it, or the challenge's own time limit ran
      * out. The Payment Action is unchanged; submit the payment method again to retry.
      *
-     * If the challenge stops responding, the SDK stops waiting and returns [Failure] instead.
+     * If the challenge stops responding, the SDK stops waiting and returns a [Failure] with
+     * [PaymentActionError.ThreeDSecureTimedOut] instead.
      */
-    class ThreeDSecureCanceled(val id: String) : PaymentActionResult()
-    class Failure(val error: Throwable) : PaymentActionResult()
-    class Processing(val id: String): PaymentActionResult()
+    class ThreeDSecureCanceled internal constructor(val id: String) : PaymentActionResult()
+
+    /**
+     * The operation failed. [error]'s type says what the merchant can do about it.
+     */
+    class Failure internal constructor(val error: PaymentActionError) : PaymentActionResult()
+    class Processing internal constructor(val id: String) : PaymentActionResult()
 
     /**
      * The Payment Action's status was not recognized by this SDK version.
      */
-    class Unrecognized(val id: String) : PaymentActionResult()
+    class Unrecognized internal constructor(val id: String) : PaymentActionResult()
 }
 
 /**

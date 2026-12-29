@@ -140,7 +140,7 @@ class PaymentActionsClientTest {
     }
 
     @Test(timeout = 30000)
-    fun submitForPaymentAction_withTokenizationKey_returnsFailure() {
+    fun submitForPaymentAction_withTokenizationKey_returnsClientTokenRequired() {
         val sut = PaymentActionsClient(context, Fixtures.TOKENIZATION_KEY)
 
         var result: PaymentActionResult? = null
@@ -150,7 +150,8 @@ class PaymentActionsClientTest {
         }
 
         assertTrue("callback never fired", countDownLatch.await(25, TimeUnit.SECONDS))
-        assertEquals(PaymentActionResult.Failure::class.java, result?.javaClass)
+        val failure = result as PaymentActionResult.Failure
+        assertTrue(failure.error is PaymentActionError.ClientTokenRequired)
     }
 
     @Ignore("Blocked: nextAction union types not yet deployed to sandbox GraphQL schema")

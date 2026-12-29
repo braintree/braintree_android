@@ -2,7 +2,6 @@ package com.braintreepayments.api.paymentactions
 
 import com.braintreepayments.api.core.AnalyticsEventParams
 import com.braintreepayments.api.core.BraintreeClient
-import com.braintreepayments.api.core.BraintreeException
 import com.braintreepayments.api.paymentactions.NextActionHandler.Companion.MAX_PROCESSING_ATTEMPTS
 import kotlinx.coroutines.delay
 import kotlin.time.Duration
@@ -65,6 +64,7 @@ internal class NextActionHandler(
 
             // TODO: The version anomaly check is intentionally skipped. The schema defines `version`
             //  as a String, so it can't be compared numerically; the check needs to be redesigned before it is re-enabled.
+            //  PaymentActionError.VersionAnomaly is the placeholder it will return.
 
             when (paymentAction.status) {
                 PaymentActionStatus.PROCESSING -> {
@@ -143,7 +143,7 @@ internal class NextActionHandler(
     ): CustomerActionOutcome {
         // Checked before launching, so the shell never flashes for a challenge that can't be shown.
         val transactionId = challenge.mpiTransactionId ?: return CustomerActionOutcome.Stop(
-            PaymentActionResult.Failure(BraintreeException(MISSING_MPI_TRANSACTION_ID_MESSAGE))
+            PaymentActionResult.Failure(PaymentActionError.ThreeDSecureFailed(MISSING_MPI_TRANSACTION_ID_MESSAGE))
         )
 
         return when (val result = threeDSecureProvider.presentChallenge(transactionId, challenge.challengePayload)) {
@@ -172,7 +172,9 @@ internal class NextActionHandler(
                 CustomerActionOutcome.Stop(PaymentActionResult.ThreeDSecureCanceled(paymentActionId))
             }
             is ChallengeResult.Failed -> {
-                if (result.is3DSError) {
+                // A 3D Secure failure while presenting the challenge counts as a challenge failure;
+                // other errors (a timeout, foreground required) surface through verify:failed only.
+                if (result.error is PaymentActionError.ThreeDSecureFailed) {
                     braintreeClient.sendAnalyticsEvent(
                         PaymentActionsAnalytics.CHALLENGE_FAILED,
                         AnalyticsEventParams(errorDescription = result.error.message),
