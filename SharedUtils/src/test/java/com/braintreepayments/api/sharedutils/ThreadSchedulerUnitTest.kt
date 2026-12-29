@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test
 import java.util.concurrent.ExecutorService
 
 class ThreadSchedulerUnitTest {
-
     private lateinit var mainThreadHandler: Handler
     private lateinit var backgroundThreadPool: ExecutorService
 

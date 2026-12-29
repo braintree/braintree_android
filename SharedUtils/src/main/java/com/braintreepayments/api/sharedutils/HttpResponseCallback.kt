@@ -8,7 +8,9 @@ import androidx.annotation.RestrictTo
  */
 @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
 fun interface HttpResponseCallback {
-
     @MainThread
-    fun onResult(responseBody: String?, httpError: Exception?)
+    fun onResult(
+        responseBody: String?,
+        httpError: Exception?,
+    )
 }

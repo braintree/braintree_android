@@ -12,7 +12,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class AppHelperUnitTest {
-
     private lateinit var context: Context
     private lateinit var packageManager: PackageManager
 

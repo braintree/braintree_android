@@ -16,36 +16,43 @@ import java.io.IOException
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class OkHttpSynchronousHttpClientTest {
-
     private lateinit var mockWebServer: MockWebServer
     private lateinit var sut: OkHttpSynchronousHttpClient
 
     @Before
     fun setUp() {
-        val localhostCertificate = HeldCertificate.Builder()
-            .addSubjectAlternativeName("localhost")
-            .build()
+        val localhostCertificate =
+            HeldCertificate
+                .Builder()
+                .addSubjectAlternativeName("localhost")
+                .build()
 
-        val serverCertificates = HandshakeCertificates.Builder()
-            .heldCertificate(localhostCertificate)
-            .build()
+        val serverCertificates =
+            HandshakeCertificates
+                .Builder()
+                .heldCertificate(localhostCertificate)
+                .build()
 
-        val clientCertificates = HandshakeCertificates.Builder()
-            .addTrustedCertificate(localhostCertificate.certificate)
-            .build()
+        val clientCertificates =
+            HandshakeCertificates
+                .Builder()
+                .addTrustedCertificate(localhostCertificate.certificate)
+                .build()
 
         mockWebServer = MockWebServer()
         mockWebServer.useHttps(serverCertificates.sslSocketFactory(), false)
         mockWebServer.start()
 
-        sut = OkHttpSynchronousHttpClient(
-            okHttpClient = OkHttpClient.Builder()
-                .sslSocketFactory(
-                    clientCertificates.sslSocketFactory(),
-                    clientCertificates.trustManager
-                )
-                .build()
-        )
+        sut =
+            OkHttpSynchronousHttpClient(
+                okHttpClient =
+                    OkHttpClient
+                        .Builder()
+                        .sslSocketFactory(
+                            clientCertificates.sslSocketFactory(),
+                            clientCertificates.trustManager,
+                        ).build(),
+            )
     }
 
     @After

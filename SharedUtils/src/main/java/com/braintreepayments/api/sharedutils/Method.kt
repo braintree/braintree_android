@@ -10,7 +10,9 @@ import androidx.annotation.RestrictTo
  * @property stringValue The string representation of the HTTP method (e.g., "GET", "POST").
  */
 @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
-sealed class Method(val stringValue: String) {
+sealed class Method(
+    val stringValue: String,
+) {
     /**
      * Represents the HTTP GET method.
      */
@@ -21,5 +23,7 @@ sealed class Method(val stringValue: String) {
      *
      * @property body The request body to send with the POST request.
      */
-    class Post(val body: String) : Method("POST")
+    class Post(
+        val body: String,
+    ) : Method("POST")
 }

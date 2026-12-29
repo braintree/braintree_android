@@ -7,9 +7,8 @@ import java.util.concurrent.Executors
 
 internal class ThreadScheduler(
     private val mainThreadHandler: Handler = Handler(Looper.getMainLooper()),
-    private val backgroundThreadService: ExecutorService = Executors.newCachedThreadPool()
+    private val backgroundThreadService: ExecutorService = Executors.newCachedThreadPool(),
 ) : Scheduler {
-
     override fun runOnBackground(runnable: Runnable) {
         backgroundThreadService.submit(runnable)
     }

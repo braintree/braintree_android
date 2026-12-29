@@ -17,7 +17,6 @@ import kotlin.test.assertTrue
 
 @ExtendWith(RobolectricExtension::class)
 class SignatureVerifierUnitTest {
-
     private lateinit var context: Context
     private lateinit var packageManager: PackageManager
     private lateinit var packageInfo: PackageInfo
@@ -61,10 +60,11 @@ class SignatureVerifierUnitTest {
 
     @Test
     fun `isSignatureValid when additional signatures do not match returns false`() {
-        val signatures = arrayOf(
-            createMockSignature("example-signature1"),
-            createMockSignature("example-signature2")
-        )
+        val signatures =
+            arrayOf(
+                createMockSignature("example-signature1"),
+                createMockSignature("example-signature2"),
+            )
         packageInfo.signatures = signatures
         every {
             certificateHelper.getEncodedCertificate("example-signature1".toByteArray())
