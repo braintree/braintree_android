@@ -68,12 +68,12 @@ class PayPalSavedPaymentMethodSummaryUnitTest {
     }
 
     @Test
-    fun `fromJson drops empty instruments so the payer email fallback applies`() {
+    fun `fromJson keeps an entry without any fields`() {
         val json = JSONObject("""{ "payer": { "email": "buyer@example.com" }, "paymentMethods": [ {} ] }""")
 
         val summary = requireNotNull(PayPalSavedPaymentMethodSummary.fromJson(json))
 
-        assertEquals(emptyList<PayPalSavedPaymentMethod>(), summary.paymentMethods)
+        assertNull(summary.paymentMethods.single().label)
         assertEquals("buyer@example.com", requireNotNull(summary.payer).email)
     }
 

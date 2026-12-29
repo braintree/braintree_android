@@ -15,6 +15,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -53,6 +54,7 @@ import com.braintreepayments.api.paypalsavedpaymentmethod.state.PayPalSavedPayme
 import com.braintreepayments.api.paypalsavedpaymentmethod.styling.PayPalSavedPaymentMethodAppearance
 import com.braintreepayments.api.paypalsavedpaymentmethod.styling.PayPalSavedPaymentMethodContainerStyle
 import com.braintreepayments.api.paypalsavedpaymentmethod.styling.PayPalSavedPaymentMethodCreditMessagingStyle
+import com.braintreepayments.api.paypalsavedpaymentmethod.styling.PayPalSavedPaymentMethodFundingInstrumentStyle
 import com.braintreepayments.api.paypalsavedpaymentmethod.styling.PayPalSavedPaymentMethodStyleResolver
 import com.braintreepayments.api.paypalsavedpaymentmethod.styling.PayPalSavedPaymentMethodViewStyle
 import io.mockk.coEvery
@@ -66,6 +68,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.IOException
 
@@ -84,6 +87,111 @@ class PayPalSavedPaymentMethodContentUnitTest {
     fun setUp() {
         // The shimmer sweeps forever, so the clock is driven by hand instead of waiting for the UI to go idle.
         composeTestRule.mainClock.autoAdvance = false
+    }
+
+    @Test
+    fun `a buyer who has to add a card sees the prompt under the brand, without a chip or Pay Later message`() {
+        render(PayPalSavedPaymentMethodDisplayState.AddCardRequired, MESSAGE)
+
+        composeTestRule.onNodeWithTag(BRAND_MARK_TEST_TAG).assertIsDisplayed()
+        composeTestRule.onNodeWithTag(ADD_CARD_PROMPT_TEST_TAG)
+            .assertIsDisplayed()
+            .assertContentDescriptionEquals("To continue, add a card")
+        assertDoesNotExist(FUNDING_INSTRUMENT_CHIP_TEST_TAG)
+        assertDoesNotExist(CREDIT_MESSAGING_TEST_TAG)
+    }
+
+    @Test
+    fun `the add card prompt is announced when it appears, introduced by PayPal when the brand is hidden`() {
+        val noBrand = PayPalSavedPaymentMethodViewStyle(showPayPalLogo = false, showPayPalLabel = false)
+        render(PayPalSavedPaymentMethodDisplayState.AddCardRequired, style = noBrand)
+
+        composeTestRule.onNodeWithTag(ADD_CARD_PROMPT_TEST_TAG)
+            .assertContentDescriptionEquals("PayPal, To continue, add a card")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+    }
+
+    @Test
+    fun `tapping the add card pill starts the edit flow, and does nothing while an edit is running`() {
+        render(PayPalSavedPaymentMethodDisplayState.AddCardRequired)
+        val prompt = composeTestRule.onNodeWithTag(ADD_CARD_PROMPT_TEST_TAG)
+
+        prompt.assert(SemanticsMatcher("labelled to add a payment method") {
+            it.config.getOrNull(SemanticsActions.OnClick)?.label == "Add a payment method"
+        })
+        prompt.performClick()
+        assertEquals(1, editClicks)
+
+        render(PayPalSavedPaymentMethodDisplayState.AddCardRequired, editEnabled = false)
+        composeTestRule.onNodeWithTag(ADD_CARD_PROMPT_TEST_TAG).assertIsNotEnabled()
+    }
+
+    @Test
+    fun `with the add card prompt, the logo is centered on the PayPal label`() {
+        render(PayPalSavedPaymentMethodDisplayState.AddCardRequired)
+
+        val logo = composeTestRule.onNodeWithContentDescription("PayPal logo").getBoundsInRoot()
+        val label = composeTestRule.onNodeWithText("PayPal").getBoundsInRoot()
+        assertEquals((label.top + label.bottom).value / 2, (logo.top + logo.bottom).value / 2, 1f)
+    }
+
+    @Test
+    fun `with the add card prompt and no label, the logo is centered on the prompt`() {
+        render(PayPalSavedPaymentMethodDisplayState.AddCardRequired, style = LOGO_ONLY)
+
+        val logo = composeTestRule.onNodeWithContentDescription("PayPal logo").getBoundsInRoot()
+        val prompt = bounds(ADD_CARD_PROMPT_TEST_TAG)
+        assertEquals(prompt.center.y, (logo.top + logo.bottom).value / 2, 1f)
+    }
+
+    @Test
+    fun `in a right-to-left layout the add card prompt is to the left of the logo`() {
+        render(PayPalSavedPaymentMethodDisplayState.AddCardRequired, layoutDirection = LayoutDirection.Rtl)
+
+        val logo = composeTestRule.onNodeWithContentDescription("PayPal logo").getBoundsInRoot()
+        assertTrue(bounds(ADD_CARD_PROMPT_TEST_TAG).right <= logo.left.value)
+    }
+
+    @Test
+    fun `only the link part of the add card prompt is underlined`() {
+        val text = addCardPromptText("To continue, add a card", "add a card")
+
+        val underlined = text.spanStyles.single { it.item.textDecoration == TextDecoration.Underline }
+        assertEquals("add a card", text.substring(underlined.start, underlined.end))
+    }
+
+    // A screen wide enough for the large text to fit on one line.
+    @Config(qualifiers = "w700dp")
+    @Test
+    fun `the add card icon is centered on one line, and stays beside the first line when the text wraps`() {
+        val style = PayPalSavedPaymentMethodViewStyle(
+            container = PayPalSavedPaymentMethodContainerStyle(
+                fundingInstrument = PayPalSavedPaymentMethodFundingInstrumentStyle(textFontSizeSp = 30f)
+            )
+        )
+        render(PayPalSavedPaymentMethodDisplayState.AddCardRequired, style = style, width = WIDE)
+        val oneLine = addCardPillBounds()
+        val oneLineIcon = addCardIconBounds()
+        assertEquals(oneLine.center.y, oneLineIcon.center.y, 1f)
+
+        render(PayPalSavedPaymentMethodDisplayState.AddCardRequired, style = style, width = NARROW)
+        val wrapped = addCardPillBounds()
+        assertTrue("the text didn't wrap", wrapped.height > oneLine.height * 1.5f)
+        assertEquals(oneLineIcon.top - oneLine.top, addCardIconBounds().top - wrapped.top, 1f)
+    }
+
+    @Test
+    fun `the logo isn't cut off when the add card prompt wraps and fills the width`() {
+        val style = PayPalSavedPaymentMethodViewStyle(
+            container = PayPalSavedPaymentMethodContainerStyle(
+                fundingInstrument = PayPalSavedPaymentMethodFundingInstrumentStyle(textFontSizeSp = 30f)
+            )
+        )
+        render(PayPalSavedPaymentMethodDisplayState.AddCardRequired, style = style, width = NARROW)
+
+        val brandMark = composeTestRule.onNodeWithTag(BRAND_MARK_TEST_TAG).fetchSemanticsNode()
+        assertEquals(0f, brandMark.positionInRoot.x, 0f)
     }
 
     @Test
@@ -113,6 +221,15 @@ class PayPalSavedPaymentMethodContentUnitTest {
 
         render(CARD, editEnabled = false)
         composeTestRule.onNodeWithTag(FUNDING_INSTRUMENT_CHIP_TEST_TAG).assertIsNotEnabled()
+    }
+
+    @Test
+    fun `a card with neither a label nor digits shows no text`() {
+        render(cardLabeled(""))
+        val chipWithoutText = bounds(FUNDING_INSTRUMENT_CHIP_TEST_TAG)
+
+        render(cardLabeled(null))
+        assertEquals(chipWithoutText.width, bounds(FUNDING_INSTRUMENT_CHIP_TEST_TAG).width, 0f)
     }
 
     @Test
@@ -387,6 +504,16 @@ class PayPalSavedPaymentMethodContentUnitTest {
         Snapshot.sendApplyNotifications()
         composeTestRule.mainClock.advanceTimeByFrame()
     }
+
+    private fun cardLabeled(label: String?) = PayPalSavedPaymentMethodDisplayState.Content(
+        PayPalSavedPaymentMethod(PayPalSavedPaymentMethodType.CARD.rawValue, label, null, null, null)
+    )
+
+    private fun addCardPillBounds(): Rect =
+        composeTestRule.onNodeWithTag(ADD_CARD_PROMPT_TEST_TAG).fetchSemanticsNode().boundsInRoot
+
+    private fun addCardIconBounds(): Rect =
+        composeTestRule.onNodeWithTag(ADD_CARD_ICON_TEST_TAG, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
 
     private fun learnMoreLink(): LinkAnnotation.Clickable {
         val text = composeTestRule.onNodeWithText("Pay in 4. Learn more")

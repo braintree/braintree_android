@@ -58,18 +58,30 @@ class PayPalSavedPaymentMethodUnitTest {
     }
 
     @Test
-    fun `fromJson returns null for an empty object`() {
-        assertNull(PayPalSavedPaymentMethod.fromJson(JSONObject()))
+    fun `fromJson keeps an entry without a label, type or last digits`() {
+        val result = requireNotNull(PayPalSavedPaymentMethod.fromJson(JSONObject()))
+
+        assertNull(result.label)
+        assertNull(result.rawType)
+        assertNull(result.lastDigits)
     }
 
     @Test
-    fun `fromJson returns null when label is absent`() {
-        assertNull(PayPalSavedPaymentMethod.fromJson(JSONObject().put("type", "CARD")))
+    fun `fromJson keeps an entry without a label, with a null label`() {
+        val result = requireNotNull(PayPalSavedPaymentMethod.fromJson(JSONObject().put("type", "CARD")))
+
+        assertNull(result.label)
+        assertEquals(PayPalSavedPaymentMethodType.CARD, result.type)
     }
 
     @Test
-    fun `fromJson returns null when label is blank`() {
-        assertNull(PayPalSavedPaymentMethod.fromJson(JSONObject().put("type", "CARD").put("label", " ")))
+    fun `fromJson keeps an entry with a blank label and last digits, with a null label`() {
+        val json = JSONObject().put("type", "CARD").put("label", " ").put("lastDigits", "1234")
+
+        val result = requireNotNull(PayPalSavedPaymentMethod.fromJson(json))
+
+        assertNull(result.label)
+        assertEquals("1234", result.lastDigits)
     }
 
     @Test
