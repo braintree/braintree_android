@@ -12,6 +12,7 @@ case $command_name in
     ./gradlew :Card:ktlintCheck
     ./gradlew :DataCollector:ktlintCheck
     ./gradlew :GooglePay:ktlintCheck
+    ./gradlew :Demo:ktlintCheck
     ;;
   unit_tests)
     ./gradlew --continue clean testRelease

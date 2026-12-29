@@ -7,7 +7,6 @@ import androidx.core.content.edit
 
 @Suppress("TooManyFunctions")
 object Settings {
-
     private const val ENVIRONMENT = "environment"
 
     const val SANDBOX_ENV_NAME = "Sandbox"
@@ -24,21 +23,22 @@ object Settings {
     private var sharedPreferences: SharedPreferences? = null
 
     @JvmStatic
-    fun getPreferences(context: Context): SharedPreferences {
-        return sharedPreferences ?: run {
+    fun getPreferences(context: Context): SharedPreferences =
+        sharedPreferences ?: run {
             val prefs = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
             sharedPreferences = prefs
             prefs
         }
-    }
 
     @JvmStatic
-    fun getEnvironment(context: Context): String {
-        return getPreferences(context).getString(ENVIRONMENT, SANDBOX_ENV_NAME) ?: SANDBOX_ENV_NAME
-    }
+    fun getEnvironment(context: Context): String =
+        getPreferences(context).getString(ENVIRONMENT, SANDBOX_ENV_NAME) ?: SANDBOX_ENV_NAME
 
     @JvmStatic
-    fun setEnvironment(context: Context, environment: String) {
+    fun setEnvironment(
+        context: Context,
+        environment: String,
+    ) {
         getPreferences(context).edit {
             putString(ENVIRONMENT, environment)
         }
@@ -47,9 +47,7 @@ object Settings {
     }
 
     @JvmStatic
-    fun getSandboxUrl(): String {
-        return SANDBOX_BASE_SERVER_URL
-    }
+    fun getSandboxUrl(): String = SANDBOX_BASE_SERVER_URL
 
     @JvmStatic
     fun getEnvironmentUrl(context: Context): String {
@@ -62,39 +60,31 @@ object Settings {
     }
 
     @JvmStatic
-    fun getAuthorizationType(context: Context): String {
-        return getPreferences(context).getString("authorization_type", context.getString(R.string.client_token))
+    fun getAuthorizationType(context: Context): String =
+        getPreferences(context).getString("authorization_type", context.getString(R.string.client_token))
             ?: context.getString(R.string.client_token)
-    }
 
     @JvmStatic
-    fun getCustomAuthorizationKey(context: Context): String? {
-        return getPreferences(context).getString("custom_tokenization_key_value", null)
-    }
+    fun getCustomAuthorizationKey(context: Context): String? =
+        getPreferences(context).getString("custom_tokenization_key_value", null)
 
     @JvmStatic
-    fun getCustomerId(context: Context): String? {
-        return getPreferences(context).getString("customer", null)
-    }
+    fun getCustomerId(context: Context): String? = getPreferences(context).getString("customer", null)
 
     @JvmStatic
-    fun getMerchantAccountId(context: Context): String? {
-        return getPreferences(context).getString("merchant_account", null)
-    }
+    fun getMerchantAccountId(context: Context): String? = getPreferences(context).getString("merchant_account", null)
 
     @JvmStatic
-    fun shouldCollectDeviceData(context: Context): Boolean {
-        return getPreferences(context).getBoolean("collect_device_data", false)
-    }
+    fun shouldCollectDeviceData(context: Context): Boolean =
+        getPreferences(context).getBoolean("collect_device_data", false)
 
     @JvmStatic
-    fun getThreeDSecureMerchantAccountId(context: Context): String? {
-        return if (isThreeDSecureEnabled(context) && "production" == getEnvironment(context)) {
+    fun getThreeDSecureMerchantAccountId(context: Context): String? =
+        if (isThreeDSecureEnabled(context) && "production" == getEnvironment(context)) {
             "test_AIB"
         } else {
             null
         }
-    }
 
     @JvmStatic
     fun getTokenizationKey(context: Context): String? {
@@ -117,34 +107,28 @@ object Settings {
     }
 
     @JvmStatic
-    fun areGooglePayPrepaidCardsAllowed(context: Context): Boolean {
-        return getPreferences(context).getBoolean("google_pay_allow_prepaid_cards", true)
-    }
+    fun areGooglePayPrepaidCardsAllowed(context: Context): Boolean =
+        getPreferences(context).getBoolean("google_pay_allow_prepaid_cards", true)
 
     @JvmStatic
-    fun isGooglePayShippingAddressRequired(context: Context): Boolean {
-        return getPreferences(context).getBoolean("google_pay_require_shipping_address", false)
-    }
+    fun isGooglePayShippingAddressRequired(context: Context): Boolean =
+        getPreferences(context).getBoolean("google_pay_require_shipping_address", false)
 
     @JvmStatic
-    fun isGooglePayBillingAddressRequired(context: Context): Boolean {
-        return getPreferences(context).getBoolean("google_pay_require_billing_address", false)
-    }
+    fun isGooglePayBillingAddressRequired(context: Context): Boolean =
+        getPreferences(context).getBoolean("google_pay_require_billing_address", false)
 
     @JvmStatic
-    fun isGooglePayPhoneNumberRequired(context: Context): Boolean {
-        return getPreferences(context).getBoolean("google_pay_require_phone_number", false)
-    }
+    fun isGooglePayPhoneNumberRequired(context: Context): Boolean =
+        getPreferences(context).getBoolean("google_pay_require_phone_number", false)
 
     @JvmStatic
-    fun isGooglePayEmailRequired(context: Context): Boolean {
-        return getPreferences(context).getBoolean("google_pay_require_email", false)
-    }
+    fun isGooglePayEmailRequired(context: Context): Boolean =
+        getPreferences(context).getBoolean("google_pay_require_email", false)
 
     @JvmStatic
-    fun getGooglePayCurrency(context: Context): String {
-        return getPreferences(context).getString("google_pay_currency", "EUR") ?: "EUR"
-    }
+    fun getGooglePayCurrency(context: Context): String =
+        getPreferences(context).getString("google_pay_currency", "EUR") ?: "EUR"
 
     @JvmStatic
     fun getGooglePayAllowedCountriesForShipping(context: Context): List<String> {
@@ -153,77 +137,60 @@ object Settings {
     }
 
     @JvmStatic
-    fun getPayPalIntentType(context: Context): String {
-        return getPreferences(context).getString(
+    fun getPayPalIntentType(context: Context): String =
+        getPreferences(context).getString(
             "paypal_intent_type",
-            context.getString(R.string.paypal_intent_authorize)
+            context.getString(R.string.paypal_intent_authorize),
         )
             ?: context.getString(R.string.paypal_intent_authorize)
-    }
 
     @JvmStatic
-    fun getPayPalDisplayName(context: Context): String? {
-        return getPreferences(context).getString("paypal_display_name", null)
-    }
+    fun getPayPalDisplayName(context: Context): String? = getPreferences(context).getString("paypal_display_name", null)
 
     @JvmStatic
-    fun getPayPalLandingPageType(context: Context): String {
-        return getPreferences(context).getString("paypal_landing_page_type", context.getString(R.string.none))
+    fun getPayPalLandingPageType(context: Context): String =
+        getPreferences(context).getString("paypal_landing_page_type", context.getString(R.string.none))
             ?: context.getString(R.string.none)
-    }
 
     @JvmStatic
-    fun isPayPalUseractionCommitEnabled(context: Context): Boolean {
-        return getPreferences(context).getBoolean("paypal_useraction_commit", false)
-    }
+    fun isPayPalUseractionCommitEnabled(context: Context): Boolean =
+        getPreferences(context).getBoolean("paypal_useraction_commit", false)
 
     @JvmStatic
-    fun isPayPalCreditOffered(context: Context): Boolean {
-        return getPreferences(context).getBoolean("paypal_credit_offered", false)
-    }
+    fun isPayPalCreditOffered(context: Context): Boolean =
+        getPreferences(context).getBoolean("paypal_credit_offered", false)
 
     @JvmStatic
-    fun isPayPalAppSwithEnabled(context: Context): Boolean {
-        return getPreferences(context).getBoolean("paypal_app_switch", false)
-    }
+    fun isPayPalAppSwithEnabled(context: Context): Boolean =
+        getPreferences(context).getBoolean("paypal_app_switch", false)
 
     @JvmStatic
-    fun usePayPalAddressOverride(context: Context): Boolean {
-        return getPreferences(context).getBoolean("paypal_address_override", true)
-    }
+    fun usePayPalAddressOverride(context: Context): Boolean =
+        getPreferences(context).getBoolean("paypal_address_override", true)
 
     @JvmStatic
-    fun isRbaMetadataEnabled(context: Context): Boolean {
-        return getPreferences(context).getBoolean("paypal_rba_metadata", false)
-    }
+    fun isRbaMetadataEnabled(context: Context): Boolean =
+        getPreferences(context).getBoolean("paypal_rba_metadata", false)
 
     @JvmStatic
-    fun isThreeDSecureEnabled(context: Context): Boolean {
-        return getPreferences(context).getBoolean("enable_three_d_secure", false)
-    }
+    fun isThreeDSecureEnabled(context: Context): Boolean =
+        getPreferences(context).getBoolean("enable_three_d_secure", false)
 
     @JvmStatic
-    fun isThreeDSecureRequired(context: Context): Boolean {
-        return getPreferences(context).getBoolean("require_three_d_secure", true)
-    }
+    fun isThreeDSecureRequired(context: Context): Boolean =
+        getPreferences(context).getBoolean("require_three_d_secure", true)
 
     @JvmStatic
-    fun vaultVenmo(context: Context): Boolean {
-        return getPreferences(context).getBoolean("vault_venmo", true)
-    }
+    fun vaultVenmo(context: Context): Boolean = getPreferences(context).getBoolean("vault_venmo", true)
 
     @JvmStatic
-    fun useAppLinkReturn(context: Context): Boolean {
-        return getPreferences(context).getBoolean("use_app_link_return", true)
-    }
+    fun useAppLinkReturn(context: Context): Boolean = getPreferences(context).getBoolean("use_app_link_return", true)
 
     @JvmStatic
-    fun isAmexRewardsBalanceEnabled(context: Context): Boolean {
-        return getPreferences(context).getBoolean("amex_rewards_balance", false)
-    }
+    fun isAmexRewardsBalanceEnabled(context: Context): Boolean =
+        getPreferences(context).getBoolean("amex_rewards_balance", false)
 
     @JvmStatic
-    fun showCheckoutExperience(context: Context): Boolean {
-        return getPreferences(context).getBoolean("show_checkout_experience", false)
-    }
+    fun showCheckoutExperience(context: Context): Boolean =
+        getPreferences(context).getBoolean("show_checkout_experience", false)
 }

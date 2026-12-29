@@ -15,35 +15,40 @@ import com.braintreepayments.api.paypalmessaging.PayPalMessagingTextAlignment
 import com.braintreepayments.api.paypalmessaging.PayPalMessagingView
 
 @OptIn(ExperimentalBetaApi::class)
-class PayPalMessagingFragment : BaseFragment(), PayPalMessagingListener {
+class PayPalMessagingFragment :
+    BaseFragment(),
+    PayPalMessagingListener {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.fragment_paypal_messaging, container, false)
-    }
+        savedInstanceState: Bundle?,
+    ): View? = inflater.inflate(R.layout.fragment_paypal_messaging, container, false)
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    override fun onViewCreated(
+        view: View,
+        savedInstanceState: Bundle?,
+    ) {
         super.onViewCreated(view, savedInstanceState)
 
-        val payPalMessagingRequest = PayPalMessagingRequest(
-            amount = 2.0,
-            pageType = null,
-            offerType = PayPalMessagingOfferType.PAY_LATER_LONG_TERM,
-            buyerCountry = "US",
-            logoType = PayPalMessagingLogoType.PRIMARY,
-            textAlignment = PayPalMessagingTextAlignment.CENTER,
-            color = PayPalMessagingColor.BLACK
-        )
+        val payPalMessagingRequest =
+            PayPalMessagingRequest(
+                amount = 2.0,
+                pageType = null,
+                offerType = PayPalMessagingOfferType.PAY_LATER_LONG_TERM,
+                buyerCountry = "US",
+                logoType = PayPalMessagingLogoType.PRIMARY,
+                textAlignment = PayPalMessagingTextAlignment.CENTER,
+                color = PayPalMessagingColor.BLACK,
+            )
 
         val payPalMessagingView = PayPalMessagingView(requireContext(), authStringArg)
         payPalMessagingView.setListener(this)
         payPalMessagingView.start(payPalMessagingRequest)
-        payPalMessagingView.layoutParams = ViewGroup.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT
-        )
+        payPalMessagingView.layoutParams =
+            ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            )
 
         val messagingView: LinearLayout = view.findViewById(R.id.content)
         messagingView.addView(payPalMessagingView)

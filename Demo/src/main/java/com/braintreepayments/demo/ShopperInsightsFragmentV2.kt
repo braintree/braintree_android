@@ -44,7 +44,6 @@ import com.braintreepayments.api.venmo.VenmoResult
 
 @OptIn(ExperimentalBetaApi::class)
 class ShopperInsightsFragmentV2 : BaseFragment() {
-
     private var shopperInsightsClientSuccessfullyInstantiated by mutableStateOf(false)
     private val viewModel = ShopperInsightsV2ViewModel()
     private lateinit var payPalClient: PayPalClient
@@ -60,7 +59,7 @@ class ShopperInsightsFragmentV2 : BaseFragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View {
         fetchAuthorization { authResult ->
             when (authResult) {
@@ -75,12 +74,13 @@ class ShopperInsightsFragmentV2 : BaseFragment() {
         }
 
         venmoClient = VenmoClient(requireContext(), super.getAuthStringArg(), null)
-        payPalClient = PayPalClient(
-            requireContext(),
-            super.getAuthStringArg(),
-            Uri.parse("https://mobile-sdk-demo-site-838cead5d3ab.herokuapp.com/braintree-payments"),
-            "com.braintreepayments.demo.braintree"
-        )
+        payPalClient =
+            PayPalClient(
+                requireContext(),
+                super.getAuthStringArg(),
+                Uri.parse("https://mobile-sdk-demo-site-838cead5d3ab.herokuapp.com/braintree-payments"),
+                "com.braintreepayments.demo.braintree",
+            )
 
         return ComposeView(requireContext()).apply {
             setContent {
@@ -108,17 +108,19 @@ class ShopperInsightsFragmentV2 : BaseFragment() {
                     value = countryCodeText,
                     onValueChange = { newValue -> countryCodeText = newValue },
                     label = { Text("Country code") },
-                    modifier = Modifier
-                        .padding(4.dp)
-                        .weight(1f)
+                    modifier =
+                        Modifier
+                            .padding(4.dp)
+                            .weight(1f),
                 )
                 TextField(
                     value = nationalNumberText,
                     onValueChange = { newValue -> nationalNumberText = newValue },
                     label = { Text("National Number") },
-                    modifier = Modifier
-                        .padding(4.dp)
-                        .weight(2f)
+                    modifier =
+                        Modifier
+                            .padding(4.dp)
+                            .weight(2f),
                 )
             }
             TextField(
@@ -134,7 +136,7 @@ class ShopperInsightsFragmentV2 : BaseFragment() {
                 onValueChange = {},
                 label = { Text("Session ID") },
                 enabled = true,
-                modifier = Modifier.padding(4.dp)
+                modifier = Modifier.padding(4.dp),
             )
 
             Button(
@@ -142,7 +144,7 @@ class ShopperInsightsFragmentV2 : BaseFragment() {
                 onClick = {
                     viewModel.resetRecommendationsCompleted()
                     handleCreateCustomerSession(emailText, nationalNumberText, campaignIdText)
-                }
+                },
             ) {
                 Text(text = "Create customer session")
             }
@@ -151,7 +153,7 @@ class ShopperInsightsFragmentV2 : BaseFragment() {
                 onClick = {
                     viewModel.resetRecommendationsCompleted()
                     handleUpdateCustomerSession(emailText, nationalNumberText, currentSessionId, campaignIdText)
-                }
+                },
             ) {
                 Text(text = "Update customer session")
             }
@@ -159,7 +161,7 @@ class ShopperInsightsFragmentV2 : BaseFragment() {
                 enabled = shopperInsightsClientSuccessfullyInstantiated,
                 onClick = {
                     handleGetRecommendations(viewModel.sessionId.value)
-                }
+                },
             ) {
                 Text(text = "Get recommendations")
             }
@@ -173,7 +175,7 @@ class ShopperInsightsFragmentV2 : BaseFragment() {
                 if (isInPayPalNetwork && recommendations.first().paymentOption == "PAYPAL") {
                     Button(
                         enabled = true,
-                        onClick = { launchPayPalVault(emailText, countryCodeText, nationalNumberText, sessionId) }
+                        onClick = { launchPayPalVault(emailText, countryCodeText, nationalNumberText, sessionId) },
                     ) {
                         Text(text = "PayPal")
                     }
@@ -181,7 +183,7 @@ class ShopperInsightsFragmentV2 : BaseFragment() {
                 if (isInPayPalNetwork && recommendations.first().paymentOption == "VENMO") {
                     Button(
                         enabled = true,
-                        onClick = { launchVenmo(sessionId) }
+                        onClick = { launchVenmo(sessionId) },
                     ) {
                         Text(text = "Venmo")
                     }
@@ -219,7 +221,7 @@ class ShopperInsightsFragmentV2 : BaseFragment() {
                             val action =
                                 ShopperInsightsFragmentDirections
                                     .actionShopperInsightsFragmentToDisplayNonceFragment(
-                                        it.nonce
+                                        it.nonce,
                                     )
                             NavHostFragment.findNavController(this).navigate(action)
                         }
@@ -253,7 +255,7 @@ class ShopperInsightsFragmentV2 : BaseFragment() {
                             val action =
                                 ShopperInsightsFragmentDirections
                                     .actionShopperInsightsFragmentToDisplayNonceFragment(
-                                        it.nonce
+                                        it.nonce,
                                     )
                             NavHostFragment.findNavController(this).navigate(action)
                         }
@@ -277,11 +279,11 @@ class ShopperInsightsFragmentV2 : BaseFragment() {
         emailText: String,
         countryCodeText: String,
         nationalNumberText: String,
-        sessionId: String
+        sessionId: String,
     ) {
         viewModel.sendSelectedEvent(
             ButtonType.PAYPAL,
-            sessionId
+            sessionId,
         )
 
         payPalClient.createPaymentAuthRequest(
@@ -291,8 +293,8 @@ class ShopperInsightsFragmentV2 : BaseFragment() {
                 emailText,
                 countryCodeText,
                 nationalNumberText,
-                sessionId
-            )
+                sessionId,
+            ),
         ) { authRequest ->
             when (authRequest) {
                 is PayPalPaymentAuthRequest.Failure -> {
@@ -306,7 +308,8 @@ class ShopperInsightsFragmentV2 : BaseFragment() {
                         }
 
                         is PayPalPendingRequest.Failure -> {
-                            Toast.makeText(requireContext(), paypalPendingRequest.error.message, Toast.LENGTH_LONG)
+                            Toast
+                                .makeText(requireContext(), paypalPendingRequest.error.message, Toast.LENGTH_LONG)
                                 .show()
                         }
                     }
@@ -315,12 +318,10 @@ class ShopperInsightsFragmentV2 : BaseFragment() {
         }
     }
 
-    private fun launchVenmo(
-        sessionId: String
-    ) {
+    private fun launchVenmo(sessionId: String) {
         viewModel.sendSelectedEvent(
             ButtonType.VENMO,
-            sessionId
+            sessionId,
         )
 
         val venmoRequest = VenmoRequest(VenmoPaymentMethodUsage.SINGLE_USE)
@@ -340,11 +341,12 @@ class ShopperInsightsFragmentV2 : BaseFragment() {
                         }
 
                         is VenmoPendingRequest.Failure -> {
-                            Toast.makeText(
-                                requireContext(),
-                                venmoPendingRequest.error.message,
-                                Toast.LENGTH_LONG
-                            ).show()
+                            Toast
+                                .makeText(
+                                    requireContext(),
+                                    venmoPendingRequest.error.message,
+                                    Toast.LENGTH_LONG,
+                                ).show()
                         }
                     }
                 }
@@ -359,7 +361,7 @@ class ShopperInsightsFragmentV2 : BaseFragment() {
     private fun handleCreateCustomerSession(
         emailText: String,
         nationalNumberText: String,
-        campaignIdText: String
+        campaignIdText: String,
     ) {
         viewModel.handleCreateCustomerSession(emailText, nationalNumberText, campaignIdText)
     }
@@ -368,7 +370,7 @@ class ShopperInsightsFragmentV2 : BaseFragment() {
         emailText: String,
         nationalNumberText: String,
         sessionId: String,
-        campaignIdText: String
+        campaignIdText: String,
     ) {
         viewModel.handleUpdateCustomerSession(emailText, nationalNumberText, sessionId, campaignIdText)
     }

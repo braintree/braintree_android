@@ -26,15 +26,14 @@ import com.braintreepayments.api.sharedutils.IntentExtensions.parcelable
 
 @Suppress("TooManyFunctions")
 class MainFragment : BaseFragment() {
-
     private var nonce: PaymentMethodNonce? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        return ComposeView(requireContext()).apply {
+        savedInstanceState: Bundle?,
+    ): View =
+        ComposeView(requireContext()).apply {
             setContent {
                 LazyColumn {
                     item {
@@ -42,16 +41,16 @@ class MainFragment : BaseFragment() {
                             modifier = Modifier.fillMaxWidth(),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-
                             Card(
                                 modifier = Modifier.padding(12.dp),
                             ) {
                                 Text(
-                                    modifier = Modifier
-                                        .align(Alignment.CenterHorizontally)
-                                        .padding(top = 8.dp),
+                                    modifier =
+                                        Modifier
+                                            .align(Alignment.CenterHorizontally)
+                                            .padding(top = 8.dp),
                                     text = "PayPal",
-                                    style = MaterialTheme.typography.headlineSmall
+                                    style = MaterialTheme.typography.headlineSmall,
                                 )
 
                                 PaymentModuleButton(R.string.paypal_button) { launchPayPal() }
@@ -65,11 +64,12 @@ class MainFragment : BaseFragment() {
                                 modifier = Modifier.padding(12.dp),
                             ) {
                                 Text(
-                                    modifier = Modifier
-                                        .align(Alignment.CenterHorizontally)
-                                        .padding(top = 8.dp),
+                                    modifier =
+                                        Modifier
+                                            .align(Alignment.CenterHorizontally)
+                                            .padding(top = 8.dp),
                                     text = "Other",
-                                    style = MaterialTheme.typography.headlineSmall
+                                    style = MaterialTheme.typography.headlineSmall,
                                 )
 
                                 PaymentModuleButton(R.string.ui_components) { launchUIComponents() }
@@ -88,7 +88,6 @@ class MainFragment : BaseFragment() {
                 }
             }
         }
-    }
 
     @Composable
     private fun PaymentModuleButton(
@@ -96,10 +95,11 @@ class MainFragment : BaseFragment() {
         onClick: () -> Unit,
     ) {
         Button(
-            modifier = Modifier
-                .padding(horizontal = 12.dp, vertical = 4.dp)
-                .fillMaxWidth(),
-            onClick = onClick
+            modifier =
+                Modifier
+                    .padding(horizontal = 12.dp, vertical = 4.dp)
+                    .fillMaxWidth(),
+            onClick = onClick,
         ) {
             Text(text = stringResource(stringResource))
         }
@@ -131,8 +131,10 @@ class MainFragment : BaseFragment() {
 
     private fun launchGooglePay() {
         fetchAuthorizationAndHandleError { authString ->
-            val action = MainFragmentDirections.actionMainFragmentToGooglePayFragment()
-                .setAuthString(authString)
+            val action =
+                MainFragmentDirections
+                    .actionMainFragmentToGooglePayFragment()
+                    .setAuthString(authString)
             findNavController().navigate(action)
         }
     }
@@ -157,48 +159,60 @@ class MainFragment : BaseFragment() {
 
     private fun launchVenmo() {
         fetchAuthorizationAndHandleError { authString ->
-            val action = MainFragmentDirections.actionMainFragmentToVenmoFragment()
-                .setAuthString(authString)
+            val action =
+                MainFragmentDirections
+                    .actionMainFragmentToVenmoFragment()
+                    .setAuthString(authString)
             findNavController().navigate(action)
         }
     }
 
     private fun launchLocalPayment() {
         fetchAuthorizationAndHandleError { authString ->
-            val action = MainFragmentDirections.actionMainFragmentToLocalPaymentFragment()
-                .setAuthString(authString)
+            val action =
+                MainFragmentDirections
+                    .actionMainFragmentToLocalPaymentFragment()
+                    .setAuthString(authString)
             findNavController().navigate(action)
         }
     }
 
     private fun launchSEPADirectDebit() {
         fetchAuthorizationAndHandleError { authString ->
-            val action = MainFragmentDirections.actionMainFragmentToSepaDirectDebitFragment()
-                .setAuthString(authString)
+            val action =
+                MainFragmentDirections
+                    .actionMainFragmentToSepaDirectDebitFragment()
+                    .setAuthString(authString)
             findNavController().navigate(action)
         }
     }
 
     private fun launchPayPalMessaging() {
         fetchAuthorizationAndHandleError { authString ->
-            val action = MainFragmentDirections.actionMainFragmentToPayPalMessagingFragment()
-                .setAuthString(authString)
+            val action =
+                MainFragmentDirections
+                    .actionMainFragmentToPayPalMessagingFragment()
+                    .setAuthString(authString)
             findNavController().navigate(action)
         }
     }
 
     private fun launchShopperInsights() {
         fetchAuthorizationAndHandleError { authString ->
-            val action = MainFragmentDirections.actionMainFragmentToShopperInsightsFragment()
-                .setAuthString(authString)
+            val action =
+                MainFragmentDirections
+                    .actionMainFragmentToShopperInsightsFragment()
+                    .setAuthString(authString)
             findNavController().navigate(action)
         }
     }
 
     private fun launchShopperInsightsV2() {
         fetchAuthorizationAndHandleError { authString ->
-            val action = MainFragmentDirections.actionMainFragmentToShopperInsightsFragmentV2()
-                .setAuthString(authString)
+            val action =
+                MainFragmentDirections
+                    .actionMainFragmentToShopperInsightsFragmentV2()
+                    .setAuthString(authString)
             findNavController().navigate(action)
         }
     }

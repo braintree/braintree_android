@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -34,12 +35,10 @@ import com.braintreepayments.api.googlepay.GooglePayShippingAddressParameters
 import com.braintreepayments.api.googlepay.GooglePayTotalPriceStatus
 import com.google.pay.button.ButtonType
 import com.google.pay.button.PayButton
-import androidx.compose.foundation.layout.Column
 import org.json.JSONArray
 import org.json.JSONObject
 
 class GooglePayFragment : BaseFragment() {
-
     private lateinit var googlePayClient: GooglePayClient
     private lateinit var googlePayLauncher: GooglePayLauncher
 
@@ -48,22 +47,23 @@ class GooglePayFragment : BaseFragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View {
         googlePayClient = GooglePayClient(requireContext(), args.authString)
-        googlePayLauncher = GooglePayLauncher(
-            registry = requireActivity().activityResultRegistry,
-            lifecycleOwner = viewLifecycleOwner,
-            context = requireContext()
-        ) { paymentAuthResult ->
-            googlePayClient.tokenize(paymentAuthResult) { googlePayResult ->
-                when (googlePayResult) {
-                    is GooglePayResult.Failure -> handleError(googlePayResult.error)
-                    is GooglePayResult.Success -> handleGooglePayActivityResult(googlePayResult.nonce)
-                    is GooglePayResult.Cancel -> handleError(UserCanceledException("User canceled Google Pay"))
+        googlePayLauncher =
+            GooglePayLauncher(
+                registry = requireActivity().activityResultRegistry,
+                lifecycleOwner = viewLifecycleOwner,
+                context = requireContext(),
+            ) { paymentAuthResult ->
+                googlePayClient.tokenize(paymentAuthResult) { googlePayResult ->
+                    when (googlePayResult) {
+                        is GooglePayResult.Failure -> handleError(googlePayResult.error)
+                        is GooglePayResult.Success -> handleGooglePayActivityResult(googlePayResult.nonce)
+                        is GooglePayResult.Cancel -> handleError(UserCanceledException("User canceled Google Pay"))
+                    }
                 }
             }
-        }
 
         return ComposeView(requireContext()).apply {
             setContent {
@@ -83,35 +83,42 @@ class GooglePayFragment : BaseFragment() {
                     isReadyToPay = true
                     // Note: We avoid createPaymentAuthRequest here to prevent unnecessary analytics noise.
                     // Instead, we assume common card networks are supported for the demo.
-                    val cardParams = JSONObject()
-                        .put(
-                            "allowedAuthMethods",
-                            JSONArray().put("PAN_ONLY").put("CRYPTOGRAM_3DS")
-                        )
-                        .put(
-                            "allowedCardNetworks",
-                            JSONArray().put("VISA").put("MASTERCARD").put("AMEX").put("DISCOVER")
-                                .put("JCB")
-                        )
+                    val cardParams =
+                        JSONObject()
+                            .put(
+                                "allowedAuthMethods",
+                                JSONArray().put("PAN_ONLY").put("CRYPTOGRAM_3DS"),
+                            ).put(
+                                "allowedCardNetworks",
+                                JSONArray()
+                                    .put("VISA")
+                                    .put("MASTERCARD")
+                                    .put("AMEX")
+                                    .put("DISCOVER")
+                                    .put("JCB"),
+                            )
 
-                    allowedPaymentMethods = JSONArray().put(
-                        JSONObject().put("type", "CARD").put("parameters", cardParams)
-                    ).toString()
+                    allowedPaymentMethods =
+                        JSONArray()
+                            .put(
+                                JSONObject().put("type", "CARD").put("parameters", cardParams),
+                            ).toString()
                 } else {
                     showDialog(
                         "Google Pay is not available. The following issues could be the cause:\n\n" +
-                                "No user is logged in to the device.\n\n" +
-                                "Google Play Services is missing or out of date."
+                            "No user is logged in to the device.\n\n" +
+                            "Google Play Services is missing or out of date.",
                     )
                 }
             }
         }
 
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp),
-            contentAlignment = Alignment.Center
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
+            contentAlignment = Alignment.Center,
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 if (isReadyToPay) {
@@ -120,14 +127,14 @@ class GooglePayFragment : BaseFragment() {
                             modifier = Modifier.width(280.dp),
                             onClick = { launchGooglePay() },
                             allowedPaymentMethods = allowedPaymentMethods,
-                            type = ButtonType.Buy
+                            type = ButtonType.Buy,
                         )
                     } else {
                         LaunchedEffect(Unit) {
                             showDialog(
                                 "allowedPaymentMethods cannot be empty.\n\n" +
-                                        "Please configure allowedPaymentMethods (e.g. CARD) " +
-                                        "to display the Google Pay button."
+                                    "Please configure allowedPaymentMethods (e.g. CARD) " +
+                                    "to display the Google Pay button.",
                             )
                         }
                     }
@@ -138,23 +145,25 @@ class GooglePayFragment : BaseFragment() {
 
     private fun launchGooglePay() {
         val activity = requireActivity()
-        val googlePayRequest = GooglePayRequest(
-            Settings.getGooglePayCurrency(activity),
-            "1.00",
-            GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL
-        ).apply {
-            totalPriceLabel = "Braintree Demo Payment"
-            allowPrepaidCards = Settings.areGooglePayPrepaidCardsAllowed(activity)
-            billingAddressFormat = GooglePayBillingAddressFormat.FULL
-            isBillingAddressRequired = Settings.isGooglePayBillingAddressRequired(activity)
-            isEmailRequired = Settings.isGooglePayEmailRequired(activity)
-            isPhoneNumberRequired = Settings.isGooglePayPhoneNumberRequired(activity)
-            isShippingAddressRequired = Settings.isGooglePayShippingAddressRequired(activity)
-            shippingAddressParameters = GooglePayShippingAddressParameters(
-                Settings.getGooglePayAllowedCountriesForShipping(requireContext())
-            )
-            checkoutOption = GooglePayCheckoutOption.COMPLETE_IMMEDIATE_PURCHASE
-        }
+        val googlePayRequest =
+            GooglePayRequest(
+                Settings.getGooglePayCurrency(activity),
+                "1.00",
+                GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL,
+            ).apply {
+                totalPriceLabel = "Braintree Demo Payment"
+                allowPrepaidCards = Settings.areGooglePayPrepaidCardsAllowed(activity)
+                billingAddressFormat = GooglePayBillingAddressFormat.FULL
+                isBillingAddressRequired = Settings.isGooglePayBillingAddressRequired(activity)
+                isEmailRequired = Settings.isGooglePayEmailRequired(activity)
+                isPhoneNumberRequired = Settings.isGooglePayPhoneNumberRequired(activity)
+                isShippingAddressRequired = Settings.isGooglePayShippingAddressRequired(activity)
+                shippingAddressParameters =
+                    GooglePayShippingAddressParameters(
+                        Settings.getGooglePayAllowedCountriesForShipping(requireContext()),
+                    )
+                checkoutOption = GooglePayCheckoutOption.COMPLETE_IMMEDIATE_PURCHASE
+            }
 
         googlePayClient.createPaymentAuthRequest(googlePayRequest) { paymentAuthRequest ->
             when (paymentAuthRequest) {
@@ -172,9 +181,10 @@ class GooglePayFragment : BaseFragment() {
     private fun handleGooglePayActivityResult(paymentMethodNonce: PaymentMethodNonce) {
         super.onPaymentMethodNonceCreated(paymentMethodNonce)
 
-        val action = GooglePayFragmentDirections.actionGooglePayFragmentToDisplayNonceFragment(
-            paymentMethodNonce
-        )
+        val action =
+            GooglePayFragmentDirections.actionGooglePayFragmentToDisplayNonceFragment(
+                paymentMethodNonce,
+            )
         findNavController().navigate(action)
     }
 }
