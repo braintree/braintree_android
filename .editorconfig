@@ -1,0 +1,11 @@
+# EditorConfig (https://editorconfig.org): shared formatting settings read by ktlint,
+# Android Studio and IntelliJ so local formatting matches CI.
+root = true
+
+[*.{kt,kts}]
+# Matches the line length enforced by detekt (detekt/detekt-config.yml).
+# ktlint defaults to 140, so without this the two linters would disagree.
+max_line_length = 120
+
+# @Composable functions are PascalCase by Compose convention.
+ktlint_function_naming_ignore_when_annotated_with = Composable
