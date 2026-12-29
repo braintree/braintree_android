@@ -8,7 +8,17 @@
     <string name="paypal_saved_payment_method_loading_dialog_content_description">Loading</string>
     <!-- Screen reader text for a card or bank funding instrument, for example "Visa, ending in 1 2 3 4". -->
     <string name="paypal_saved_payment_method_funding_instrument_ending_in">%1$s, ending in %2$s</string>
+    <!-- Screen reader text for a card or bank PayPal returns without a name, for example "ending in 1 2 3 4". -->
+    <string name="paypal_saved_payment_method_funding_instrument_ending_in_unlabeled">ending in %1$s</string>
+    <!-- Screen reader text for a funding instrument PayPal returns with neither a name nor last digits. -->
+    <string name="paypal_saved_payment_method_funding_instrument_unlabeled">Saved payment method</string>
     <!-- Screen reader action for tapping the funding instrument. -->
     <string name="paypal_saved_payment_method_edit_action_label">Change payment method</string>
     <string name="paypal_saved_payment_method_loading_content_description">Loading saved payment method</string>
+    <!-- Shown when the buyer has no usable funding instrument. %1$s is "add a card", from the string below. -->
+    <string name="paypal_saved_payment_method_add_card_prompt">To continue, %1$s</string>
+    <!-- The underlined part of the add card prompt. -->
+    <string name="paypal_saved_payment_method_add_card_link">add a card</string>
+    <!-- Screen reader action for tapping the add card prompt, read as "Double-tap to add a payment method". -->
+    <string name="paypal_saved_payment_method_add_card_action_label">Add a payment method</string>
 </resources>

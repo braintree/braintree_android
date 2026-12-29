@@ -30,4 +30,5 @@
     <dimen name="paypal_saved_payment_method_funding_instrument_icon_loading_height">18dp</dimen>
     <dimen name="paypal_saved_payment_method_credit_messaging_top_spacing">6dp</dimen>
     <dimen name="paypal_saved_payment_method_stacked_layout_spacing">6dp</dimen>
+    <dimen name="paypal_saved_payment_method_warning_icon_size">20dp</dimen>
 </resources>

@@ -1,0 +1,20 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="20"
+    android:viewportHeight="20">
+  <path
+      android:pathData="M10.82,4.24 L17.03,15.46 Q17.85,16.95 16.15,16.95 L3.85,16.95 Q2.15,16.95 2.97,15.46 L9.18,4.24 Q10.00,2.75 10.82,4.24 Z"
+      android:strokeWidth="1.7"
+      android:strokeColor="@color/paypal_saved_payment_method_warning_icon"
+      android:strokeLineJoin="round"
+      android:fillColor="#00000000"/>
+  <path
+      android:pathData="M10,7.7L10,11.4"
+      android:strokeWidth="1.7"
+      android:strokeColor="@color/paypal_saved_payment_method_warning_icon"
+      android:strokeLineCap="round"/>
+  <path
+      android:pathData="M10,14.25m-1,0a1,1 0,1 1,2 0a1,1 0,1 1,-2 0"
+      android:fillColor="@color/paypal_saved_payment_method_warning_icon"/>
+</vector>
