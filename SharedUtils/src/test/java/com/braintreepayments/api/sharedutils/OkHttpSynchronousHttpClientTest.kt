@@ -20,7 +20,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class OkHttpSynchronousHttpClientTest {
-
     private lateinit var okHttpClient: OkHttpClient
     private lateinit var certificatePinner: CertificatePinner
     private lateinit var sut: OkHttpSynchronousHttpClient
@@ -34,9 +33,10 @@ class OkHttpSynchronousHttpClientTest {
         okHttpClient = mockk(relaxed = true)
         certificatePinner = mockk(relaxed = true)
 
-        sut = OkHttpSynchronousHttpClient(
-            okHttpClient = okHttpClient
-        )
+        sut =
+            OkHttpSynchronousHttpClient(
+                okHttpClient = okHttpClient,
+            )
 
         call = mockk(relaxed = true)
         response = mockk(relaxed = true)
@@ -112,10 +112,11 @@ class OkHttpSynchronousHttpClientTest {
     @Test
     fun `default OkHttpClient uses 60 second connect and read timeouts`() {
         val clientWithDefaults = OkHttpSynchronousHttpClient()
-        val defaultClient = OkHttpSynchronousHttpClient::class.java
-            .getDeclaredField("okHttpClient")
-            .apply { isAccessible = true }
-            .get(clientWithDefaults) as OkHttpClient
+        val defaultClient =
+            OkHttpSynchronousHttpClient::class.java
+                .getDeclaredField("okHttpClient")
+                .apply { isAccessible = true }
+                .get(clientWithDefaults) as OkHttpClient
 
         assertEquals(60_000, defaultClient.connectTimeoutMillis)
         assertEquals(60_000, defaultClient.readTimeoutMillis)

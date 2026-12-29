@@ -6,37 +6,43 @@ import androidx.annotation.RestrictTo
 
 @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
 class BraintreeSharedPreferences(
-    private val sharedPreferences: SharedPreferences
+    private val sharedPreferences: SharedPreferences,
 ) {
-
     companion object {
         private const val PREFERENCES_FILE_KEY = "com.braintreepayments.api.SHARED_PREFERENCES"
 
         @Volatile
-        private var INSTANCE: BraintreeSharedPreferences? = null
+        private var instance: BraintreeSharedPreferences? = null
 
         @JvmStatic
-        fun getInstance(context: Context): BraintreeSharedPreferences {
-            return INSTANCE ?: synchronized(this) {
-                INSTANCE ?: BraintreeSharedPreferences(createSharedPreferencesInstance(context))
-                    .also { INSTANCE = it }
+        fun getInstance(context: Context): BraintreeSharedPreferences =
+            instance ?: synchronized(this) {
+                instance ?: BraintreeSharedPreferences(createSharedPreferencesInstance(context))
+                    .also { instance = it }
             }
-        }
 
-        private fun createSharedPreferencesInstance(context: Context): SharedPreferences {
-            return context.getSharedPreferences(PREFERENCES_FILE_KEY, Context.MODE_PRIVATE)
-        }
+        private fun createSharedPreferencesInstance(context: Context): SharedPreferences =
+            context.getSharedPreferences(PREFERENCES_FILE_KEY, Context.MODE_PRIVATE)
     }
 
-    fun getString(key: String, fallback: String?): String? = sharedPreferences.getString(key, fallback)
+    fun getString(
+        key: String,
+        fallback: String?,
+    ): String? = sharedPreferences.getString(key, fallback)
 
-    fun putString(key: String, value: String) {
+    fun putString(
+        key: String,
+        value: String,
+    ) {
         sharedPreferences.edit().putString(key, value).apply()
     }
 
     fun getBoolean(key: String): Boolean = sharedPreferences.getBoolean(key, false)
 
-    fun putBoolean(key: String, value: Boolean) {
+    fun putBoolean(
+        key: String,
+        value: Boolean,
+    ) {
         sharedPreferences.edit().putBoolean(key, value).apply()
     }
 
@@ -48,7 +54,7 @@ class BraintreeSharedPreferences(
         stringKey: String,
         stringValue: String,
         longKey: String,
-        longValue: Long
+        longValue: Long,
     ) {
         sharedPreferences
             .edit()

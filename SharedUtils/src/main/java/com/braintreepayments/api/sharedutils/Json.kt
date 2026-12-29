@@ -5,7 +5,6 @@ import org.json.JSONObject
 
 @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
 object Json {
-
     /**
      * Returns the value mapped by `name` from the given `json` object as a [String], or the provided nullable
      * `fallback`.
@@ -19,8 +18,12 @@ object Json {
      * @param fallback The nullable fallback value to return if the mapping does not exist or is null.
      * @return The mapped [String] value, or the nullable `fallback` if not found.
      */
-    fun optString(json: JSONObject?, name: String?, fallback: String?): String? {
-        return if (json == null || name == null || json.isNull(name)) {
+    fun optString(
+        json: JSONObject?,
+        name: String?,
+        fallback: String?,
+    ): String? =
+        if (json == null || name == null || json.isNull(name)) {
             fallback
         } else {
             if (fallback != null) {
@@ -30,7 +33,6 @@ object Json {
                 if (result.isEmpty() && json.isNull(name)) null else result
             }
         }
-    }
 
     /**
      * Returns the value mapped by `name` from the given `json` object as a non-null [String].
@@ -44,13 +46,16 @@ object Json {
      * @return The mapped [String] value, or the non-null `fallback` if not found.
      */
     @JvmName("optStringNonNull")
-    fun optString(json: JSONObject?, name: String?, fallback: String): String {
-        return if (json == null || name == null || json.isNull(name)) {
+    fun optString(
+        json: JSONObject?,
+        name: String?,
+        fallback: String,
+    ): String =
+        if (json == null || name == null || json.isNull(name)) {
             fallback
         } else {
             json.optString(name, fallback)
         }
-    }
 
     /**
      * Returns the value mapped by `name` from the given `json` object as a [Boolean], or the provided fallback value.
@@ -63,11 +68,14 @@ object Json {
      * @param fallback The fallback value to return if the mapping does not exist or is null.
      * @return The mapped [Boolean] value, or the fallback if not found.
      */
-    fun optBoolean(json: JSONObject?, name: String?, fallback: Boolean): Boolean {
-        return if (json == null || name == null || json.isNull(name)) {
+    fun optBoolean(
+        json: JSONObject?,
+        name: String?,
+        fallback: Boolean,
+    ): Boolean =
+        if (json == null || name == null || json.isNull(name)) {
             fallback
         } else {
             json.optBoolean(name, fallback)
         }
-    }
 }

@@ -22,7 +22,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class TLSSocketFactoryUnitTest {
-
     private val inputStream: InputStream = mockk(relaxed = true)
     private val keyStore: KeyStore = mockk(relaxed = true)
     private val certificateFactory: CertificateFactory = mockk(relaxed = true)
@@ -35,21 +34,20 @@ class TLSSocketFactoryUnitTest {
 
     private lateinit var subject: TLSSocketFactory
 
-    private fun initializeSubject(
-        trustManagers: Array<TrustManager>? = this.trustManagers
-    ) {
+    private fun initializeSubject(trustManagers: Array<TrustManager>? = this.trustManagers) {
         every { sslContext.socketFactory } returns internalSocketFactory
         every { expectedSocket.supportedProtocols } returns arrayOf("TLSv1.2", "TLSv1.3", "TLSv1.1")
 
         every { trustManagerFactory.trustManagers } returns trustManagers
 
-        subject = TLSSocketFactory(
-            certificateStream = inputStream,
-            keyStore = keyStore,
-            certificateFactory = certificateFactory,
-            trustManagerFactory = trustManagerFactory,
-            sslContext = sslContext
-        )
+        subject =
+            TLSSocketFactory(
+                certificateStream = inputStream,
+                keyStore = keyStore,
+                certificateFactory = certificateFactory,
+                trustManagerFactory = trustManagerFactory,
+                sslContext = sslContext,
+            )
     }
 
     @Test
@@ -63,12 +61,14 @@ class TLSSocketFactoryUnitTest {
     fun `on init, keystore sets X509Certificate entries from the certificateFactory`() {
         val cert1Name = "cert 1 name"
         val cert2Name = "cert 2 name"
-        val cert1 = mockk<X509Certificate>().apply {
-            every { subjectDN.name } returns cert1Name
-        }
-        val cert2 = mockk<X509Certificate>().apply {
-            every { subjectDN.name } returns cert2Name
-        }
+        val cert1 =
+            mockk<X509Certificate>().apply {
+                every { subjectDN.name } returns cert1Name
+            }
+        val cert2 =
+            mockk<X509Certificate>().apply {
+                every { subjectDN.name } returns cert2Name
+            }
         every { certificateFactory.generateCertificates(inputStream) } returns listOf(cert1, cert2)
 
         initializeSubject()
@@ -139,12 +139,13 @@ class TLSSocketFactoryUnitTest {
         every { internalSocketFactory.createSocket(socket, host, port, autoClose) } returns expectedSocket
         initializeSubject()
 
-        val result = subject.createSocket(
-            s = socket,
-            host = host,
-            port = port,
-            autoClose = autoClose
-        )
+        val result =
+            subject.createSocket(
+                s = socket,
+                host = host,
+                port = port,
+                autoClose = autoClose,
+            )
 
         verifyCorrectTLSProtocols()
         assertEquals(expectedSocket, result)
@@ -157,10 +158,11 @@ class TLSSocketFactoryUnitTest {
         every { internalSocketFactory.createSocket(host, port) } returns expectedSocket
         initializeSubject()
 
-        val result = subject.createSocket(
-            host = host,
-            port = port,
-        )
+        val result =
+            subject.createSocket(
+                host = host,
+                port = port,
+            )
 
         verifyCorrectTLSProtocols()
         assertEquals(expectedSocket, result)
@@ -175,12 +177,13 @@ class TLSSocketFactoryUnitTest {
         every { internalSocketFactory.createSocket(host, port, localHost, localPort) } returns expectedSocket
         initializeSubject()
 
-        val result = subject.createSocket(
-            host = host,
-            port = port,
-            localHost = localHost,
-            localPort = localPort
-        )
+        val result =
+            subject.createSocket(
+                host = host,
+                port = port,
+                localHost = localHost,
+                localPort = localPort,
+            )
 
         verifyCorrectTLSProtocols()
         assertEquals(expectedSocket, result)
@@ -193,10 +196,11 @@ class TLSSocketFactoryUnitTest {
         every { internalSocketFactory.createSocket(host, port) } returns expectedSocket
         initializeSubject()
 
-        val result = subject.createSocket(
-            host = host,
-            port = port,
-        )
+        val result =
+            subject.createSocket(
+                host = host,
+                port = port,
+            )
 
         verifyCorrectTLSProtocols()
         assertEquals(expectedSocket, result)
@@ -211,12 +215,13 @@ class TLSSocketFactoryUnitTest {
         every { internalSocketFactory.createSocket(address, port, localAddress, localPort) } returns expectedSocket
         initializeSubject()
 
-        val result = subject.createSocket(
-            address = address,
-            port = port,
-            localAddress = localAddress,
-            localPort = localPort
-        )
+        val result =
+            subject.createSocket(
+                address = address,
+                port = port,
+                localAddress = localAddress,
+                localPort = localPort,
+            )
 
         verifyCorrectTLSProtocols()
         assertEquals(expectedSocket, result)
@@ -229,10 +234,11 @@ class TLSSocketFactoryUnitTest {
         every { internalSocketFactory.createSocket(host, port) } returns expectedSocket
         initializeSubject()
 
-        val result = subject.createSocket(
-            host = host,
-            port = port,
-        )
+        val result =
+            subject.createSocket(
+                host = host,
+                port = port,
+            )
 
         verifyCorrectTLSProtocols()
         assertEquals(expectedSocket, result)
@@ -255,11 +261,12 @@ class TLSSocketFactoryUnitTest {
         val otherTrustManager2 = mockk<TrustManager>(relaxed = true)
 
         initializeSubject(
-            trustManagers = arrayOf(
-                otherTrustManager1,
-                otherTrustManager2,
-                x509TrustManager
-            )
+            trustManagers =
+                arrayOf(
+                    otherTrustManager1,
+                    otherTrustManager2,
+                    x509TrustManager,
+                ),
         )
 
         assertEquals(x509TrustManager, subject.trustManager)
@@ -295,10 +302,11 @@ class TLSSocketFactoryUnitTest {
         val secondX509TrustManager = mockk<X509TrustManager>(relaxed = true)
 
         initializeSubject(
-            trustManagers = arrayOf(
-                firstX509TrustManager,
-                secondX509TrustManager
-            )
+            trustManagers =
+                arrayOf(
+                    firstX509TrustManager,
+                    secondX509TrustManager,
+                ),
         )
 
         assertEquals(firstX509TrustManager, subject.trustManager)
@@ -306,11 +314,12 @@ class TLSSocketFactoryUnitTest {
 
     private fun verifyCorrectTLSProtocols() {
         verify {
-            expectedSocket.enabledProtocols = withArg {
-                assertTrue(it.size == 2)
-                assertTrue(it.contains("TLSv1.2"))
-                assertTrue(it.contains("TLSv1.3"))
-            }
+            expectedSocket.enabledProtocols =
+                withArg {
+                    assertTrue(it.size == 2)
+                    assertTrue(it.contains("TLSv1.2"))
+                    assertTrue(it.contains("TLSv1.3"))
+                }
         }
     }
 }

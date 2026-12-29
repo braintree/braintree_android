@@ -13,7 +13,6 @@ import java.security.MessageDigest
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class SignatureVerifierTest {
-
     private lateinit var sut: SignatureVerifier
 
     @Before
@@ -27,8 +26,9 @@ class SignatureVerifierTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val packageName = context.packageName
 
-        val packageInfo = context.packageManager
-            .getPackageInfo(packageName, PackageManager.GET_SIGNATURES)
+        val packageInfo =
+            context.packageManager
+                .getPackageInfo(packageName, PackageManager.GET_SIGNATURES)
         val signature = requireNotNull(packageInfo.signatures).first()
         val encodedCert = CertificateHelper().getEncodedCertificate(signature.toByteArray())
         val md = MessageDigest.getInstance("SHA-256")
@@ -53,8 +53,8 @@ class SignatureVerifierTest {
             sut.isSignatureValid(
                 context,
                 "com.nonexistent.package.that.does.not.exist",
-                "any-signature"
-            )
+                "any-signature",
+            ),
         )
     }
 }

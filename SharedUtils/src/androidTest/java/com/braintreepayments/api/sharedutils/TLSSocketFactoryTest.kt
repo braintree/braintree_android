@@ -10,7 +10,6 @@ import javax.net.ssl.SSLSocket
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class TLSSocketFactoryTest {
-
     private lateinit var sut: TLSSocketFactory
 
     @Before
@@ -47,7 +46,10 @@ class TLSSocketFactoryTest {
 
     @Test
     fun createSocket_returnsSocketWithOnlyTLS12AndTLS13Enabled() {
-        val serverSocket = javax.net.ServerSocketFactory.getDefault().createServerSocket(0)
+        val serverSocket =
+            javax.net.ServerSocketFactory
+                .getDefault()
+                .createServerSocket(0)
         val port = serverSocket.localPort
 
         try {
