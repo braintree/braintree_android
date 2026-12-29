@@ -123,7 +123,22 @@ class PayPalSavedPaymentMethodDisplayLogicUnitTest {
         val emailOnly = PayPalSavedPaymentMethodDisplayState.NoFundingInstrument("buyer@example.com", isEditable = true)
 
         assertEquals("PayPal, Visa, ending in 1 2 3 4", content.accessibilityLabel("PayPal", ::endingIn))
-        assertEquals("buyer@example.com", emailOnly.accessibilityLabel("PayPal", ::endingIn))
+        assertEquals("PayPal, buyer@example.com", emailOnly.accessibilityLabel("PayPal", ::endingIn))
+    }
+
+    @Test
+    fun `accessibilityLabel reads a card without a label by its last digits`() {
+        val unlabeled = PayPalSavedPaymentMethodDisplayState.Content(card.copy(label = null))
+
+        assertEquals("ending in 1 2 3 4", unlabeled.accessibilityLabel(null, ::endingIn))
+        assertEquals("PayPal, ending in 1 2 3 4", unlabeled.accessibilityLabel("PayPal", ::endingIn))
+    }
+
+    @Test
+    fun `accessibilityLabel reads a card with neither a label nor last digits as a saved payment method`() {
+        val unlabeled = PayPalSavedPaymentMethodDisplayState.Content(card.copy(label = null, lastDigits = null))
+
+        assertEquals("Saved payment method", unlabeled.accessibilityLabel(null, ::endingIn))
     }
 
     @Test
@@ -137,6 +152,7 @@ class PayPalSavedPaymentMethodDisplayLogicUnitTest {
     @Test
     fun `accessibilityLabel is null for states without a funding instrument chip`() {
         listOf(
+            PayPalSavedPaymentMethodDisplayState.AddCardRequired,
             PayPalSavedPaymentMethodDisplayState.Loading,
             PayPalSavedPaymentMethodDisplayState.NoNetwork,
             PayPalSavedPaymentMethodDisplayState.Error,
@@ -144,6 +160,15 @@ class PayPalSavedPaymentMethodDisplayLogicUnitTest {
         ).forEach { state ->
             assertNull(state.accessibilityLabel(null, ::endingIn))
         }
+    }
+
+    @Test
+    fun `the add card prompt shows the brand without a chip or the Pay Later message`() {
+        val addCard = PayPalSavedPaymentMethodDisplayState.AddCardRequired
+
+        assertTrue(addCard.showsFundingInstrumentRow)
+        assertFalse(addCard.showsFundingInstrumentChip)
+        assertFalse(addCard.leavesRoomForCreditMessaging)
     }
 
     @Test
@@ -199,5 +224,10 @@ class PayPalSavedPaymentMethodDisplayLogicUnitTest {
         }
     }
 
-    private fun endingIn(label: String, spokenDigits: String) = "$label, ending in $spokenDigits"
+    // Mirrors fundingInstrumentDescription with the English strings.
+    private fun endingIn(label: String?, spokenDigits: String?) = when {
+        spokenDigits == null -> label ?: "Saved payment method"
+        label == null -> "ending in $spokenDigits"
+        else -> "$label, ending in $spokenDigits"
+    }
 }

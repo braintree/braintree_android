@@ -13,6 +13,7 @@
     * Requires the host activity to call `setIntent(intent)` in `onNewIntent`, so a return from PayPal isn't reported as a cancel (see [App Link setup](APP_LINK_SETUP.md#receive-the-return-in-a-running-activity))
   * Add `PayPalSavedPaymentMethodView` XML view to show and change the buyer's saved PayPal funding instrument
     * **Note:** This feature is currently in beta and may change or be removed in future releases.
+  * Show "To continue, add a card" in the Compose and XML `PayPalSavedPaymentMethodView` when the buyer's PayPal account has no funding instrument that can be charged
 
 ## 5.35.0 (2026-11-10)
 

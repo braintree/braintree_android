@@ -118,6 +118,17 @@ class PayPalSavedPaymentMethodDisplayStateUnitTest {
     }
 
     @Test
+    fun `summary that requires a card maps to AddCardRequired, whatever else it holds`() {
+        val summary = PayPalSavedPaymentMethodSummary(
+            paymentMethods = listOf(card),
+            payer = payer,
+            isAddInstrumentRequired = true
+        )
+
+        assertEquals(PayPalSavedPaymentMethodDisplayState.AddCardRequired, summary.toDisplayState())
+    }
+
+    @Test
     fun `server and parsing errors map to Error`() {
         val errors = listOf(BraintreeException("GraphQL error"), IOException("HTTP 500"), JSONException("bad json"))
 

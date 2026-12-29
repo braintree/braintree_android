@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:orientation="horizontal"
+    tools:parentTag="android.widget.LinearLayout">
+
+    <ImageView
+        android:id="@+id/paypal_saved_payment_method_add_card_icon"
+        android:layout_width="@dimen/paypal_saved_payment_method_warning_icon_size"
+        android:layout_height="@dimen/paypal_saved_payment_method_warning_icon_size"
+        android:layout_marginEnd="@dimen/paypal_saved_payment_method_funding_instrument_icon_margin"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_warning" />
+
+    <TextView
+        android:id="@+id/paypal_saved_payment_method_add_card_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+</merge>

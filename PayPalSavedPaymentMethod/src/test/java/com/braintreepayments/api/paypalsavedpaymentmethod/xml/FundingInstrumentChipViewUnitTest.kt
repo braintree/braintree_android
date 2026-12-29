@@ -98,6 +98,26 @@ class FundingInstrumentChipViewUnitTest {
     }
 
     @Test
+    fun `a card without a label shows its digits and is read by them`() {
+        val unlabeled = paymentMethod(PayPalSavedPaymentMethodType.CARD).copy(label = null)
+
+        bind(PayPalSavedPaymentMethodDisplayState.Content(unlabeled))
+
+        assertEquals("••1234", text.text.toString())
+        assertEquals("ending in 1 2 3 4", sut.contentDescription)
+    }
+
+    @Test
+    fun `a card with neither a label nor digits is read as a saved payment method`() {
+        val unlabeled = paymentMethod(PayPalSavedPaymentMethodType.CARD).copy(label = null, lastDigits = null)
+
+        bind(PayPalSavedPaymentMethodDisplayState.Content(unlabeled))
+
+        assertEquals("", text.text.toString())
+        assertEquals("Saved payment method", sut.contentDescription)
+    }
+
+    @Test
     fun `PayPal Credit shows its label without digits or an icon`() {
         bind(PayPalSavedPaymentMethodDisplayState.Content(payPalCredit()))
 

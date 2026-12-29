@@ -35,6 +35,7 @@ import com.braintreepayments.api.paypalsavedpaymentmethod.imageloader.ImageLoade
 import com.braintreepayments.api.paypalsavedpaymentmethod.imageloader.LoaderImage
 import com.braintreepayments.api.paypalsavedpaymentmethod.state.PayPalSavedPaymentMethodDisplayState
 import com.braintreepayments.api.paypalsavedpaymentmethod.state.accessibilityLabel
+import com.braintreepayments.api.paypalsavedpaymentmethod.state.fundingInstrumentDescription
 import com.braintreepayments.api.paypalsavedpaymentmethod.state.iconRes
 import com.braintreepayments.api.paypalsavedpaymentmethod.state.lastDigitsOrNull
 import com.braintreepayments.api.paypalsavedpaymentmethod.styling.PayPalSavedPaymentMethodStyleResolver
@@ -64,9 +65,7 @@ internal fun FundingInstrumentChip(
     } else {
         stringResource(R.string.paypal_saved_payment_method_label)
     }
-    val accessibilityLabel = state.accessibilityLabel(brandName) { label, spokenDigits ->
-        context.getString(R.string.paypal_saved_payment_method_funding_instrument_ending_in, label, spokenDigits)
-    }
+    val accessibilityLabel = state.accessibilityLabel(brandName, context::fundingInstrumentDescription)
     val chipShape = RoundedCornerShape(
         dimensionResource(R.dimen.paypal_saved_payment_method_funding_instrument_chip_corner_radius)
     )
@@ -172,7 +171,7 @@ private fun FundingInstrumentText(
 private fun PayPalSavedPaymentMethodDisplayState.chipText(): String? = when (this) {
     is PayPalSavedPaymentMethodDisplayState.Content -> paymentMethod.lastDigitsOrNull()?.let {
         stringResource(R.string.paypal_saved_payment_method_label_funding_instrument_card_masked_number, it)
-    } ?: paymentMethod.label
+    } ?: paymentMethod.label.orEmpty()
     is PayPalSavedPaymentMethodDisplayState.NoFundingInstrument -> payerEmail
     else -> null
 }

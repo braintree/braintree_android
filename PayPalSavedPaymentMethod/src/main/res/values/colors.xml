@@ -14,4 +14,7 @@
     <color name="paypal_saved_payment_method_funding_instrument_chip_text">#000000</color>
     <!-- Fixed, so the pressed state shows on the chip's light background whatever the host theme. -->
     <color name="paypal_saved_payment_method_funding_instrument_chip_ripple">#1F000000</color>
+    <!-- Fixed, so the add card prompt looks like a warning whatever the merchant's colors. -->
+    <color name="paypal_saved_payment_method_add_card_background">#FFF5E1</color>
+    <color name="paypal_saved_payment_method_warning_icon">#D08B00</color>
 </resources>

@@ -170,7 +170,7 @@ class PayPalSavedPaymentMethodViewModelUnitTest {
         sut.onRendered(STYLE)
 
         val saved = savedState.keys().joinToString { "$it=${savedState.get<Any>(it)}" }
-        assertFalse(saved.contains(CARD.label))
+        assertFalse(saved.contains(requireNotNull(CARD.label)))
         assertFalse(saved.contains("buyer@example.com"))
     }
 
@@ -1000,6 +1000,22 @@ class PayPalSavedPaymentMethodViewModelUnitTest {
         val presented = eventsNamed(PayPalSavedPaymentMethodAnalytics.RENDER_PRESENTED).single()
         assertEquals("email_only", presented.shownContent)
         assertEquals(false, presented.renderedEditTag)
+        assertEquals(false, presented.renderedMessageSlot)
+        assertTrue(eventsNamed(PayPalSavedPaymentMethodAnalytics.FUNDING_INSTRUMENT_PRESENTED).isEmpty())
+    }
+
+    @Test
+    fun `a render of the add card prompt sends add instrument required, with the edit tag`() = runTest(dispatcher) {
+        coEvery { client.fetchPaymentMethod(any(), any(), any()) } returns
+            PayPalSavedPaymentMethodSummary.ADD_INSTRUMENT_REQUIRED_SUMMARY
+        loadAndSettle()
+
+        sut.onRendered(STYLE)
+
+        val presented = eventsNamed(PayPalSavedPaymentMethodAnalytics.RENDER_PRESENTED).single()
+        assertEquals("sticky_fi", presented.renderTrigger)
+        assertEquals("add_instrument_required", presented.shownContent)
+        assertEquals(true, presented.renderedEditTag)
         assertEquals(false, presented.renderedMessageSlot)
         assertTrue(eventsNamed(PayPalSavedPaymentMethodAnalytics.FUNDING_INSTRUMENT_PRESENTED).isEmpty())
     }

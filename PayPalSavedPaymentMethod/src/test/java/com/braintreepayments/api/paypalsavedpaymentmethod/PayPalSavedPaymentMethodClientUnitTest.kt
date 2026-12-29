@@ -197,6 +197,40 @@ class PayPalSavedPaymentMethodClientUnitTest {
     }
 
     @Test
+    fun `fetchPaymentMethod returns an add card summary for an ADD_INSTRUMENT_REQUIRED GraphQL error`() =
+        runTest {
+            val braintreeClient = graphQLClient(
+                """
+                {
+                  "errors": [
+                    {
+                      "message": "ADD_INSTRUMENT_REQUIRED",
+                      "path": [ "paypalFundingInstrumentDetails" ],
+                      "extensions": { "errorClass": "VALIDATION", "errorType": "user_error" }
+                    }
+                  ],
+                  "data": { "paypalFundingInstrumentDetails": null }
+                }
+                """
+            )
+            val sut = PayPalSavedPaymentMethodClient(braintreeClient, payPalClient, clientTokenRepository)
+
+            val result = sut.fetchPaymentMethod(PayPalFundingInstrumentFetchType.BUYER_DEFAULT_BILLING_AGREEMENT)
+
+            assertTrue(result.isAddInstrumentRequired)
+        }
+
+    @Test
+    fun `fetchPaymentMethod finds ADD_INSTRUMENT_REQUIRED when it isn't the first GraphQL error`() = runTest {
+        val response = """{ "errors": [ { "message": "OTHER" }, { "message": "ADD_INSTRUMENT_REQUIRED" } ] }"""
+        val sut = PayPalSavedPaymentMethodClient(graphQLClient(response), payPalClient, clientTokenRepository)
+
+        val result = sut.fetchPaymentMethod(PayPalFundingInstrumentFetchType.BUYER_DEFAULT_BILLING_AGREEMENT)
+
+        assertTrue(result.isAddInstrumentRequired)
+    }
+
+    @Test
     fun `fetchPaymentMethod uses a fallback message when a GraphQL error has no usable message`() = runTest {
         // A missing message, a blank message, and an error entry that isn't an object.
         listOf("""{ "errors": [ {} ] }""", """{ "errors": [ { "message": "  " } ] }""", """{ "errors": [ "x" ] }""")

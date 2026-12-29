@@ -285,6 +285,8 @@ internal class PayPalSavedPaymentMethodViewModel(
                 PayPalSavedPaymentMethodAnalytics.SHOWN_CONTENT_FUNDING_INSTRUMENT to true
             is PayPalSavedPaymentMethodDisplayState.NoFundingInstrument ->
                 PayPalSavedPaymentMethodAnalytics.SHOWN_CONTENT_EMAIL_ONLY to fundingInstrument.isEditable
+            PayPalSavedPaymentMethodDisplayState.AddCardRequired ->
+                PayPalSavedPaymentMethodAnalytics.SHOWN_CONTENT_ADD_INSTRUMENT_REQUIRED to true
             PayPalSavedPaymentMethodDisplayState.Loading,
             PayPalSavedPaymentMethodDisplayState.NoNetwork,
             PayPalSavedPaymentMethodDisplayState.Error,

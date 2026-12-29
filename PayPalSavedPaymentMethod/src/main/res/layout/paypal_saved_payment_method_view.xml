@@ -10,7 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
-        <LinearLayout
+        <com.braintreepayments.api.paypalsavedpaymentmethod.xml.BrandMarkLayout
             android:id="@+id/paypal_saved_payment_method_brand"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -26,14 +26,27 @@
                 android:contentDescription="@string/paypal_saved_payment_method_logo_content_description"
                 android:src="@drawable/ic_paypal_brand_logo" />
 
-            <TextView
-                android:id="@+id/paypal_saved_payment_method_label"
+            <!-- The label, with the add card prompt under it when the buyer has to add a card. -->
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/paypal_saved_payment_method_label" />
-        </LinearLayout>
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/paypal_saved_payment_method_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/paypal_saved_payment_method_label" />
+
+                <com.braintreepayments.api.paypalsavedpaymentmethod.xml.AddCardPromptView
+                    android:id="@+id/paypal_saved_payment_method_add_card_prompt"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </com.braintreepayments.api.paypalsavedpaymentmethod.xml.BrandMarkLayout>
 
         <com.braintreepayments.api.paypalsavedpaymentmethod.xml.ShimmerPlaceholderView
             android:id="@+id/paypal_saved_payment_method_funding_instrument_shimmer"

@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.TouchDelegate
 import android.view.View
@@ -17,6 +18,7 @@ import com.braintreepayments.api.paypalsavedpaymentmethod.R
 import com.braintreepayments.api.paypalsavedpaymentmethod.state.PayPalCreditMessagingContent
 import com.braintreepayments.api.paypalsavedpaymentmethod.state.PayPalCreditMessagingDisplayState
 import com.braintreepayments.api.paypalsavedpaymentmethod.state.PayPalSavedPaymentMethodDisplayState
+import com.braintreepayments.api.paypalsavedpaymentmethod.state.showsFundingInstrumentChip
 import com.braintreepayments.api.paypalsavedpaymentmethod.state.showsFundingInstrumentRow
 import com.braintreepayments.api.paypalsavedpaymentmethod.state.visibleWith
 import com.braintreepayments.api.paypalsavedpaymentmethod.styling.PayPalSavedPaymentMethodStyleResolver
@@ -35,11 +37,13 @@ internal class PayPalSavedPaymentMethodContentView @JvmOverloads constructor(
     private val fundingInstrumentShimmer: ShimmerPlaceholderView
     private val fundingInstrumentChip: FundingInstrumentChipView
     private val creditMessagingView: PayPalCreditMessagingView
+    private val addCardPromptView: AddCardPromptView
     private val fundingInstrumentRow: FundingInstrumentRowLayout
 
-    /** Reused, so the touch target is only rebuilt when the chip's bounds change. */
+    /** Reused, so the touch target is only rebuilt when the pill or its bounds change. */
     private val touchBounds = Rect()
     private val delegateBounds = Rect()
+    private var delegateTarget: View? = null
 
     /** The style last applied, so a state change alone doesn't rebuild the background and spacing. */
     private var appliedStyle: PayPalSavedPaymentMethodStyleResolver? = null
@@ -53,6 +57,7 @@ internal class PayPalSavedPaymentMethodContentView @JvmOverloads constructor(
         fundingInstrumentShimmer = findViewById(R.id.paypal_saved_payment_method_funding_instrument_shimmer)
         fundingInstrumentChip = findViewById(R.id.paypal_saved_payment_method_funding_instrument_chip)
         creditMessagingView = findViewById(R.id.paypal_saved_payment_method_credit_messaging)
+        addCardPromptView = findViewById(R.id.paypal_saved_payment_method_add_card_prompt)
         fundingInstrumentRow = findViewById(R.id.paypal_saved_payment_method_funding_instrument_row)
     }
 
@@ -77,17 +82,18 @@ internal class PayPalSavedPaymentMethodContentView @JvmOverloads constructor(
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         super.onLayout(changed, l, t, r, b)
-        updateChipTouchDelegate()
+        updateTouchDelegate()
     }
 
-    /** Gives an editable chip a 48dp touch target without changing how it looks. */
-    private fun updateChipTouchDelegate() {
-        if (!fundingInstrumentChip.isVisible || !fundingInstrumentChip.isClickable) {
+    /** Gives an editable chip or the add card pill a 48dp touch target without changing how it looks. */
+    private fun updateTouchDelegate() {
+        val target = if (addCardPromptView.isVisible) addCardPromptView else fundingInstrumentChip
+        if (!target.isVisible || !target.isClickable) {
             touchDelegate = null
             return
         }
-        val bounds = touchBounds.apply { set(0, 0, fundingInstrumentChip.width, fundingInstrumentChip.height) }
-        offsetDescendantRectToMyCoords(fundingInstrumentChip, bounds)
+        val bounds = touchBounds.apply { set(0, 0, target.width, target.height) }
+        offsetDescendantRectToMyCoords(target, bounds)
         val minSize = MIN_TOUCH_TARGET_DP.dpToPx(resources)
         bounds.inset(
             -((minSize - bounds.width() + 1) / 2).coerceAtLeast(0),
@@ -97,9 +103,10 @@ internal class PayPalSavedPaymentMethodContentView @JvmOverloads constructor(
             touchDelegate = null
             return
         }
-        if (touchDelegate != null && bounds == delegateBounds) return
+        if (touchDelegate != null && target === delegateTarget && bounds == delegateBounds) return
         delegateBounds.set(bounds)
-        touchDelegate = TouchDelegate(Rect(bounds), fundingInstrumentChip)
+        delegateTarget = target
+        touchDelegate = TouchDelegate(Rect(bounds), target)
     }
 
     fun render(
@@ -110,6 +117,7 @@ internal class PayPalSavedPaymentMethodContentView @JvmOverloads constructor(
         isEditCompleted: Boolean
     ) {
         val showsBrand = resolvedStyle.showPayPalLogo || resolvedStyle.showPayPalLabel
+        val isAddCardRequired = fundingInstrumentState == PayPalSavedPaymentMethodDisplayState.AddCardRequired
         isVisible = fundingInstrumentState != PayPalSavedPaymentMethodDisplayState.Hidden &&
             (fundingInstrumentState.showsFundingInstrumentRow || showsBrand)
         if (!isVisible) return
@@ -119,8 +127,7 @@ internal class PayPalSavedPaymentMethodContentView @JvmOverloads constructor(
         }
 
         fundingInstrumentShimmer.isVisible = fundingInstrumentState == PayPalSavedPaymentMethodDisplayState.Loading
-        fundingInstrumentChip.isVisible = fundingInstrumentState.showsFundingInstrumentRow &&
-            fundingInstrumentState != PayPalSavedPaymentMethodDisplayState.Loading
+        fundingInstrumentChip.isVisible = fundingInstrumentState.showsFundingInstrumentChip
         if (fundingInstrumentChip.isVisible) {
             fundingInstrumentChip.bind(fundingInstrumentState, resolvedStyle, editEnabled) { onEditClick() }
         }
@@ -131,7 +138,31 @@ internal class PayPalSavedPaymentMethodContentView @JvmOverloads constructor(
             PayPalCreditMessagingDisplayState.Hidden
         }
         creditMessagingView.bind(visibleCreditMessagingState, resolvedStyle) { onLearnMoreClick(it) }
-        updateChipTouchDelegate()
+        bindAddCardPrompt(isAddCardRequired, showsBrand, resolvedStyle, editEnabled)
+        updateTouchDelegate()
+    }
+
+    /** Shows the prompt lined up with the start of the label, even when the logo and label are hidden. */
+    private fun bindAddCardPrompt(
+        isAddCardRequired: Boolean,
+        showsBrand: Boolean,
+        resolvedStyle: PayPalSavedPaymentMethodStyleResolver,
+        editEnabled: Boolean
+    ) {
+        addCardPromptView.isVisible = isAddCardRequired
+        brandView.isVisible = showsBrand || isAddCardRequired
+        (brandView as LinearLayout).gravity = if (isAddCardRequired) Gravity.TOP else Gravity.CENTER_VERTICAL
+        if (!isAddCardRequired) return
+        addCardPromptView.updateLayoutParams<MarginLayoutParams> {
+            marginStart = if (resolvedStyle.showPayPalLogo) resolvedStyle.labelMarginStartDp.dpToPx(resources) else 0
+            topMargin = if (resolvedStyle.showPayPalLabel) {
+                resources.getDimensionPixelSize(R.dimen.paypal_saved_payment_method_stacked_layout_spacing)
+            } else {
+                0
+            }
+        }
+        val brandName = if (showsBrand) null else context.getString(R.string.paypal_saved_payment_method_label)
+        addCardPromptView.bind(resolvedStyle, editEnabled, brandName) { onEditClick() }
     }
 
     /** Applies the style; the merchant's height is a minimum, so large text isn't clipped. */
@@ -149,7 +180,6 @@ internal class PayPalSavedPaymentMethodContentView @JvmOverloads constructor(
 
         val logoSize = resolvedStyle.logoWidthDp.dpToPx(resources)
         val labelGap = resolvedStyle.labelMarginStartDp.dpToPx(resources)
-        brandView.isVisible = resolvedStyle.showPayPalLogo || resolvedStyle.showPayPalLabel
         logoView.isVisible = resolvedStyle.showPayPalLogo
         logoView.updateLayoutParams {
             width = logoSize

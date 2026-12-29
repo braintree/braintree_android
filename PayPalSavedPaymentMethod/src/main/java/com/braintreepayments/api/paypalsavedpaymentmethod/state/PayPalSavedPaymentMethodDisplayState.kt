@@ -10,12 +10,10 @@ import java.net.UnknownHostException
 internal sealed interface PayPalSavedPaymentMethodDisplayState {
 
     /** Whether the buyer can change the funding instrument. */
-    val isEditable: Boolean
+    val isEditable: Boolean get() = false
 
     /** The funding instrument is being fetched. */
-    data object Loading : PayPalSavedPaymentMethodDisplayState {
-        override val isEditable = false
-    }
+    data object Loading : PayPalSavedPaymentMethodDisplayState
 
     /** A funding instrument to display. */
     data class Content(val paymentMethod: PayPalSavedPaymentMethod) : PayPalSavedPaymentMethodDisplayState {
@@ -28,26 +26,26 @@ internal sealed interface PayPalSavedPaymentMethodDisplayState {
         override val isEditable: Boolean
     ) : PayPalSavedPaymentMethodDisplayState
 
-    /** The fetch failed because the device is offline. Rendered the same as [Error] for now. */
-    data object NoNetwork : PayPalSavedPaymentMethodDisplayState {
-        override val isEditable = false
+    /** PayPal has nothing to charge, so the buyer is asked to add a card. */
+    data object AddCardRequired : PayPalSavedPaymentMethodDisplayState {
+        override val isEditable = true
     }
+
+    /** The fetch failed because the device is offline. Rendered the same as [Error] for now. */
+    data object NoNetwork : PayPalSavedPaymentMethodDisplayState
 
     /** The fetch failed or there's nothing to show, so only the PayPal logo is shown. */
-    data object Error : PayPalSavedPaymentMethodDisplayState {
-        override val isEditable = false
-    }
+    data object Error : PayPalSavedPaymentMethodDisplayState
 
     /** Nothing is rendered, for example when the view isn't in an activity that can launch PayPal. */
-    data object Hidden : PayPalSavedPaymentMethodDisplayState {
-        override val isEditable = false
-    }
+    data object Hidden : PayPalSavedPaymentMethodDisplayState
 }
 
-/** Maps a fetched summary to the first funding instrument, otherwise the buyer's email, otherwise an error. */
+/** Picks what to show, in order: the add card prompt, the first funding instrument, the buyer's email, an error. */
 internal fun PayPalSavedPaymentMethodSummary.toDisplayState(): PayPalSavedPaymentMethodDisplayState {
     val paymentMethod = paymentMethods.firstOrNull()
     return when {
+        isAddInstrumentRequired -> PayPalSavedPaymentMethodDisplayState.AddCardRequired
         paymentMethod != null -> PayPalSavedPaymentMethodDisplayState.Content(paymentMethod)
         payer != null -> PayPalSavedPaymentMethodDisplayState.NoFundingInstrument(payer.email, payer.isEditable)
         else -> PayPalSavedPaymentMethodDisplayState.Error

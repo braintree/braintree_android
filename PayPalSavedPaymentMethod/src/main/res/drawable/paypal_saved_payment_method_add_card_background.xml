@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/paypal_saved_payment_method_add_card_background" />
+    <corners android:radius="@dimen/paypal_saved_payment_method_funding_instrument_chip_corner_radius" />
+</shape>
