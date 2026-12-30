@@ -15,6 +15,7 @@ case $command_name in
     ./gradlew :Demo:ktlintCheck
     ./gradlew :SEPADirectDebit:ktlintCheck
     ./gradlew :SharedUtils:ktlintCheck
+    ./gradlew :PayPalMessaging:ktlintCheck
     ;;
   unit_tests)
     ./gradlew --continue clean testRelease
