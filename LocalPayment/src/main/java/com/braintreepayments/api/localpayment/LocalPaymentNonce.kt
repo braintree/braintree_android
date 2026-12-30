@@ -36,10 +36,9 @@ data class LocalPaymentNonce internal constructor(
     val email: String?,
     val payerId: String,
 ) : PaymentMethodNonce(
-    string = string,
-    isDefault = isDefault,
-) {
-
+        string = string,
+        isDefault = isDefault,
+    ) {
     companion object {
         private const val API_RESOURCE_KEY = "paypalAccounts"
 
@@ -78,11 +77,12 @@ data class LocalPaymentNonce internal constructor(
             var payerId: String? = null
             try {
                 val payerInfo = details.getJSONObject(PAYER_INFO_KEY)
-                val billingAddressJson = if (payerInfo.has(ACCOUNT_ADDRESS_KEY)) {
-                    payerInfo.optJSONObject(ACCOUNT_ADDRESS_KEY)
-                } else {
-                    payerInfo.optJSONObject(BILLING_ADDRESS_KEY)
-                }
+                val billingAddressJson =
+                    if (payerInfo.has(ACCOUNT_ADDRESS_KEY)) {
+                        payerInfo.optJSONObject(ACCOUNT_ADDRESS_KEY)
+                    } else {
+                        payerInfo.optJSONObject(BILLING_ADDRESS_KEY)
+                    }
 
                 val shippingAddressJson = payerInfo.optJSONObject(SHIPPING_ADDRESS_KEY)
 

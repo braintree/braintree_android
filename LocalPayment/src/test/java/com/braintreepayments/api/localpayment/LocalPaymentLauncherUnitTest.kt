@@ -40,14 +40,15 @@ class LocalPaymentLauncherUnitTest {
         every {
             browserSwitchClient.start(eq(activity), eq(options))
         } returns browserSwitchPendingRequest
-        val pendingRequest = sut.launch(
-            activity,
-            LocalPaymentAuthRequest.ReadyToLaunch(localPaymentAuthRequestParams)
-        )
+        val pendingRequest =
+            sut.launch(
+                activity,
+                LocalPaymentAuthRequest.ReadyToLaunch(localPaymentAuthRequestParams),
+            )
         assertTrue(pendingRequest is LocalPaymentPendingRequest.Started)
         assertSame(
             (browserSwitchPendingRequest as BrowserSwitchStartResult.Started).pendingRequest,
-            (pendingRequest as LocalPaymentPendingRequest.Started).pendingRequestString
+            (pendingRequest as LocalPaymentPendingRequest.Started).pendingRequestString,
         )
     }
 
@@ -58,10 +59,11 @@ class LocalPaymentLauncherUnitTest {
             browserSwitchClient.start(eq(activity), eq(options))
         } returns BrowserSwitchStartResult.Failure(exception)
 
-        val pendingRequest = sut.launch(
-            activity,
-            LocalPaymentAuthRequest.ReadyToLaunch(localPaymentAuthRequestParams)
-        )
+        val pendingRequest =
+            sut.launch(
+                activity,
+                LocalPaymentAuthRequest.ReadyToLaunch(localPaymentAuthRequestParams),
+            )
 
         assertTrue(pendingRequest is LocalPaymentPendingRequest.Failure)
         assertEquals(exception, (pendingRequest as LocalPaymentPendingRequest.Failure).error)
@@ -81,7 +83,7 @@ class LocalPaymentLauncherUnitTest {
         assertTrue(paymentAuthResult is LocalPaymentAuthResult.Success)
         assertSame(
             browserSwitchFinalResult,
-            (paymentAuthResult as LocalPaymentAuthResult.Success).browserSwitchSuccess
+            (paymentAuthResult as LocalPaymentAuthResult.Success).browserSwitchSuccess,
         )
     }
 

@@ -14,7 +14,6 @@ import kotlin.test.assertNull
 
 @ExtendWith(RobolectricExtension::class)
 class LocalPaymentNonceUnitTest {
-
     @Test
     @Throws(JSONException::class)
     fun `fromJSON parses LocalPaymentNonce correctly`() {
@@ -41,10 +40,11 @@ class LocalPaymentNonceUnitTest {
     fun `from JSON parses LocalPaymentNonce parcels it correctly`() {
         val response = LocalPaymentNonce.fromJSON(JSONObject(Fixtures.PAYMENT_METHODS_LOCAL_PAYMENT_RESPONSE))
 
-        val parcel = Parcel.obtain().apply {
-            response.writeToParcel(this, 0)
-            setDataPosition(0)
-        }
+        val parcel =
+            Parcel.obtain().apply {
+                response.writeToParcel(this, 0)
+                setDataPosition(0)
+            }
 
         val parceled = parcelableCreator<LocalPaymentNonce>().createFromParcel(parcel)
         assertNotNull(parceled)
@@ -66,9 +66,12 @@ class LocalPaymentNonceUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `fromJSON parses LocalPaymentNonce and defaults to empty strings for required fields`() {
-        val response = LocalPaymentNonce.fromJSON(JSONObject(
-            Fixtures.PAYMENT_METHODS_LOCAL_PAYMENT_MISSING_FIELDS_RESPONSE)
-        )
+        val response =
+            LocalPaymentNonce.fromJSON(
+                JSONObject(
+                    Fixtures.PAYMENT_METHODS_LOCAL_PAYMENT_MISSING_FIELDS_RESPONSE,
+                ),
+            )
 
         assertNotNull(response)
         assertEquals("141b7583-2922-1ce6-1f2e-f352b69115d6", response.string)

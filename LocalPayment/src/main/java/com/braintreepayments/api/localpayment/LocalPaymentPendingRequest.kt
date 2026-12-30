@@ -7,17 +7,20 @@ package com.braintreepayments.api.localpayment
  * [LocalPaymentLauncher.handleReturnToApp]
  */
 sealed class LocalPaymentPendingRequest {
-
     /**
      * A pending request was successfully started.
      *
      * @property pendingRequestString - This String should be stored and passed to
      * [LocalPaymentLauncher.handleReturnToApp].
      */
-    class Started(val pendingRequestString: String) : LocalPaymentPendingRequest()
+    class Started(
+        val pendingRequestString: String,
+    ) : LocalPaymentPendingRequest()
 
     /**
      * An error occurred launching the local payment browser flow. See [error] for details.
      */
-    class Failure internal constructor(val error: Exception) : LocalPaymentPendingRequest()
+    class Failure internal constructor(
+        val error: Exception,
+    ) : LocalPaymentPendingRequest()
 }
