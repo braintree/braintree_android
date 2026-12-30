@@ -38,15 +38,16 @@ class SEPADirectDebitLauncherUnitTest {
             BrowserSwitchStartResult.Started(pendingRequestString)
         every { browserSwitchClient.start(activity, options) } returns browserSwitchPendingRequest
 
-        val pendingRequest = sut.launch(
-            activity,
-            SEPADirectDebitPaymentAuthRequest.ReadyToLaunch(sepaResponse)
-        )
+        val pendingRequest =
+            sut.launch(
+                activity,
+                SEPADirectDebitPaymentAuthRequest.ReadyToLaunch(sepaResponse),
+            )
 
         assertTrue(pendingRequest is SEPADirectDebitPendingRequest.Started)
         assertSame(
             (browserSwitchPendingRequest as BrowserSwitchStartResult.Started).pendingRequest,
-            (pendingRequest as SEPADirectDebitPendingRequest.Started).pendingRequestString
+            (pendingRequest as SEPADirectDebitPendingRequest.Started).pendingRequestString,
         )
     }
 
@@ -57,15 +58,16 @@ class SEPADirectDebitLauncherUnitTest {
             BrowserSwitchStartResult.Failure(exception)
         every { browserSwitchClient.start(activity, options) } returns browserSwitchPendingRequest
 
-        val pendingRequest = sut.launch(
-            activity,
-            SEPADirectDebitPaymentAuthRequest.ReadyToLaunch(sepaResponse)
-        )
+        val pendingRequest =
+            sut.launch(
+                activity,
+                SEPADirectDebitPaymentAuthRequest.ReadyToLaunch(sepaResponse),
+            )
 
         assertTrue(pendingRequest is SEPADirectDebitPendingRequest.Failure)
         assertSame(
             exception,
-            (pendingRequest as SEPADirectDebitPendingRequest.Failure).error
+            (pendingRequest as SEPADirectDebitPendingRequest.Failure).error,
         )
     }
 
@@ -83,7 +85,7 @@ class SEPADirectDebitLauncherUnitTest {
         assertTrue(paymentAuthResult is SEPADirectDebitPaymentAuthResult.Success)
         assertSame(
             (paymentAuthResult as SEPADirectDebitPaymentAuthResult.Success).browserSwitchSuccess,
-            browserSwitchFinalResult
+            browserSwitchFinalResult,
         )
     }
 

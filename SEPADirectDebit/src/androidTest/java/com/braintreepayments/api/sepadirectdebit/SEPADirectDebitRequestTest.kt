@@ -9,7 +9,6 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class SEPADirectDebitRequestTest {
-
     @Test
     fun defaultValues_areCorrect() {
         val request = SEPADirectDebitRequest()
@@ -33,15 +32,16 @@ class SEPADirectDebitRequestTest {
         billingAddress.postalCode = "01069"
         billingAddress.countryCodeAlpha2 = "DE"
 
-        val request = SEPADirectDebitRequest(
-            accountHolderName = "John Doe",
-            iban = "DE89370400440532013000",
-            customerId = "customer-123",
-            mandateType = SEPADirectDebitMandateType.RECURRENT,
-            billingAddress = billingAddress,
-            merchantAccountId = "EUR-sepa-direct-debit",
-            locale = "en-US"
-        )
+        val request =
+            SEPADirectDebitRequest(
+                accountHolderName = "John Doe",
+                iban = "DE89370400440532013000",
+                customerId = "customer-123",
+                mandateType = SEPADirectDebitMandateType.RECURRENT,
+                billingAddress = billingAddress,
+                merchantAccountId = "EUR-sepa-direct-debit",
+                locale = "en-US",
+            )
 
         assertEquals("John Doe", request.accountHolderName)
         assertEquals("DE89370400440532013000", request.iban)

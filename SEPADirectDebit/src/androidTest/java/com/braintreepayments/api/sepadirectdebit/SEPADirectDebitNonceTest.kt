@@ -13,16 +13,16 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class SEPADirectDebitNonceTest {
-
     @Test
     fun parcels_withAllFieldsPopulated() {
-        val nonce = SEPADirectDebitNonce(
-            string = "fake-nonce-123",
-            isDefault = true,
-            ibanLastFour = "1234",
-            customerId = "customer-abc",
-            mandateType = SEPADirectDebitMandateType.RECURRENT
-        )
+        val nonce =
+            SEPADirectDebitNonce(
+                string = "fake-nonce-123",
+                isDefault = true,
+                ibanLastFour = "1234",
+                customerId = "customer-abc",
+                mandateType = SEPADirectDebitMandateType.RECURRENT,
+            )
 
         val parcel = Parcel.obtain()
         nonce.writeToParcel(parcel, 0)
@@ -40,13 +40,14 @@ class SEPADirectDebitNonceTest {
 
     @Test
     fun parcels_withNullOptionalFields() {
-        val nonce = SEPADirectDebitNonce(
-            string = "fake-nonce-456",
-            isDefault = false,
-            ibanLastFour = null,
-            customerId = null,
-            mandateType = null
-        )
+        val nonce =
+            SEPADirectDebitNonce(
+                string = "fake-nonce-456",
+                isDefault = false,
+                ibanLastFour = null,
+                customerId = null,
+                mandateType = null,
+            )
 
         val parcel = Parcel.obtain()
         nonce.writeToParcel(parcel, 0)
@@ -76,11 +77,14 @@ class SEPADirectDebitNonceTest {
 
     @Test
     fun fromJSON_withMissingDetails_hasNullOptionalFields() {
-        val json = JSONObject("""
+        val json =
+            JSONObject(
+                """
             {
                 "nonce": "test-nonce-789"
             }
-        """)
+        """,
+            )
         val nonce = SEPADirectDebitNonce.fromJSON(json)
 
         assertEquals("test-nonce-789", nonce.string)

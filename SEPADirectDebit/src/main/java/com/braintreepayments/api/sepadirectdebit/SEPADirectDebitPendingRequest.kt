@@ -7,17 +7,20 @@ package com.braintreepayments.api.sepadirectdebit
  * [SEPADirectDebitLauncher.handleReturnToApp]
  */
 sealed class SEPADirectDebitPendingRequest {
-
     /**
      * A pending request was successfully started.
      *
      * @property pendingRequestString - This String should be stored and passed to
      * [SEPADirectDebitLauncher.handleReturnToApp].
      */
-    class Started(val pendingRequestString: String) : SEPADirectDebitPendingRequest()
+    class Started(
+        val pendingRequestString: String,
+    ) : SEPADirectDebitPendingRequest()
 
     /**
      * An error occurred launching the SEPA Direct Debit browser flow. See [error] for details.
      */
-    class Failure internal constructor(val error: Exception) : SEPADirectDebitPendingRequest()
+    class Failure internal constructor(
+        val error: Exception,
+    ) : SEPADirectDebitPendingRequest()
 }

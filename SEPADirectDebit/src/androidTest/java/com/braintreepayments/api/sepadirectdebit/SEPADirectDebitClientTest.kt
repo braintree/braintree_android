@@ -24,7 +24,6 @@ import java.util.concurrent.CountDownLatch
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class SEPADirectDebitClientTest {
-
     private lateinit var context: Context
 
     companion object {
@@ -58,7 +57,7 @@ class SEPADirectDebitClientTest {
         val authResult = requireNotNull(result)
         assertTrue(
             "Expected ReadyToLaunch but got ${authResult::class.simpleName}",
-            authResult is SEPADirectDebitPaymentAuthRequest.ReadyToLaunch
+            authResult is SEPADirectDebitPaymentAuthRequest.ReadyToLaunch,
         )
 
         val readyToLaunch = authResult as SEPADirectDebitPaymentAuthRequest.ReadyToLaunch
@@ -95,22 +94,23 @@ class SEPADirectDebitClientTest {
         val createResult = requireNotNull(authRequest)
         assertTrue(
             "Expected ReadyToLaunch but got ${createResult::class.simpleName}",
-            createResult is SEPADirectDebitPaymentAuthRequest.ReadyToLaunch
+            createResult is SEPADirectDebitPaymentAuthRequest.ReadyToLaunch,
         )
         val readyToLaunch = createResult as SEPADirectDebitPaymentAuthRequest.ReadyToLaunch
         val options = readyToLaunch.requestParams.browserSwitchOptions
         val metadata = requireNotNull(options.metadata)
 
-        val paymentAuthResult = simulateBrowserSwitchReturn(
-            returnUrlScheme = returnUrlScheme,
-            approvalUrl = options.url.toString(),
-            metadata = metadata,
-            returnPath = "sepa/success?success=true"
-        )
+        val paymentAuthResult =
+            simulateBrowserSwitchReturn(
+                returnUrlScheme = returnUrlScheme,
+                approvalUrl = options.url.toString(),
+                metadata = metadata,
+                returnPath = "sepa/success?success=true",
+            )
 
         assertTrue(
             "Expected Success but got ${paymentAuthResult::class.simpleName}",
-            paymentAuthResult is SEPADirectDebitPaymentAuthResult.Success
+            paymentAuthResult is SEPADirectDebitPaymentAuthResult.Success,
         )
 
         val tokenizeLatch = CountDownLatch(1)
@@ -124,7 +124,7 @@ class SEPADirectDebitClientTest {
         val tokenResult = requireNotNull(tokenizeResult)
         assertTrue(
             "Expected Success but got ${tokenResult::class.simpleName}",
-            tokenResult is SEPADirectDebitResult.Success
+            tokenResult is SEPADirectDebitResult.Success,
         )
         val success = tokenResult as SEPADirectDebitResult.Success
         assertNotNull(success.nonce)
@@ -152,18 +152,19 @@ class SEPADirectDebitClientTest {
         val createResult = requireNotNull(authRequest)
         assertTrue(
             "Expected ReadyToLaunch but got ${createResult::class.simpleName}",
-            createResult is SEPADirectDebitPaymentAuthRequest.ReadyToLaunch
+            createResult is SEPADirectDebitPaymentAuthRequest.ReadyToLaunch,
         )
         val readyToLaunch = createResult as SEPADirectDebitPaymentAuthRequest.ReadyToLaunch
         val options = readyToLaunch.requestParams.browserSwitchOptions
         val metadata = requireNotNull(options.metadata)
 
-        val paymentAuthResult = simulateBrowserSwitchReturn(
-            returnUrlScheme = returnUrlScheme,
-            approvalUrl = options.url.toString(),
-            metadata = metadata,
-            returnPath = "sepa/cancel"
-        )
+        val paymentAuthResult =
+            simulateBrowserSwitchReturn(
+                returnUrlScheme = returnUrlScheme,
+                approvalUrl = options.url.toString(),
+                metadata = metadata,
+                returnPath = "sepa/cancel",
+            )
 
         assertTrue(paymentAuthResult is SEPADirectDebitPaymentAuthResult.Success)
 
@@ -178,7 +179,7 @@ class SEPADirectDebitClientTest {
         val cancelResult = requireNotNull(tokenizeResult)
         assertTrue(
             "Expected Cancel but got ${cancelResult::class.simpleName}",
-            cancelResult is SEPADirectDebitResult.Cancel
+            cancelResult is SEPADirectDebitResult.Cancel,
         )
     }
 
@@ -187,13 +188,14 @@ class SEPADirectDebitClientTest {
     fun createPaymentAuthRequest_withMissingIban_returnsFailure() {
         val sut = SEPADirectDebitClient(context, SANDBOX_TOKENIZATION_KEY, null)
 
-        val request = SEPADirectDebitRequest(
-            accountHolderName = "John Doe",
-            iban = null,
-            customerId = "a-customer-id",
-            mandateType = SEPADirectDebitMandateType.ONE_OFF,
-            merchantAccountId = "EUR-sepa-direct-debit"
-        )
+        val request =
+            SEPADirectDebitRequest(
+                accountHolderName = "John Doe",
+                iban = null,
+                customerId = "a-customer-id",
+                mandateType = SEPADirectDebitMandateType.ONE_OFF,
+                merchantAccountId = "EUR-sepa-direct-debit",
+            )
 
         val latch = CountDownLatch(1)
         var result: SEPADirectDebitPaymentAuthRequest? = null
@@ -207,7 +209,7 @@ class SEPADirectDebitClientTest {
         val failureResult = requireNotNull(result)
         assertTrue(
             "Expected Failure but got ${failureResult::class.simpleName}",
-            failureResult is SEPADirectDebitPaymentAuthRequest.Failure
+            failureResult is SEPADirectDebitPaymentAuthRequest.Failure,
         )
     }
 
@@ -216,13 +218,14 @@ class SEPADirectDebitClientTest {
     fun createPaymentAuthRequest_withMissingAccountHolderName_returnsFailure() {
         val sut = SEPADirectDebitClient(context, SANDBOX_TOKENIZATION_KEY, null)
 
-        val request = SEPADirectDebitRequest(
-            accountHolderName = null,
-            iban = SANDBOX_IBAN,
-            customerId = "a-customer-id",
-            mandateType = SEPADirectDebitMandateType.ONE_OFF,
-            merchantAccountId = "EUR-sepa-direct-debit"
-        )
+        val request =
+            SEPADirectDebitRequest(
+                accountHolderName = null,
+                iban = SANDBOX_IBAN,
+                customerId = "a-customer-id",
+                mandateType = SEPADirectDebitMandateType.ONE_OFF,
+                merchantAccountId = "EUR-sepa-direct-debit",
+            )
 
         val latch = CountDownLatch(1)
         var result: SEPADirectDebitPaymentAuthRequest? = null
@@ -236,7 +239,7 @@ class SEPADirectDebitClientTest {
         val failureResult = requireNotNull(result)
         assertTrue(
             "Expected Failure but got ${failureResult::class.simpleName}",
-            failureResult is SEPADirectDebitPaymentAuthRequest.Failure
+            failureResult is SEPADirectDebitPaymentAuthRequest.Failure,
         )
     }
 
@@ -245,13 +248,14 @@ class SEPADirectDebitClientTest {
     fun createPaymentAuthRequest_withMissingCustomerId_returnsFailure() {
         val sut = SEPADirectDebitClient(context, SANDBOX_TOKENIZATION_KEY, null)
 
-        val request = SEPADirectDebitRequest(
-            accountHolderName = "John Doe",
-            iban = SANDBOX_IBAN,
-            customerId = null,
-            mandateType = SEPADirectDebitMandateType.ONE_OFF,
-            merchantAccountId = "EUR-sepa-direct-debit"
-        )
+        val request =
+            SEPADirectDebitRequest(
+                accountHolderName = "John Doe",
+                iban = SANDBOX_IBAN,
+                customerId = null,
+                mandateType = SEPADirectDebitMandateType.ONE_OFF,
+                merchantAccountId = "EUR-sepa-direct-debit",
+            )
 
         val latch = CountDownLatch(1)
         var result: SEPADirectDebitPaymentAuthRequest? = null
@@ -265,7 +269,7 @@ class SEPADirectDebitClientTest {
         val failureResult = requireNotNull(result)
         assertTrue(
             "Expected Failure but got ${failureResult::class.simpleName}",
-            failureResult is SEPADirectDebitPaymentAuthRequest.Failure
+            failureResult is SEPADirectDebitPaymentAuthRequest.Failure,
         )
     }
 
@@ -274,14 +278,15 @@ class SEPADirectDebitClientTest {
     fun createPaymentAuthRequest_withMissingBillingAddress_returnsFailure() {
         val sut = SEPADirectDebitClient(context, SANDBOX_TOKENIZATION_KEY, null)
 
-        val request = SEPADirectDebitRequest(
-            accountHolderName = "John Doe",
-            iban = SANDBOX_IBAN,
-            customerId = UUID.randomUUID().toString().substring(0, 20),
-            mandateType = SEPADirectDebitMandateType.ONE_OFF,
-            billingAddress = null,
-            merchantAccountId = "EUR-sepa-direct-debit"
-        )
+        val request =
+            SEPADirectDebitRequest(
+                accountHolderName = "John Doe",
+                iban = SANDBOX_IBAN,
+                customerId = UUID.randomUUID().toString().substring(0, 20),
+                mandateType = SEPADirectDebitMandateType.ONE_OFF,
+                billingAddress = null,
+                merchantAccountId = "EUR-sepa-direct-debit",
+            )
 
         val latch = CountDownLatch(1)
         var result: SEPADirectDebitPaymentAuthRequest? = null
@@ -295,7 +300,7 @@ class SEPADirectDebitClientTest {
         val failureResult = requireNotNull(result)
         assertTrue(
             "Expected Failure but got ${failureResult::class.simpleName}",
-            failureResult is SEPADirectDebitPaymentAuthRequest.Failure
+            failureResult is SEPADirectDebitPaymentAuthRequest.Failure,
         )
     }
 
@@ -317,7 +322,7 @@ class SEPADirectDebitClientTest {
         val failureResult = requireNotNull(result)
         assertTrue(
             "Expected Failure but got ${failureResult::class.simpleName}",
-            failureResult is SEPADirectDebitPaymentAuthRequest.Failure
+            failureResult is SEPADirectDebitPaymentAuthRequest.Failure,
         )
     }
 
@@ -339,7 +344,7 @@ class SEPADirectDebitClientTest {
         val failureResult = requireNotNull(result)
         assertTrue(
             "Expected Failure but got ${failureResult::class.simpleName}",
-            failureResult is SEPADirectDebitPaymentAuthRequest.Failure
+            failureResult is SEPADirectDebitPaymentAuthRequest.Failure,
         )
     }
 
@@ -365,7 +370,7 @@ class SEPADirectDebitClientTest {
         val failureResult = requireNotNull(result)
         assertTrue(
             "Expected Failure but got ${failureResult::class.simpleName}",
-            failureResult is SEPADirectDebitPaymentAuthRequest.Failure
+            failureResult is SEPADirectDebitPaymentAuthRequest.Failure,
         )
     }
 
@@ -394,22 +399,25 @@ class SEPADirectDebitClientTest {
         returnUrlScheme: String,
         approvalUrl: String,
         metadata: JSONObject,
-        returnPath: String
+        returnPath: String,
     ): SEPADirectDebitPaymentAuthResult {
-        val pendingRequestJson = JSONObject()
-            .put("requestCode", BraintreeRequestCodes.SEPA_DEBIT.code)
-            .put("url", approvalUrl)
-            .put("returnUrlScheme", returnUrlScheme)
-            .put("metadata", metadata)
+        val pendingRequestJson =
+            JSONObject()
+                .put("requestCode", BraintreeRequestCodes.SEPA_DEBIT.code)
+                .put("url", approvalUrl)
+                .put("returnUrlScheme", returnUrlScheme)
+                .put("metadata", metadata)
 
-        val pendingRequestString = Base64.encodeToString(
-            pendingRequestJson.toString().toByteArray(Charsets.UTF_8),
-            Base64.DEFAULT
-        )
+        val pendingRequestString =
+            Base64.encodeToString(
+                pendingRequestJson.toString().toByteArray(Charsets.UTF_8),
+                Base64.DEFAULT,
+            )
 
-        val intent = Intent().apply {
-            data = Uri.parse("$returnUrlScheme://$returnPath")
-        }
+        val intent =
+            Intent().apply {
+                data = Uri.parse("$returnUrlScheme://$returnPath")
+            }
 
         val launcher = SEPADirectDebitLauncher()
         val pendingRequest = SEPADirectDebitPendingRequest.Started(pendingRequestString)
@@ -417,7 +425,7 @@ class SEPADirectDebitClientTest {
     }
 
     private fun buildValidSandboxRequest(
-        mandateType: SEPADirectDebitMandateType = SEPADirectDebitMandateType.ONE_OFF
+        mandateType: SEPADirectDebitMandateType = SEPADirectDebitMandateType.ONE_OFF,
     ): SEPADirectDebitRequest {
         val billingAddress = PostalAddress()
         billingAddress.streetAddress = "Kantstraße 70"
@@ -434,7 +442,7 @@ class SEPADirectDebitClientTest {
             mandateType = mandateType,
             billingAddress = billingAddress,
             merchantAccountId = "EUR-sepa-direct-debit",
-            locale = "en-US"
+            locale = "en-US",
         )
     }
 }

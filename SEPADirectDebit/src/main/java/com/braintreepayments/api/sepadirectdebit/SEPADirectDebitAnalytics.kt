@@ -1,7 +1,6 @@
 package com.braintreepayments.api.sepadirectdebit
 
 internal object SEPADirectDebitAnalytics {
-
     // Conversion Events
     const val TOKENIZE_STARTED = "sepa:tokenize:started"
     const val TOKENIZE_SUCCEEDED = "sepa:tokenize:succeeded"
