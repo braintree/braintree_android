@@ -7,7 +7,6 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalBetaApi::class)
 class PayPalMessagingTextAlignmentUnitTest {
-
     @Test
     fun `test left text alignment returns raw value left align`() {
         assertEquals(PayPalMessageAlignment.LEFT, PayPalMessagingTextAlignment.LEFT.internalValue)

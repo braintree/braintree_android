@@ -8,7 +8,6 @@ import com.braintreepayments.api.core.ExperimentalBetaApi
  */
 @ExperimentalBetaApi
 interface PayPalMessagingListener {
-
     /**
      * Called when the user has clicked the [PayPalMessagingView].
      */

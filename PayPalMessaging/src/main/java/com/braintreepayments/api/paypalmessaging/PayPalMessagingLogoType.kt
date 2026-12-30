@@ -27,13 +27,16 @@ enum class PayPalMessagingLogoType {
     /**
      * "PayPal" as bold text inline with the message
      */
-    NONE;
+    NONE,
+
+    ;
 
     internal val internalValue: PayPalMessageLogoType
-        get() = when (this) {
-            PRIMARY -> PayPalMessageLogoType.PRIMARY
-            ALTERNATIVE -> PayPalMessageLogoType.ALTERNATIVE
-            INLINE -> PayPalMessageLogoType.INLINE
-            NONE -> PayPalMessageLogoType.NONE
-        }
+        get() =
+            when (this) {
+                PRIMARY -> PayPalMessageLogoType.PRIMARY
+                ALTERNATIVE -> PayPalMessageLogoType.ALTERNATIVE
+                INLINE -> PayPalMessageLogoType.INLINE
+                NONE -> PayPalMessageLogoType.NONE
+            }
 }

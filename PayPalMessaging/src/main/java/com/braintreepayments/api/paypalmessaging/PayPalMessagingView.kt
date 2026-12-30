@@ -30,9 +30,8 @@ class PayPalMessagingView internal constructor(
     private val braintreeClient: BraintreeClient,
     context: Context,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Main,
-    private val coroutineScope: CoroutineScope = CoroutineScope(dispatcher)
+    private val coroutineScope: CoroutineScope = CoroutineScope(dispatcher),
 ) : FrameLayout(context) {
-
     /**
      * @param context: an Android context
      * @param authorization: a Tokenization Key or Client Token used to authenticate
@@ -48,9 +47,9 @@ class PayPalMessagingView internal constructor(
      *
      * @param listener a {@link PayPalMessagingListener}
      */
-     fun setListener(listener: PayPalMessagingListener) {
+    fun setListener(listener: PayPalMessagingListener) {
         this.listener = listener
-     }
+    }
 
     /**
      * Creates a view to be displayed to promote offers such as Pay Later and PayPal Credit to customers.
@@ -60,7 +59,7 @@ class PayPalMessagingView internal constructor(
     fun start(request: PayPalMessagingRequest = PayPalMessagingRequest()) {
         PayPalMessageConfig.setGlobalAnalytics(
             integrationName = "BT_SDK",
-            integrationVersion = BuildConfig.VERSION_NAME
+            integrationVersion = BuildConfig.VERSION_NAME,
         )
 
         braintreeClient.sendAnalyticsEvent(PayPalMessagingAnalytics.STARTED)
@@ -75,22 +74,23 @@ class PayPalMessagingView internal constructor(
             val configuration = braintreeClient.getConfiguration()
             val clientId = configuration.payPalClientId
             if (clientId == null) {
-                val clientIdError = BraintreeException(
-                    "Could not find PayPal client ID in Braintree configuration."
-                )
+                val clientIdError =
+                    BraintreeException(
+                        "Could not find PayPal client ID in Braintree configuration.",
+                    )
                 notifyFailure(error = clientIdError)
             } else {
-
                 val messageConfig = constructPayPalMessageViewConfig(clientId, configuration, request)
 
                 if (messageView != null) {
                     messageView?.setConfig(messageConfig)
                 } else {
                     val payPalMessageView = PayPalMessageView(context = context, config = messageConfig)
-                    payPalMessageView.layoutParams = ViewGroup.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.MATCH_PARENT
-                    )
+                    payPalMessageView.layoutParams =
+                        ViewGroup.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                        )
 
                     addView(payPalMessageView)
                     messageView = payPalMessageView
@@ -105,54 +105,59 @@ class PayPalMessagingView internal constructor(
     private fun constructPayPalMessageViewConfig(
         clientId: String,
         configuration: Configuration,
-        request: PayPalMessagingRequest
+        request: PayPalMessagingRequest,
     ): PayPalMessageConfig {
-        val environment = if (configuration.environment == "production") {
-            PayPalEnvironment.LIVE
-        } else {
-            PayPalEnvironment.SANDBOX
-        }
-        val messageData = PayPalMessageData(
-            clientID = clientId,
-            amount = request.amount,
-            buyerCountry = request.buyerCountry,
-            offerType = request.offerType?.internalValue,
-            pageType = request.pageType?.internalValue,
-            environment = environment
-        )
-
-        val messageStyle = PayPalMessageStyle(
-            color = request.color.internalValue,
-            logoType = request.logoType.internalValue,
-            textAlignment = request.textAlignment.internalValue
-        )
-
-        val viewStateCallbacks = PayPalMessageViewStateCallbacks(
-            onLoading = {
-                listener?.onPayPalMessagingLoading()
-            },
-            onError = { error ->
-                notifyFailure(error)
-            },
-            onSuccess = {
-                notifySuccess()
+        val environment =
+            if (configuration.environment == "production") {
+                PayPalEnvironment.LIVE
+            } else {
+                PayPalEnvironment.SANDBOX
             }
-        )
+        val messageData =
+            PayPalMessageData(
+                clientID = clientId,
+                amount = request.amount,
+                buyerCountry = request.buyerCountry,
+                offerType = request.offerType?.internalValue,
+                pageType = request.pageType?.internalValue,
+                environment = environment,
+            )
 
-        val eventsCallbacks = PayPalMessageEventsCallbacks(
-            onClick = {
-                listener?.onPayPalMessagingClick()
-            },
-            onApply = {
-                listener?.onPayPalMessagingApply()
-            }
-        )
+        val messageStyle =
+            PayPalMessageStyle(
+                color = request.color.internalValue,
+                logoType = request.logoType.internalValue,
+                textAlignment = request.textAlignment.internalValue,
+            )
+
+        val viewStateCallbacks =
+            PayPalMessageViewStateCallbacks(
+                onLoading = {
+                    listener?.onPayPalMessagingLoading()
+                },
+                onError = { error ->
+                    notifyFailure(error)
+                },
+                onSuccess = {
+                    notifySuccess()
+                },
+            )
+
+        val eventsCallbacks =
+            PayPalMessageEventsCallbacks(
+                onClick = {
+                    listener?.onPayPalMessagingClick()
+                },
+                onApply = {
+                    listener?.onPayPalMessagingApply()
+                },
+            )
 
         return PayPalMessageConfig(
             data = messageData,
             style = messageStyle,
             viewStateCallbacks = viewStateCallbacks,
-            eventsCallbacks = eventsCallbacks
+            eventsCallbacks = eventsCallbacks,
         )
     }
 

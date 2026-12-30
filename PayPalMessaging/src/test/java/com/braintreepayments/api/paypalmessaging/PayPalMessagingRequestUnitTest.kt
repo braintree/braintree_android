@@ -7,7 +7,6 @@ import kotlin.test.assertNull
 
 @OptIn(ExperimentalBetaApi::class)
 class PayPalMessagingRequestUnitTest {
-
     @Test
     fun `test PayPalMessagingRequest with empty init sets all values to default`() {
         val request = PayPalMessagingRequest()
@@ -23,15 +22,16 @@ class PayPalMessagingRequestUnitTest {
 
     @Test
     fun `test PayPalMessagingRequest with all values initialized sets all values`() {
-        val request = PayPalMessagingRequest(
-            amount = 6.66,
-            pageType = PayPalMessagingPageType.HOME,
-            offerType = PayPalMessagingOfferType.PAYPAL_CREDIT_NO_INTEREST,
-            buyerCountry = "US",
-            logoType = PayPalMessagingLogoType.ALTERNATIVE,
-            textAlignment = PayPalMessagingTextAlignment.LEFT,
-            color = PayPalMessagingColor.WHITE
-        )
+        val request =
+            PayPalMessagingRequest(
+                amount = 6.66,
+                pageType = PayPalMessagingPageType.HOME,
+                offerType = PayPalMessagingOfferType.PAYPAL_CREDIT_NO_INTEREST,
+                buyerCountry = "US",
+                logoType = PayPalMessagingLogoType.ALTERNATIVE,
+                textAlignment = PayPalMessagingTextAlignment.LEFT,
+                color = PayPalMessagingColor.WHITE,
+            )
 
         assertEquals(6.66, request.amount)
         assertEquals(PayPalMessagingPageType.HOME, request.pageType)

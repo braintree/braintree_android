@@ -7,7 +7,6 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalBetaApi::class)
 class PayPalMessagingPageTypeUnitTest {
-
     @Test
     fun `test home placement returns message type value home`() {
         assertEquals(PayPalMessagePageType.HOME, PayPalMessagingPageType.HOME.internalValue)

@@ -25,5 +25,5 @@ data class PayPalMessagingRequest(
     var buyerCountry: String? = null,
     var logoType: PayPalMessagingLogoType = PayPalMessagingLogoType.INLINE,
     var textAlignment: PayPalMessagingTextAlignment = PayPalMessagingTextAlignment.RIGHT,
-    var color: PayPalMessagingColor = PayPalMessagingColor.BLACK
+    var color: PayPalMessagingColor = PayPalMessagingColor.BLACK,
 )

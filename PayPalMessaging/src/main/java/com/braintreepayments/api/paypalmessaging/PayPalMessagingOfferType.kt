@@ -9,7 +9,6 @@ import com.paypal.messages.config.PayPalMessageOfferType
  */
 @ExperimentalBetaApi
 enum class PayPalMessagingOfferType {
-
     /**
      * Pay Later short term installment
      */
@@ -28,13 +27,16 @@ enum class PayPalMessagingOfferType {
     /**
      * PayPal Credit No Interest
      */
-    PAYPAL_CREDIT_NO_INTEREST;
+    PAYPAL_CREDIT_NO_INTEREST,
+
+    ;
 
     internal val internalValue: PayPalMessageOfferType
-        get() = when (this) {
-            PAY_LATER_SHORT_TERM -> PayPalMessageOfferType.PAY_LATER_SHORT_TERM
-            PAY_LATER_LONG_TERM -> PayPalMessageOfferType.PAY_LATER_LONG_TERM
-            PAY_LATER_PAY_IN_ONE -> PayPalMessageOfferType.PAY_LATER_PAY_IN_1
-            PAYPAL_CREDIT_NO_INTEREST -> PayPalMessageOfferType.PAYPAL_CREDIT_NO_INTEREST
-        }
+        get() =
+            when (this) {
+                PAY_LATER_SHORT_TERM -> PayPalMessageOfferType.PAY_LATER_SHORT_TERM
+                PAY_LATER_LONG_TERM -> PayPalMessageOfferType.PAY_LATER_LONG_TERM
+                PAY_LATER_PAY_IN_ONE -> PayPalMessageOfferType.PAY_LATER_PAY_IN_1
+                PAYPAL_CREDIT_NO_INTEREST -> PayPalMessageOfferType.PAYPAL_CREDIT_NO_INTEREST
+            }
 }
