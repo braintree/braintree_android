@@ -12,7 +12,6 @@ import java.util.concurrent.TimeUnit
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class ThreadSchedulerTest {
-
     private lateinit var sut: ThreadScheduler
 
     @Before

@@ -19,13 +19,14 @@ import java.util.concurrent.TimeUnit
  */
 internal class OkHttpSynchronousHttpClient(
     private val socketFactory: TLSSocketFactory = TLSSocketFactory(),
-    private val okHttpClient: OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-        .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-        .sslSocketFactory(socketFactory, socketFactory.trustManager)
-        .build(),
+    private val okHttpClient: OkHttpClient =
+        OkHttpClient
+            .Builder()
+            .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .sslSocketFactory(socketFactory, socketFactory.trustManager)
+            .build(),
 ) {
-
     /**
      * Executes a synchronous HTTP request using OkHttp.
      *
@@ -47,7 +48,7 @@ internal class OkHttpSynchronousHttpClient(
             val endTime = System.currentTimeMillis()
             return HttpResponse(
                 body = responseBody,
-                timing = HttpResponseTiming(startTime, endTime)
+                timing = HttpResponseTiming(startTime, endTime),
             )
         }
     }
@@ -67,12 +68,15 @@ internal class OkHttpSynchronousHttpClient(
             headersBuilder.add(header.key, header.value)
         }
 
-        val (method, requestBody) = when (method) {
-            is Method.Get -> method.stringValue to null
-            is Method.Post -> method.stringValue to method.body.toRequestBody("application/json".toMediaTypeOrNull())
-        }
+        val (method, requestBody) =
+            when (method) {
+                is Method.Get -> method.stringValue to null
+                is Method.Post ->
+                    method.stringValue to method.body.toRequestBody("application/json".toMediaTypeOrNull())
+            }
 
-        return Request.Builder()
+        return Request
+            .Builder()
             .url(url)
             .method(method, requestBody)
             .headers(headersBuilder.build())

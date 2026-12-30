@@ -15,7 +15,6 @@ import java.nio.charset.StandardCharsets
  * in 'braintree-mobile-certificate-generation' and re-run the certificate generation script.
  */
 internal object TLSCertificatePinning {
-
     private const val CERTIFICATES = """-----BEGIN CERTIFICATE-----
 MIIDQTCCAimgAwIBAgITBmyfz5m/jAo54vB4ikPmljZbyjANBgkqhkiG9w0BAQsF
 ADA5MQswCQYDVQQGEwJVUzEPMA0GA1UEChMGQW1hem9uMRkwFwYDVQQDExBBbWF6

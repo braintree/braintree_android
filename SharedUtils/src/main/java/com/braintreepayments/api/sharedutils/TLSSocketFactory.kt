@@ -25,12 +25,12 @@ class TLSSocketFactory(
     certificateStream: InputStream = TLSCertificatePinning.createCertificateInputStream(),
     keyStore: KeyStore = KeyStore.getInstance(KeyStore.getDefaultType()),
     certificateFactory: CertificateFactory = CertificateFactory.getInstance("X.509"),
-    trustManagerFactory: TrustManagerFactory = TrustManagerFactory.getInstance(
-        TrustManagerFactory.getDefaultAlgorithm()
-    ),
-    sslContext: SSLContext = SSLContext.getInstance("TLS")
+    trustManagerFactory: TrustManagerFactory =
+        TrustManagerFactory.getInstance(
+            TrustManagerFactory.getDefaultAlgorithm(),
+        ),
+    sslContext: SSLContext = SSLContext.getInstance("TLS"),
 ) : SSLSocketFactory() {
-
     val trustManager: X509TrustManager
 
     private val internalSSLSocketFactory: SSLSocketFactory
@@ -66,57 +66,51 @@ class TLSSocketFactory(
         }
     }
 
-    override fun getDefaultCipherSuites(): Array<String> {
-        return internalSSLSocketFactory.defaultCipherSuites
-    }
+    override fun getDefaultCipherSuites(): Array<String> = internalSSLSocketFactory.defaultCipherSuites
 
-    override fun getSupportedCipherSuites(): Array<String> {
-        return internalSSLSocketFactory.supportedCipherSuites
-    }
+    override fun getSupportedCipherSuites(): Array<String> = internalSSLSocketFactory.supportedCipherSuites
 
     @Throws(IOException::class)
     override fun createSocket(
         s: Socket,
         host: String,
         port: Int,
-        autoClose: Boolean
-    ): Socket {
-        return enableTLSOnSocket(internalSSLSocketFactory.createSocket(s, host, port, autoClose))
-    }
+        autoClose: Boolean,
+    ): Socket = enableTLSOnSocket(internalSSLSocketFactory.createSocket(s, host, port, autoClose))
 
     @Throws(IOException::class)
-    override fun createSocket(host: String, port: Int): Socket {
-        return enableTLSOnSocket(internalSSLSocketFactory.createSocket(host, port))
-    }
+    override fun createSocket(
+        host: String,
+        port: Int,
+    ): Socket = enableTLSOnSocket(internalSSLSocketFactory.createSocket(host, port))
 
     @Throws(IOException::class)
     override fun createSocket(
         host: String,
         port: Int,
         localHost: InetAddress,
-        localPort: Int
-    ): Socket {
-        return enableTLSOnSocket(
-            internalSSLSocketFactory.createSocket(host, port, localHost, localPort)
+        localPort: Int,
+    ): Socket =
+        enableTLSOnSocket(
+            internalSSLSocketFactory.createSocket(host, port, localHost, localPort),
         )
-    }
 
     @Throws(IOException::class)
-    override fun createSocket(host: InetAddress, port: Int): Socket {
-        return enableTLSOnSocket(internalSSLSocketFactory.createSocket(host, port))
-    }
+    override fun createSocket(
+        host: InetAddress,
+        port: Int,
+    ): Socket = enableTLSOnSocket(internalSSLSocketFactory.createSocket(host, port))
 
     @Throws(IOException::class)
     override fun createSocket(
         address: InetAddress,
         port: Int,
         localAddress: InetAddress,
-        localPort: Int
-    ): Socket {
-        return enableTLSOnSocket(
-            internalSSLSocketFactory.createSocket(address, port, localAddress, localPort)
+        localPort: Int,
+    ): Socket =
+        enableTLSOnSocket(
+            internalSSLSocketFactory.createSocket(address, port, localAddress, localPort),
         )
-    }
 
     private fun enableTLSOnSocket(socket: Socket): Socket {
         if (socket is SSLSocket) {

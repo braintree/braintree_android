@@ -19,24 +19,29 @@ import org.junit.runner.RunWith
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4ClassRunner::class)
 class HttpClientTest {
-
     private lateinit var mockWebServer: MockWebServer
     private lateinit var localhostCertificate: HeldCertificate
     private lateinit var clientCertificates: HandshakeCertificates
 
     @Before
     fun setUp() {
-        localhostCertificate = HeldCertificate.Builder()
-            .addSubjectAlternativeName("localhost")
-            .build()
+        localhostCertificate =
+            HeldCertificate
+                .Builder()
+                .addSubjectAlternativeName("localhost")
+                .build()
 
-        val serverCertificates = HandshakeCertificates.Builder()
-            .heldCertificate(localhostCertificate)
-            .build()
+        val serverCertificates =
+            HandshakeCertificates
+                .Builder()
+                .heldCertificate(localhostCertificate)
+                .build()
 
-        clientCertificates = HandshakeCertificates.Builder()
-            .addTrustedCertificate(localhostCertificate.certificate)
-            .build()
+        clientCertificates =
+            HandshakeCertificates
+                .Builder()
+                .addTrustedCertificate(localhostCertificate.certificate)
+                .build()
 
         mockWebServer = MockWebServer()
         mockWebServer.useHttps(serverCertificates.sslSocketFactory(), false)
@@ -49,40 +54,42 @@ class HttpClientTest {
     }
 
     @Test
-    fun sendRequest_dispatchesNetworkCallOffCallingThread() = runTest {
-        var networkThreadName = ""
-        val callingThreadName = Thread.currentThread().name
+    fun sendRequest_dispatchesNetworkCallOffCallingThread() =
+        runTest {
+            var networkThreadName = ""
+            val callingThreadName = Thread.currentThread().name
 
-        val okHttpClient = OkHttpClient.Builder()
-            .sslSocketFactory(
-                clientCertificates.sslSocketFactory(),
-                clientCertificates.trustManager
+            val okHttpClient =
+                OkHttpClient
+                    .Builder()
+                    .sslSocketFactory(
+                        clientCertificates.sslSocketFactory(),
+                        clientCertificates.trustManager,
+                    ).addInterceptor { chain ->
+                        networkThreadName = Thread.currentThread().name
+                        chain.proceed(chain.request())
+                    }.build()
+
+            val sut =
+                HttpClient(
+                    okHttpSynchronousHttpClient = OkHttpSynchronousHttpClient(okHttpClient = okHttpClient),
+                )
+
+            mockWebServer.enqueue(MockResponse().setBody("threaded").setResponseCode(200))
+            val url = mockWebServer.url("/thread").toString()
+            val request = OkHttpRequest(url, Method.Get)
+
+            sut.sendRequest(request)
+
+            assertFalse(
+                "Network call should execute on a different thread",
+                networkThreadName == callingThreadName,
             )
-            .addInterceptor { chain ->
-                networkThreadName = Thread.currentThread().name
-                chain.proceed(chain.request())
-            }
-            .build()
-
-        val sut = HttpClient(
-            okHttpSynchronousHttpClient = OkHttpSynchronousHttpClient(okHttpClient = okHttpClient)
-        )
-
-        mockWebServer.enqueue(MockResponse().setBody("threaded").setResponseCode(200))
-        val url = mockWebServer.url("/thread").toString()
-        val request = OkHttpRequest(url, Method.Get)
-
-        sut.sendRequest(request)
-
-        assertFalse(
-            "Network call should execute on a different thread",
-            networkThreadName == callingThreadName
-        )
-        assertFalse(
-            "Network call should not execute on main thread",
-            Looper.getMainLooper().thread.name == networkThreadName
-        )
-    }
+            assertFalse(
+                "Network call should not execute on main thread",
+                Looper.getMainLooper().thread.name == networkThreadName,
+            )
+        }
 
     @Test
     fun defaultConstructor_createsWorkingInstance() {

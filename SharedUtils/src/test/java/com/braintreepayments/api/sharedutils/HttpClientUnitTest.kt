@@ -17,7 +17,6 @@ import kotlin.test.assertNotNull
 @OptIn(ExperimentalCoroutinesApi::class)
 @ExtendWith(RobolectricExtension::class)
 class HttpClientUnitTest {
-
     private val testDispatcher = StandardTestDispatcher()
     private lateinit var mockOkHttpClient: OkHttpSynchronousHttpClient
     private lateinit var sut: HttpClient
@@ -31,63 +30,65 @@ class HttpClientUnitTest {
     @Test
     fun `sendRequest is a suspend function that executes in a coroutine`() =
         runTest(testDispatcher) {
-        val request = mockk<OkHttpRequest>()
-        val mockResponse = mockk<HttpResponse>()
+            val request = mockk<OkHttpRequest>()
+            val mockResponse = mockk<HttpResponse>()
 
-        every { mockOkHttpClient.executeRequest(request) } returns mockResponse
+            every { mockOkHttpClient.executeRequest(request) } returns mockResponse
 
-        // if sendRequest is not a suspend function it wouldn't be able to run within runTest coroutine
-        val result = sut.sendRequest(request)
+            // if sendRequest is not a suspend function it wouldn't be able to run within runTest coroutine
+            val result = sut.sendRequest(request)
 
-        assertEquals(mockResponse, result)
-        verify { mockOkHttpClient.executeRequest(request) }
-    }
+            assertEquals(mockResponse, result)
+            verify { mockOkHttpClient.executeRequest(request) }
+        }
 
     @Test
     fun `when sendRequest is called with successful response, returns response`() =
         runTest(testDispatcher) {
-        val request = mockk<OkHttpRequest>()
-        val mockResponse = mockk<HttpResponse>()
+            val request = mockk<OkHttpRequest>()
+            val mockResponse = mockk<HttpResponse>()
 
-        every { mockOkHttpClient.executeRequest(request) } returns mockResponse
+            every { mockOkHttpClient.executeRequest(request) } returns mockResponse
 
-        val result = sut.sendRequest(request)
+            val result = sut.sendRequest(request)
 
-        assertEquals(mockResponse, result)
-        verify { mockOkHttpClient.executeRequest(request) }
-    }
+            assertEquals(mockResponse, result)
+            verify { mockOkHttpClient.executeRequest(request) }
+        }
 
     @Test
     fun `when sendRequest is called with exception, throws exception`() =
         runTest(testDispatcher) {
-        val request = mockk<OkHttpRequest>()
-        val exception = RuntimeException("Network error")
+            val request = mockk<OkHttpRequest>()
+            val exception = RuntimeException("Network error")
 
-        every { mockOkHttpClient.executeRequest(request) } throws exception
+            every { mockOkHttpClient.executeRequest(request) } throws exception
 
-        val thrownException = assertFailsWith<RuntimeException> {
-            sut.sendRequest(request)
+            val thrownException =
+                assertFailsWith<RuntimeException> {
+                    sut.sendRequest(request)
+                }
+
+            assertEquals("Network error", thrownException.message)
+            verify { mockOkHttpClient.executeRequest(request) }
         }
-
-        assertEquals("Network error", thrownException.message)
-        verify { mockOkHttpClient.executeRequest(request) }
-    }
 
     @Test
     fun `when IOException occurs, throws IOException`() =
         runTest(testDispatcher) {
-        val request = mockk<OkHttpRequest>()
-        val ioException = java.io.IOException("Network timeout")
+            val request = mockk<OkHttpRequest>()
+            val ioException = java.io.IOException("Network timeout")
 
-        every { mockOkHttpClient.executeRequest(request) } throws ioException
+            every { mockOkHttpClient.executeRequest(request) } throws ioException
 
-        val thrownException = assertFailsWith<java.io.IOException> {
-            sut.sendRequest(request)
+            val thrownException =
+                assertFailsWith<java.io.IOException> {
+                    sut.sendRequest(request)
+                }
+
+            assertEquals("Network timeout", thrownException.message)
+            verify { mockOkHttpClient.executeRequest(request) }
         }
-
-        assertEquals("Network timeout", thrownException.message)
-        verify { mockOkHttpClient.executeRequest(request) }
-    }
 
     @Test
     fun `when HttpClient constructor is called without parameters, default instances are created`() {
