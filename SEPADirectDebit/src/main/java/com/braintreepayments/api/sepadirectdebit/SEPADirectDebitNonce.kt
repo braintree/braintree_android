@@ -23,10 +23,9 @@ class SEPADirectDebitNonce internal constructor(
     val customerId: String?,
     val mandateType: SEPADirectDebitMandateType?,
 ) : PaymentMethodNonce(
-    string = string,
-    isDefault = isDefault,
-) {
-
+        string = string,
+        isDefault = isDefault,
+    ) {
     companion object {
         private const val PAYMENT_METHOD_NONCE_KEY = "nonce"
         private const val DETAILS_KEY = "details"
@@ -46,9 +45,10 @@ class SEPADirectDebitNonce internal constructor(
             if (details != null) {
                 ibanLastFour = details.optString(IBAN_LAST_FOUR_KEY)
                 customerId = details.optString(CUSTOMER_ID_KEY)
-                mandateType = SEPADirectDebitMandateType.valueOf(
-                    details.optString(MANDATE_TYPE_KEY)
-                )
+                mandateType =
+                    SEPADirectDebitMandateType.valueOf(
+                        details.optString(MANDATE_TYPE_KEY),
+                    )
             }
 
             return SEPADirectDebitNonce(
@@ -56,7 +56,7 @@ class SEPADirectDebitNonce internal constructor(
                 isDefault = false,
                 ibanLastFour = ibanLastFour,
                 customerId = customerId,
-                mandateType = mandateType
+                mandateType = mandateType,
             )
         }
     }

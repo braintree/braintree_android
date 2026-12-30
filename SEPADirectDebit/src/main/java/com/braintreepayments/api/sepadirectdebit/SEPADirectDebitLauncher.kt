@@ -12,14 +12,16 @@ import com.braintreepayments.api.BrowserSwitchStartResult
 /**
  * Responsible for launching a SEPA mandate in a web browser
  */
-class SEPADirectDebitLauncher internal constructor(private val browserSwitchClient: BrowserSwitchClient) {
+class SEPADirectDebitLauncher internal constructor(
+    private val browserSwitchClient: BrowserSwitchClient,
+) {
     /**
      * Used to launch the SEPA mandate in a web browser and deliver results to your Activity
      * @param caller Optional ActivityResultCaller parameter. If provided, it will be passed to BrowserSwitchClient
      */
     @JvmOverloads
     constructor(caller: ActivityResultCaller? = null) : this(
-        browserSwitchClient = if (caller != null) BrowserSwitchClient(caller) else BrowserSwitchClient()
+        browserSwitchClient = if (caller != null) BrowserSwitchClient(caller) else BrowserSwitchClient(),
     )
 
     /**
@@ -28,7 +30,7 @@ class SEPADirectDebitLauncher internal constructor(private val browserSwitchClie
      * @param registry ActivityResultRegistry parameter. It will be passed to BrowserSwitchClient.
      */
     constructor(registry: ActivityResultRegistry) : this(
-        browserSwitchClient = BrowserSwitchClient(registry)
+        browserSwitchClient = BrowserSwitchClient(registry),
     )
 
     @Throws(BrowserSwitchException::class)
@@ -50,7 +52,7 @@ class SEPADirectDebitLauncher internal constructor(private val browserSwitchClie
      */
     fun launch(
         activity: ComponentActivity,
-        paymentAuthRequest: SEPADirectDebitPaymentAuthRequest.ReadyToLaunch
+        paymentAuthRequest: SEPADirectDebitPaymentAuthRequest.ReadyToLaunch,
     ): SEPADirectDebitPendingRequest {
         val params = paymentAuthRequest.requestParams
         val browserSwitchPendingRequest =
@@ -85,13 +87,16 @@ class SEPADirectDebitLauncher internal constructor(private val browserSwitchClie
      */
     fun handleReturnToApp(
         pendingRequest: SEPADirectDebitPendingRequest.Started,
-        intent: Intent
-    ): SEPADirectDebitPaymentAuthResult {
-        return when (val result =
-            browserSwitchClient.completeRequest(intent, pendingRequest.pendingRequestString)) {
-            is BrowserSwitchFinalResult.Success -> SEPADirectDebitPaymentAuthResult.Success(
-                result
-            )
+        intent: Intent,
+    ): SEPADirectDebitPaymentAuthResult =
+        when (
+            val result =
+                browserSwitchClient.completeRequest(intent, pendingRequest.pendingRequestString)
+        ) {
+            is BrowserSwitchFinalResult.Success ->
+                SEPADirectDebitPaymentAuthResult.Success(
+                    result,
+                )
 
             is BrowserSwitchFinalResult.Failure -> {
                 SEPADirectDebitPaymentAuthResult.Failure(result.error)
@@ -99,5 +104,4 @@ class SEPADirectDebitLauncher internal constructor(private val browserSwitchClie
 
             is BrowserSwitchFinalResult.NoResult -> SEPADirectDebitPaymentAuthResult.NoResult
         }
-    }
 }

@@ -16,12 +16,14 @@ import com.braintreepayments.api.core.PostalAddress
  * @see [Documentation](https://developer.paypal.com/reference/locale-codes/)
  * for possible values. Locale code should be supplied as a BCP-47 formatted locale code.
  */
-data class SEPADirectDebitRequest @JvmOverloads constructor(
-    var accountHolderName: String? = null,
-    var iban: String? = null,
-    var customerId: String? = null,
-    var mandateType: SEPADirectDebitMandateType = SEPADirectDebitMandateType.ONE_OFF,
-    var billingAddress: PostalAddress? = null,
-    var merchantAccountId: String? = null,
-    var locale: String? = null
-)
+data class SEPADirectDebitRequest
+    @JvmOverloads
+    constructor(
+        var accountHolderName: String? = null,
+        var iban: String? = null,
+        var customerId: String? = null,
+        var mandateType: SEPADirectDebitMandateType = SEPADirectDebitMandateType.ONE_OFF,
+        var billingAddress: PostalAddress? = null,
+        var merchantAccountId: String? = null,
+        var locale: String? = null,
+    )

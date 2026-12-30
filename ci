@@ -13,6 +13,7 @@ case $command_name in
     ./gradlew :DataCollector:ktlintCheck
     ./gradlew :GooglePay:ktlintCheck
     ./gradlew :Demo:ktlintCheck
+    ./gradlew :SEPADirectDebit:ktlintCheck
     ./gradlew :SharedUtils:ktlintCheck
     ;;
   unit_tests)

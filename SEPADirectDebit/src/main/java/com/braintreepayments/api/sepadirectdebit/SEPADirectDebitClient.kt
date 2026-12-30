@@ -24,7 +24,7 @@ class SEPADirectDebitClient internal constructor(
     private val braintreeClient: BraintreeClient,
     private val sepaDirectDebitApi: SEPADirectDebitApi = SEPADirectDebitApi(braintreeClient),
     private val dispatcher: CoroutineDispatcher = Dispatchers.Main,
-    private val coroutineScope: CoroutineScope = CoroutineScope(dispatcher)
+    private val coroutineScope: CoroutineScope = CoroutineScope(dispatcher),
 ) {
     /**
      * Initializes a new [SEPADirectDebitClient] instance
@@ -36,7 +36,7 @@ class SEPADirectDebitClient internal constructor(
     constructor(
         context: Context,
         authorization: String,
-        returnUrlScheme: String?
+        returnUrlScheme: String?,
     ) : this(BraintreeClient(context, authorization, returnUrlScheme))
 
     /**
@@ -55,7 +55,7 @@ class SEPADirectDebitClient internal constructor(
      */
     fun createPaymentAuthRequest(
         sepaDirectDebitRequest: SEPADirectDebitRequest,
-        callback: SEPADirectDebitPaymentAuthRequestCallback
+        callback: SEPADirectDebitPaymentAuthRequestCallback,
     ) {
         coroutineScope.launch {
             val result = createPaymentAuthRequest(sepaDirectDebitRequest)
@@ -81,59 +81,62 @@ class SEPADirectDebitClient internal constructor(
         sepaDirectDebitRequest: SEPADirectDebitRequest,
     ): SEPADirectDebitPaymentAuthRequest {
         braintreeClient.sendAnalyticsEvent(SEPADirectDebitAnalytics.TOKENIZE_STARTED)
-        val paymentAuthRequest = try {
-            val result = sepaDirectDebitApi.createMandate(
-                sepaDirectDebitRequest,
-                braintreeClient.getReturnUrlScheme()
-            )
+        val paymentAuthRequest =
+            try {
+                val result =
+                    sepaDirectDebitApi.createMandate(
+                        sepaDirectDebitRequest,
+                        braintreeClient.getReturnUrlScheme(),
+                    )
 
-            when {
-                URLUtil.isValidUrl(result.approvalUrl) -> {
-                    braintreeClient.sendAnalyticsEvent(SEPADirectDebitAnalytics.CREATE_MANDATE_CHALLENGE_REQUIRED)
-                    try {
-                        val params = SEPADirectDebitPaymentAuthRequestParams(buildBrowserSwitchOptions(result))
+                when {
+                    URLUtil.isValidUrl(result.approvalUrl) -> {
+                        braintreeClient.sendAnalyticsEvent(SEPADirectDebitAnalytics.CREATE_MANDATE_CHALLENGE_REQUIRED)
+                        try {
+                            val params = SEPADirectDebitPaymentAuthRequestParams(buildBrowserSwitchOptions(result))
+                            braintreeClient.sendAnalyticsEvent(SEPADirectDebitAnalytics.CREATE_MANDATE_SUCCEEDED)
+                            SEPADirectDebitPaymentAuthRequest.ReadyToLaunch(params)
+                        } catch (exception: JSONException) {
+                            createMandateFailedAnalyticsEvent(errorDescription = exception.message)
+                            createPaymentAuthFailure(exception)
+                        }
+                    }
+                    result.approvalUrl == "null" -> {
                         braintreeClient.sendAnalyticsEvent(SEPADirectDebitAnalytics.CREATE_MANDATE_SUCCEEDED)
-                        SEPADirectDebitPaymentAuthRequest.ReadyToLaunch(params)
-                    } catch (exception: JSONException) {
-                        createMandateFailedAnalyticsEvent(errorDescription = exception.message)
-                        createPaymentAuthFailure(exception)
+                        // Mandate has already been approved
+                        try {
+                            val sepaDirectDebitNonce =
+                                sepaDirectDebitApi.tokenize(
+                                    ibanLastFour = result.ibanLastFour,
+                                    customerId = result.customerId,
+                                    bankReferenceToken = result.bankReferenceToken,
+                                    mandateType = result.mandateType.toString(),
+                                )
+                            braintreeClient.sendAnalyticsEvent(SEPADirectDebitAnalytics.TOKENIZE_SUCCEEDED)
+                            SEPADirectDebitPaymentAuthRequest.LaunchNotRequired(sepaDirectDebitNonce)
+                        } catch (error: Exception) {
+                            if (error is CancellationException) throw error
+                            createPaymentAuthFailure(error)
+                        }
+                    }
+                    else -> {
+                        val errorMessage = "An unexpected error occurred."
+                        createMandateFailedAnalyticsEvent(errorDescription = errorMessage)
+                        createPaymentAuthFailure(BraintreeException(errorMessage))
                     }
                 }
-                result.approvalUrl == "null" -> {
-                    braintreeClient.sendAnalyticsEvent(SEPADirectDebitAnalytics.CREATE_MANDATE_SUCCEEDED)
-                    // Mandate has already been approved
-                    try {
-                        val sepaDirectDebitNonce = sepaDirectDebitApi.tokenize(
-                            ibanLastFour = result.ibanLastFour,
-                            customerId = result.customerId,
-                            bankReferenceToken = result.bankReferenceToken,
-                            mandateType = result.mandateType.toString()
-                        )
-                        braintreeClient.sendAnalyticsEvent(SEPADirectDebitAnalytics.TOKENIZE_SUCCEEDED)
-                        SEPADirectDebitPaymentAuthRequest.LaunchNotRequired(sepaDirectDebitNonce)
-                    } catch (error: Exception) {
-                        if (error is CancellationException) throw error
-                        createPaymentAuthFailure(error)
-                    }
-                }
-                else -> {
-                    val errorMessage = "An unexpected error occurred."
-                    createMandateFailedAnalyticsEvent(errorDescription = errorMessage)
-                    createPaymentAuthFailure(BraintreeException(errorMessage))
-                }
+            } catch (createMandateError: Exception) {
+                if (createMandateError is CancellationException) throw createMandateError
+                createMandateFailedAnalyticsEvent(errorDescription = createMandateError.message)
+                createPaymentAuthFailure(createMandateError)
             }
-        } catch (createMandateError: Exception) {
-            if (createMandateError is CancellationException) throw createMandateError
-            createMandateFailedAnalyticsEvent(errorDescription = createMandateError.message)
-            createPaymentAuthFailure(createMandateError)
-        }
         return paymentAuthRequest
     }
 
     private fun createMandateFailedAnalyticsEvent(errorDescription: String? = null) {
         braintreeClient.sendAnalyticsEvent(
             SEPADirectDebitAnalytics.CREATE_MANDATE_FAILED,
-            AnalyticsEventParams(errorDescription = errorDescription)
+            AnalyticsEventParams(errorDescription = errorDescription),
         )
     }
 
@@ -152,7 +155,7 @@ class SEPADirectDebitClient internal constructor(
      */
     fun tokenize(
         paymentAuthResult: SEPADirectDebitPaymentAuthResult.Success,
-        callback: SEPADirectDebitTokenizeCallback
+        callback: SEPADirectDebitTokenizeCallback,
     ) {
         coroutineScope.launch {
             val result = tokenize(paymentAuthResult)
@@ -173,84 +176,82 @@ class SEPADirectDebitClient internal constructor(
      * [SEPADirectDebitLauncher.handleReturnToApp]
      * @return [SEPADirectDebitResult]
      */
-    suspend fun tokenize(
-        paymentAuthResult: SEPADirectDebitPaymentAuthResult.Success,
-    ): SEPADirectDebitResult {
+    suspend fun tokenize(paymentAuthResult: SEPADirectDebitPaymentAuthResult.Success): SEPADirectDebitResult {
         val browserSwitchResult: BrowserSwitchFinalResult.Success =
             paymentAuthResult.browserSwitchSuccess
 
         val deepLinkUri: Uri = browserSwitchResult.returnUrl
-        val sepaDirectDebitResult = when {
-            deepLinkUri.path?.contains("success") == true &&
-                deepLinkUri.getQueryParameter("success") == "true" -> {
-                braintreeClient.sendAnalyticsEvent(SEPADirectDebitAnalytics.CHALLENGE_SUCCEEDED)
-                val metadata: JSONObject? = browserSwitchResult.requestMetadata
-                if (metadata != null) {
-                    val ibanLastFour = metadata.optString(IBAN_LAST_FOUR_KEY)
-                    val customerId = metadata.optString(CUSTOMER_ID_KEY)
-                    val bankReferenceToken = metadata.optString(BANK_REFERENCE_TOKEN_KEY)
-                    val mandateType = metadata.optString(MANDATE_TYPE_KEY)
-                    try {
-                        val sepaDirectDebitNonce = sepaDirectDebitApi.tokenize(
-                            ibanLastFour = ibanLastFour,
-                            customerId = customerId,
-                            bankReferenceToken = bankReferenceToken,
-                            mandateType = mandateType
-                        )
-                        braintreeClient.sendAnalyticsEvent(SEPADirectDebitAnalytics.TOKENIZE_SUCCEEDED)
-                        SEPADirectDebitResult.Success(sepaDirectDebitNonce)
-                    } catch (error: Exception) {
-                        if (error is CancellationException) throw error
-                        tokenizeFailure(error)
+        val sepaDirectDebitResult =
+            when {
+                deepLinkUri.path?.contains("success") == true &&
+                    deepLinkUri.getQueryParameter("success") == "true" -> {
+                    braintreeClient.sendAnalyticsEvent(SEPADirectDebitAnalytics.CHALLENGE_SUCCEEDED)
+                    val metadata: JSONObject? = browserSwitchResult.requestMetadata
+                    if (metadata != null) {
+                        val ibanLastFour = metadata.optString(IBAN_LAST_FOUR_KEY)
+                        val customerId = metadata.optString(CUSTOMER_ID_KEY)
+                        val bankReferenceToken = metadata.optString(BANK_REFERENCE_TOKEN_KEY)
+                        val mandateType = metadata.optString(MANDATE_TYPE_KEY)
+                        try {
+                            val sepaDirectDebitNonce =
+                                sepaDirectDebitApi.tokenize(
+                                    ibanLastFour = ibanLastFour,
+                                    customerId = customerId,
+                                    bankReferenceToken = bankReferenceToken,
+                                    mandateType = mandateType,
+                                )
+                            braintreeClient.sendAnalyticsEvent(SEPADirectDebitAnalytics.TOKENIZE_SUCCEEDED)
+                            SEPADirectDebitResult.Success(sepaDirectDebitNonce)
+                        } catch (error: Exception) {
+                            if (error is CancellationException) throw error
+                            tokenizeFailure(error)
+                        }
+                    } else {
+                        tokenizeFailure(BraintreeException("Browser switch return metadata is null."))
                     }
-                } else {
-                    tokenizeFailure(BraintreeException("Browser switch return metadata is null."))
+                }
+                deepLinkUri.path?.contains("cancel") == true -> {
+                    braintreeClient.sendAnalyticsEvent(SEPADirectDebitAnalytics.CHALLENGE_CANCELED)
+                    SEPADirectDebitResult.Cancel
+                }
+                else -> {
+                    tokenizeFailure(BraintreeException("Unknown deep link path: ${deepLinkUri.path}"))
                 }
             }
-            deepLinkUri.path?.contains("cancel") == true -> {
-                braintreeClient.sendAnalyticsEvent(SEPADirectDebitAnalytics.CHALLENGE_CANCELED)
-                SEPADirectDebitResult.Cancel
-            }
-            else -> {
-                tokenizeFailure(BraintreeException("Unknown deep link path: ${deepLinkUri.path}"))
-            }
-        }
         return sepaDirectDebitResult
     }
 
-    private fun createPaymentAuthFailure(
-        error: Exception
-    ): SEPADirectDebitPaymentAuthRequest.Failure {
+    private fun createPaymentAuthFailure(error: Exception): SEPADirectDebitPaymentAuthRequest.Failure {
         braintreeClient.sendAnalyticsEvent(
             SEPADirectDebitAnalytics.TOKENIZE_FAILED,
-            AnalyticsEventParams(errorDescription = error.message)
+            AnalyticsEventParams(errorDescription = error.message),
         )
         return SEPADirectDebitPaymentAuthRequest.Failure(error)
     }
 
-    private fun tokenizeFailure(
-        error: Exception
-    ): SEPADirectDebitResult.Failure {
+    private fun tokenizeFailure(error: Exception): SEPADirectDebitResult.Failure {
         braintreeClient.sendAnalyticsEvent(
             SEPADirectDebitAnalytics.TOKENIZE_FAILED,
-            AnalyticsEventParams(errorDescription = error.message)
+            AnalyticsEventParams(errorDescription = error.message),
         )
         return SEPADirectDebitResult.Failure(error)
     }
 
     @Throws(JSONException::class)
     private fun buildBrowserSwitchOptions(createMandateResult: CreateMandateResult): BrowserSwitchOptions {
-        val metadata = JSONObject()
-            .put(IBAN_LAST_FOUR_KEY, createMandateResult.ibanLastFour)
-            .put(CUSTOMER_ID_KEY, createMandateResult.customerId)
-            .put(BANK_REFERENCE_TOKEN_KEY, createMandateResult.bankReferenceToken)
-            .put(MANDATE_TYPE_KEY, createMandateResult.mandateType.toString())
+        val metadata =
+            JSONObject()
+                .put(IBAN_LAST_FOUR_KEY, createMandateResult.ibanLastFour)
+                .put(CUSTOMER_ID_KEY, createMandateResult.customerId)
+                .put(BANK_REFERENCE_TOKEN_KEY, createMandateResult.bankReferenceToken)
+                .put(MANDATE_TYPE_KEY, createMandateResult.mandateType.toString())
 
-        val browserSwitchOptions = BrowserSwitchOptions()
-            .requestCode(BraintreeRequestCodes.SEPA_DEBIT.code)
-            .url(Uri.parse(createMandateResult.approvalUrl))
-            .metadata(metadata)
-            .returnUrlScheme(braintreeClient.getReturnUrlScheme())
+        val browserSwitchOptions =
+            BrowserSwitchOptions()
+                .requestCode(BraintreeRequestCodes.SEPA_DEBIT.code)
+                .url(Uri.parse(createMandateResult.approvalUrl))
+                .metadata(metadata)
+                .returnUrlScheme(braintreeClient.getReturnUrlScheme())
 
         return browserSwitchOptions
     }

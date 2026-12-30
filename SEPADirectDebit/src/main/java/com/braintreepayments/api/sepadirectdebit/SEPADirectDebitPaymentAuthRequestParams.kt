@@ -9,4 +9,6 @@ import com.braintreepayments.api.BrowserSwitchOptions
  *
  */
 @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
-class SEPADirectDebitPaymentAuthRequestParams internal constructor(val browserSwitchOptions: BrowserSwitchOptions)
+class SEPADirectDebitPaymentAuthRequestParams internal constructor(
+    val browserSwitchOptions: BrowserSwitchOptions,
+)
