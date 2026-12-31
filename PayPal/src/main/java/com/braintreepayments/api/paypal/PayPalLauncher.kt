@@ -13,8 +13,8 @@ import com.braintreepayments.api.core.AnalyticsEventParams
 import com.braintreepayments.api.core.AnalyticsParamRepository
 import com.braintreepayments.api.core.AppSwitchRepository
 import com.braintreepayments.api.core.BraintreeException
-import com.braintreepayments.api.core.usecase.GetAppSwitchUseCase
 import com.braintreepayments.api.core.MerchantRepository
+import com.braintreepayments.api.core.usecase.GetAppSwitchUseCase
 
 /**
  * Responsible for launching PayPal user authentication in a web browser
@@ -25,7 +25,7 @@ class PayPalLauncher internal constructor(
     private val resolvePayPalUseCase: ResolvePayPalUseCase =
         ResolvePayPalUseCase(MerchantRepository.instance),
     lazyAnalyticsClient: Lazy<AnalyticsClient>,
-    private val analyticsParamRepository: AnalyticsParamRepository = AnalyticsParamRepository.instance
+    private val analyticsParamRepository: AnalyticsParamRepository = AnalyticsParamRepository.instance,
 ) {
     /**
      * Used to launch the PayPal flow in a web browser and deliver results to your Activity
@@ -34,7 +34,7 @@ class PayPalLauncher internal constructor(
     @JvmOverloads
     constructor(caller: ActivityResultCaller? = null) : this(
         browserSwitchClient = if (caller != null) BrowserSwitchClient(caller) else BrowserSwitchClient(),
-        lazyAnalyticsClient = AnalyticsClient.lazyInstance
+        lazyAnalyticsClient = AnalyticsClient.lazyInstance,
     )
 
     /**
@@ -44,7 +44,7 @@ class PayPalLauncher internal constructor(
      */
     constructor(registry: ActivityResultRegistry) : this(
         browserSwitchClient = BrowserSwitchClient(registry),
-        lazyAnalyticsClient = AnalyticsClient.lazyInstance
+        lazyAnalyticsClient = AnalyticsClient.lazyInstance,
     )
 
     /**
@@ -58,7 +58,7 @@ class PayPalLauncher internal constructor(
      */
     constructor(registry: ActivityResultRegistry, resultKey: String) : this(
         browserSwitchClient = BrowserSwitchClient(registry, resultKey),
-        lazyAnalyticsClient = AnalyticsClient.lazyInstance
+        lazyAnalyticsClient = AnalyticsClient.lazyInstance,
     )
 
     @Throws(BrowserSwitchException::class)
@@ -82,14 +82,15 @@ class PayPalLauncher internal constructor(
      */
     fun launch(
         activity: ComponentActivity,
-        paymentAuthRequest: PayPalPaymentAuthRequest.ReadyToLaunch
+        paymentAuthRequest: PayPalPaymentAuthRequest.ReadyToLaunch,
     ): PayPalPendingRequest {
         val contextId = paymentAuthRequest.requestParams.contextId
-        val analyticsEventParams = AnalyticsEventParams(
-            contextId = contextId,
-            appSwitchUrl = paymentAuthRequest.requestParams.approvalUrl,
-            isVaultRequest = paymentAuthRequest.requestParams.isVaultRequest,
-        )
+        val analyticsEventParams =
+            AnalyticsEventParams(
+                contextId = contextId,
+                appSwitchUrl = paymentAuthRequest.requestParams.approvalUrl,
+                isVaultRequest = paymentAuthRequest.requestParams.isVaultRequest,
+            )
 
         setLaunchAnalyticAttributes(paymentAuthRequest.requestParams)
         val isAppSwitch = processAppSwitchAttempt(analyticsEventParams)
@@ -101,43 +102,46 @@ class PayPalLauncher internal constructor(
             return sendLaunchFailureEventAndReturn(manifestInvalidError, isAppSwitch, analyticsEventParams)
         }
 
-        val options = paymentAuthRequest.requestParams.browserSwitchOptions
-            ?: return buildLaunchFailureAndReturn(
-                errorMessage = "BrowserSwitchOptions is null",
-                isAppSwitch = isAppSwitch,
-                analyticsEventParams = analyticsEventParams
-            )
+        val options =
+            paymentAuthRequest.requestParams.browserSwitchOptions
+                ?: return buildLaunchFailureAndReturn(
+                    errorMessage = "BrowserSwitchOptions is null",
+                    isAppSwitch = isAppSwitch,
+                    analyticsEventParams = analyticsEventParams,
+                )
 
         options.url
             ?: return buildLaunchFailureAndReturn(
                 errorMessage = "BrowserSwitchOptions URL is null",
                 isAppSwitch = isAppSwitch,
-                analyticsEventParams = analyticsEventParams
+                analyticsEventParams = analyticsEventParams,
             )
 
         return when (val request = browserSwitchClient.start(activity, options, isAppSwitch)) {
             is BrowserSwitchStartResult.Failure -> {
-                val errorEvent = if (isAppSwitch) {
-                    PayPalAnalytics.APP_SWITCH_FAILED
-                } else {
-                    PayPalAnalytics.BROWSER_PRESENTATION_FAILED
-                }
+                val errorEvent =
+                    if (isAppSwitch) {
+                        PayPalAnalytics.APP_SWITCH_FAILED
+                    } else {
+                        PayPalAnalytics.BROWSER_PRESENTATION_FAILED
+                    }
                 analyticsClient.sendEvent(
                     eventName = errorEvent,
-                    analyticsEventParams = analyticsEventParams.copy(errorDescription = request.error.message)
+                    analyticsEventParams = analyticsEventParams.copy(errorDescription = request.error.message),
                 )
                 PayPalPendingRequest.Failure(request.error)
             }
 
             is BrowserSwitchStartResult.Started -> {
-                val event = if (isAppSwitch) {
-                    PayPalAnalytics.APP_SWITCH_SUCCEEDED
-                } else {
-                    PayPalAnalytics.BROWSER_PRESENTATION_SUCCEEDED
-                }
+                val event =
+                    if (isAppSwitch) {
+                        PayPalAnalytics.APP_SWITCH_SUCCEEDED
+                    } else {
+                        PayPalAnalytics.BROWSER_PRESENTATION_SUCCEEDED
+                    }
                 analyticsClient.sendEvent(
                     eventName = event,
-                    analyticsEventParams = analyticsEventParams
+                    analyticsEventParams = analyticsEventParams,
                 )
                 PayPalPendingRequest.Started(request.pendingRequest)
             }
@@ -166,13 +170,14 @@ class PayPalLauncher internal constructor(
      */
     fun handleReturnToApp(
         pendingRequest: PayPalPendingRequest.Started,
-        intent: Intent
+        intent: Intent,
     ): PayPalPaymentAuthResult {
         val contextId = intent.data?.getQueryParameter("ba_token") ?: intent.data?.getQueryParameter("token")
-        val analyticsEventParams = AnalyticsEventParams(
-            contextId = contextId,
-            appSwitchUrl = intent.data?.toString()
-        )
+        val analyticsEventParams =
+            AnalyticsEventParams(
+                contextId = contextId,
+                appSwitchUrl = intent.data?.toString(),
+            )
 
         analyticsClient.sendEvent(PayPalAnalytics.HANDLE_RETURN_STARTED, analyticsEventParams)
 
@@ -188,8 +193,8 @@ class PayPalLauncher internal constructor(
                 analyticsClient.sendEvent(
                     PayPalAnalytics.HANDLE_RETURN_FAILED,
                     analyticsEventParams.copy(
-                        errorDescription = browserSwitchResult.error.message
-                    )
+                        errorDescription = browserSwitchResult.error.message,
+                    ),
                 )
                 PayPalPaymentAuthResult.Failure(browserSwitchResult.error)
             }
@@ -204,16 +209,17 @@ class PayPalLauncher internal constructor(
     private fun sendLaunchFailureEventAndReturn(
         error: Exception,
         isAppSwitch: Boolean,
-        analyticsEventParams: AnalyticsEventParams
+        analyticsEventParams: AnalyticsEventParams,
     ): PayPalPendingRequest.Failure {
-        val errorEvent = if (isAppSwitch) {
-            PayPalAnalytics.APP_SWITCH_FAILED
-        } else {
-            PayPalAnalytics.BROWSER_PRESENTATION_FAILED
-        }
+        val errorEvent =
+            if (isAppSwitch) {
+                PayPalAnalytics.APP_SWITCH_FAILED
+            } else {
+                PayPalAnalytics.BROWSER_PRESENTATION_FAILED
+            }
         analyticsClient.sendEvent(
             eventName = errorEvent,
-            analyticsEventParams = analyticsEventParams.copy(errorDescription = error.message)
+            analyticsEventParams = analyticsEventParams.copy(errorDescription = error.message),
         )
         return PayPalPendingRequest.Failure(error)
     }
@@ -221,14 +227,13 @@ class PayPalLauncher internal constructor(
     private fun buildLaunchFailureAndReturn(
         errorMessage: String,
         isAppSwitch: Boolean,
-        analyticsEventParams: AnalyticsEventParams
-    ): PayPalPendingRequest.Failure {
-        return sendLaunchFailureEventAndReturn(
+        analyticsEventParams: AnalyticsEventParams,
+    ): PayPalPendingRequest.Failure =
+        sendLaunchFailureEventAndReturn(
             BraintreeException(errorMessage),
             isAppSwitch,
-            analyticsEventParams
+            analyticsEventParams,
         )
-    }
 
     private fun processAppSwitchAttempt(analyticsEventParams: AnalyticsEventParams): Boolean {
         val attemptAppSwitch = getAppSwitchUseCase() && resolvePayPalUseCase()
@@ -246,7 +251,7 @@ class PayPalLauncher internal constructor(
     @Throws(BrowserSwitchException::class)
     private fun assertCanPerformBrowserSwitch(
         activity: ComponentActivity,
-        params: PayPalPaymentAuthRequestParams
+        params: PayPalPaymentAuthRequestParams,
     ) {
         browserSwitchClient.assertCanPerformBrowserSwitch(activity, params.browserSwitchOptions)
     }
@@ -258,13 +263,12 @@ class PayPalLauncher internal constructor(
     }
 
     companion object {
-        private fun createBrowserSwitchError(exception: BrowserSwitchException): Exception {
-            return BraintreeException(
+        private fun createBrowserSwitchError(exception: BrowserSwitchException): Exception =
+            BraintreeException(
                 "AndroidManifest.xml is incorrectly configured or another app defines the same " +
                     "browser switch url as this app. See https://developer.paypal.com/" +
                     "braintree/docs/guides/client-sdk/setup/android/v4#browser-switch-setup " +
-                    "for the correct configuration: " + exception.message
+                    "for the correct configuration: " + exception.message,
             )
-        }
     }
 }

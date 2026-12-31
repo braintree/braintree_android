@@ -7,5 +7,5 @@ enum class PayPalBillingInterval {
     DAY,
     WEEK,
     MONTH,
-    YEAR
+    YEAR,
 }

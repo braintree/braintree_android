@@ -18,7 +18,6 @@ import kotlin.test.assertTrue
 
 @ExtendWith(RobolectricExtension::class)
 class ResolvePayPalUseCaseUnitTest {
-
     private val merchantRepository: MerchantRepository = mockk(relaxed = true)
     private val context: Context = mockk(relaxed = true)
     private val packageManager: PackageManager = mockk(relaxed = true)

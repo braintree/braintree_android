@@ -21,7 +21,6 @@ import java.util.concurrent.CountDownLatch
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class PayPalClientTest {
-
     private lateinit var context: Context
     private lateinit var countDownLatch: CountDownLatch
 
@@ -38,10 +37,11 @@ class PayPalClientTest {
     fun createPaymentAuthRequest_withCheckoutRequest_returnsReadyToLaunch() {
         val sut = createPayPalClient()
 
-        val request = PayPalCheckoutRequest(
-            amount = "1.00",
-            hasUserLocationConsent = true
-        )
+        val request =
+            PayPalCheckoutRequest(
+                amount = "1.00",
+                hasUserLocationConsent = true,
+            )
 
         sut.createPaymentAuthRequest(context, request) { result ->
             assertTrue(result is PayPalPaymentAuthRequest.ReadyToLaunch)
@@ -77,17 +77,19 @@ class PayPalClientTest {
         val configuration = Configuration.fromJson(Fixtures.CONFIGURATION_WITH_DISABLED_PAYPAL)
         SharedPreferencesHelper.overrideConfigurationCache(context, authorization, configuration)
 
-        val sut = PayPalClient(
-            context,
-            Fixtures.TOKENIZATION_KEY,
-            Uri.parse("https://example.com/braintree"),
-            returnUrlScheme
-        )
+        val sut =
+            PayPalClient(
+                context,
+                Fixtures.TOKENIZATION_KEY,
+                Uri.parse("https://example.com/braintree"),
+                returnUrlScheme,
+            )
 
-        val request = PayPalCheckoutRequest(
-            amount = "1.00",
-            hasUserLocationConsent = true
-        )
+        val request =
+            PayPalCheckoutRequest(
+                amount = "1.00",
+                hasUserLocationConsent = true,
+            )
 
         sut.createPaymentAuthRequest(context, request) { result ->
             assertTrue(result is PayPalPaymentAuthRequest.Failure)
@@ -103,17 +105,19 @@ class PayPalClientTest {
     @Test(timeout = 10000)
     @Throws(InterruptedException::class)
     fun createPaymentAuthRequest_withInvalidAuthorization_returnsFailure() {
-        val sut = PayPalClient(
-            context,
-            "sandbox_invalid_key_xxxxxxxx",
-            Uri.parse("https://example.com/braintree"),
-            returnUrlScheme
-        )
+        val sut =
+            PayPalClient(
+                context,
+                "sandbox_invalid_key_xxxxxxxx",
+                Uri.parse("https://example.com/braintree"),
+                returnUrlScheme,
+            )
 
-        val request = PayPalCheckoutRequest(
-            amount = "1.00",
-            hasUserLocationConsent = true
-        )
+        val request =
+            PayPalCheckoutRequest(
+                amount = "1.00",
+                hasUserLocationConsent = true,
+            )
 
         sut.createPaymentAuthRequest(context, request) { result ->
             assertTrue(result is PayPalPaymentAuthRequest.Failure)
@@ -128,10 +132,11 @@ class PayPalClientTest {
     fun tokenize_afterSuccessfulBrowserSwitch_withInvalidPayerID_returnsFailure() {
         val sut = createPayPalClient()
 
-        val request = PayPalCheckoutRequest(
-            amount = "1.00",
-            hasUserLocationConsent = true
-        )
+        val request =
+            PayPalCheckoutRequest(
+                amount = "1.00",
+                hasUserLocationConsent = true,
+            )
 
         val createLatch = CountDownLatch(1)
         var authRequest: PayPalPaymentAuthRequest? = null
@@ -147,11 +152,12 @@ class PayPalClientTest {
         val successUrl = requireNotNull(readyToLaunch.requestParams.successUrl)
         val token = requireNotNull(Uri.parse(approvalUrl).getQueryParameter("token"))
 
-        val paymentAuthResult = simulateBrowserSwitchReturn(
-            approvalUrl = approvalUrl,
-            successUrl = successUrl,
-            returnPath = "onetouch/v1/success?token=$token&PayerID=FakePayerID"
-        )
+        val paymentAuthResult =
+            simulateBrowserSwitchReturn(
+                approvalUrl = approvalUrl,
+                successUrl = successUrl,
+                returnPath = "onetouch/v1/success?token=$token&PayerID=FakePayerID",
+            )
         assertTrue(paymentAuthResult is PayPalPaymentAuthResult.Success)
 
         val tokenizeLatch = CountDownLatch(1)
@@ -173,11 +179,12 @@ class PayPalClientTest {
         val approvalUrl = "https://www.sandbox.paypal.com/checkout?token=EC-FAKETOKEN123"
         val successUrl = "$returnUrlScheme://onetouch/v1/success"
 
-        val paymentAuthResult = simulateBrowserSwitchReturn(
-            approvalUrl = approvalUrl,
-            successUrl = successUrl,
-            returnPath = "onetouch/v1/cancel?token=EC-FAKETOKEN123"
-        )
+        val paymentAuthResult =
+            simulateBrowserSwitchReturn(
+                approvalUrl = approvalUrl,
+                successUrl = successUrl,
+                returnPath = "onetouch/v1/cancel?token=EC-FAKETOKEN123",
+            )
         assertTrue(paymentAuthResult is PayPalPaymentAuthResult.Success)
 
         val tokenizeLatch = CountDownLatch(1)
@@ -199,11 +206,12 @@ class PayPalClientTest {
         val approvalUrl = "https://www.sandbox.paypal.com/checkout?token=EC-ORIGINALTOKEN"
         val successUrl = "$returnUrlScheme://onetouch/v1/success"
 
-        val paymentAuthResult = simulateBrowserSwitchReturn(
-            approvalUrl = approvalUrl,
-            successUrl = successUrl,
-            returnPath = "onetouch/v1/success?token=EC-DIFFERENTTOKEN"
-        )
+        val paymentAuthResult =
+            simulateBrowserSwitchReturn(
+                approvalUrl = approvalUrl,
+                successUrl = successUrl,
+                returnPath = "onetouch/v1/success?token=EC-DIFFERENTTOKEN",
+            )
         assertTrue(paymentAuthResult is PayPalPaymentAuthResult.Success)
 
         val tokenizeLatch = CountDownLatch(1)
@@ -220,43 +228,46 @@ class PayPalClientTest {
         assertTrue(errorMessage.contains("inconsistent data"))
     }
 
-    private fun createPayPalClient(): PayPalClient {
-        return PayPalClient(
+    private fun createPayPalClient(): PayPalClient =
+        PayPalClient(
             context,
             "sandbox_d54x7ckf_hh4cpc39zq4rgjcg",
             Uri.parse("https://example.com/braintree"),
-            returnUrlScheme
+            returnUrlScheme,
         )
-    }
 
     private fun simulateBrowserSwitchReturn(
         approvalUrl: String,
         successUrl: String,
-        returnPath: String
+        returnPath: String,
     ): PayPalPaymentAuthResult {
-        val metadata = JSONObject()
-            .put("approval-url", approvalUrl)
-            .put("success-url", successUrl)
-            .put("payment-type", "single-payment")
-            .put("client-metadata-id", "fake-client-metadata-id")
-            .put("merchant-account-id", null)
-            .put("source", "paypal-browser")
-            .put("intent", "authorize")
+        val metadata =
+            JSONObject()
+                .put("approval-url", approvalUrl)
+                .put("success-url", successUrl)
+                .put("payment-type", "single-payment")
+                .put("client-metadata-id", "fake-client-metadata-id")
+                .put("merchant-account-id", null)
+                .put("source", "paypal-browser")
+                .put("intent", "authorize")
 
-        val pendingRequestJson = JSONObject()
-            .put("requestCode", BraintreeRequestCodes.PAYPAL.code)
-            .put("url", approvalUrl)
-            .put("returnUrlScheme", returnUrlScheme)
-            .put("metadata", metadata)
+        val pendingRequestJson =
+            JSONObject()
+                .put("requestCode", BraintreeRequestCodes.PAYPAL.code)
+                .put("url", approvalUrl)
+                .put("returnUrlScheme", returnUrlScheme)
+                .put("metadata", metadata)
 
-        val pendingRequestString = Base64.encodeToString(
-            pendingRequestJson.toString().toByteArray(Charsets.UTF_8),
-            Base64.DEFAULT
-        )
+        val pendingRequestString =
+            Base64.encodeToString(
+                pendingRequestJson.toString().toByteArray(Charsets.UTF_8),
+                Base64.DEFAULT,
+            )
 
-        val intent = Intent().apply {
-            data = Uri.parse("$returnUrlScheme://$returnPath")
-        }
+        val intent =
+            Intent().apply {
+                data = Uri.parse("$returnUrlScheme://$returnPath")
+            }
 
         val launcher = PayPalLauncher()
         val pendingRequest = PayPalPendingRequest.Started(pendingRequestString)

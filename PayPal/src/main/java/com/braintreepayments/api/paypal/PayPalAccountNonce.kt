@@ -39,16 +39,15 @@ data class PayPalAccountNonce internal constructor(
     val firstName: String,
     val lastName: String,
     val phone: String,
-    val email: String?, /* NEXT_MAJOR_VERSION - update this to be non-null */
+    val email: String?, // NEXT_MAJOR_VERSION - update this to be non-null
     val payerId: String,
     val creditFinancing: PayPalCreditFinancing?,
     val authenticateUrl: String?,
-    val paymentId: String?
+    val paymentId: String?,
 ) : PaymentMethodNonce(
-    string = string,
-    isDefault = isDefault,
-) {
-
+        string = string,
+        isDefault = isDefault,
+    ) {
     companion object {
         @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
         val API_RESOURCE_KEY: String = "paypalAccounts"
@@ -85,12 +84,13 @@ data class PayPalAccountNonce internal constructor(
                 json = inputJson.getJSONArray(API_RESOURCE_KEY).getJSONObject(0)
             } else if (inputJson.has(PAYMENT_METHOD_DATA_KEY)) {
                 getShippingAddressFromTopLevel = true
-                val tokenObj = JSONObject(
-                    inputJson
-                        .getJSONObject(PAYMENT_METHOD_DATA_KEY)
-                        .getJSONObject(TOKENIZATION_DATA_KEY)
-                        .getString(TOKEN_KEY)
-                )
+                val tokenObj =
+                    JSONObject(
+                        inputJson
+                            .getJSONObject(PAYMENT_METHOD_DATA_KEY)
+                            .getJSONObject(TOKENIZATION_DATA_KEY)
+                            .getString(TOKEN_KEY),
+                    )
                 json = tokenObj.getJSONArray(API_RESOURCE_KEY).getJSONObject(0)
             } else {
                 json = inputJson
@@ -163,7 +163,7 @@ data class PayPalAccountNonce internal constructor(
                 payerId = payerId,
                 creditFinancing = payPalCreditFinancing,
                 authenticateUrl = authenticateUrl,
-                paymentId = paymentId
+                paymentId = paymentId,
             )
         }
     }

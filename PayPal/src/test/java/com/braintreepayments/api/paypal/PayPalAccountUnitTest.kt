@@ -12,24 +12,25 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 class PayPalAccountUnitTest {
-    val PAYPAL_KEY = "paypalAccount"
+    private val paypalKey = "paypalAccount"
 
     @Test
     @Throws(JSONException::class)
     fun `correctly builds a PayPal account`() {
-        val sut = PayPalAccount(
-            clientMetadataId = "correlation_id",
-            urlResponseData = JSONObject(),
-            intent = PayPalPaymentIntent.SALE,
-            merchantAccountId = "alt_merchant_account_id",
-            paymentType = "single-payment",
-            sessionId = "session_id",
-            source = "paypal-sdk",
-            integration = IntegrationType.CUSTOM
-        )
+        val sut =
+            PayPalAccount(
+                clientMetadataId = "correlation_id",
+                urlResponseData = JSONObject(),
+                intent = PayPalPaymentIntent.SALE,
+                merchantAccountId = "alt_merchant_account_id",
+                paymentType = "single-payment",
+                sessionId = "session_id",
+                source = "paypal-sdk",
+                integration = IntegrationType.CUSTOM,
+            )
 
         val jsonObject = sut.buildJSON()
-        val jsonAccount = jsonObject.getJSONObject(PAYPAL_KEY)
+        val jsonAccount = jsonObject.getJSONObject(paypalKey)
         val jsonMetadata = jsonObject.getJSONObject(MetadataBuilder.META_KEY)
 
         assertNull(jsonAccount.opt("details"))
@@ -44,16 +45,17 @@ class PayPalAccountUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `builds a PayPal account and uses correct metadata`() {
-        val sut = PayPalAccount(
-            clientMetadataId = "correlation_id",
-            urlResponseData = JSONObject(),
-            intent = PayPalPaymentIntent.SALE,
-            merchantAccountId = "alt_merchant_account_id",
-            paymentType = "single-payment",
-            sessionId = "session_id",
-            source = "paypal-app",
-            integration = IntegrationType.CUSTOM
-        )
+        val sut =
+            PayPalAccount(
+                clientMetadataId = "correlation_id",
+                urlResponseData = JSONObject(),
+                intent = PayPalPaymentIntent.SALE,
+                merchantAccountId = "alt_merchant_account_id",
+                paymentType = "single-payment",
+                sessionId = "session_id",
+                source = "paypal-app",
+                integration = IntegrationType.CUSTOM,
+            )
 
         val jsonObject = sut.buildJSON()
         val jsonMetadata = jsonObject.getJSONObject(MetadataBuilder.META_KEY)
@@ -65,15 +67,16 @@ class PayPalAccountUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `builds a PayPal account and sets integration method`() {
-        val sut = PayPalAccount(
-            clientMetadataId = "correlation_id",
-            urlResponseData = JSONObject(),
-            intent = PayPalPaymentIntent.SALE,
-            merchantAccountId = "alt_merchant_account_id",
-            paymentType = "single-payment",
-            sessionId = "session_id",
-            source = "form"
-        )
+        val sut =
+            PayPalAccount(
+                clientMetadataId = "correlation_id",
+                urlResponseData = JSONObject(),
+                intent = PayPalPaymentIntent.SALE,
+                merchantAccountId = "alt_merchant_account_id",
+                paymentType = "single-payment",
+                sessionId = "session_id",
+                source = "form",
+            )
         sut.integration = IntegrationType.CUSTOM
 
         val jsonObject = sut.buildJSON()
@@ -85,19 +88,20 @@ class PayPalAccountUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `builds a PayPal account with single payment and sets options validate as false`() {
-        val sut = PayPalAccount(
-            clientMetadataId = "correlation_id",
-            urlResponseData = JSONObject(),
-            intent = PayPalPaymentIntent.SALE,
-            merchantAccountId = "alt_merchant_account_id",
-            paymentType = "single-payment",
-            sessionId = "session_id",
-            source = "form",
-            integration = IntegrationType.CUSTOM
-        )
+        val sut =
+            PayPalAccount(
+                clientMetadataId = "correlation_id",
+                urlResponseData = JSONObject(),
+                intent = PayPalPaymentIntent.SALE,
+                merchantAccountId = "alt_merchant_account_id",
+                paymentType = "single-payment",
+                sessionId = "session_id",
+                source = "form",
+                integration = IntegrationType.CUSTOM,
+            )
 
         val jsonObject = sut.buildJSON()
-        val jsonAccount = jsonObject.getJSONObject(PAYPAL_KEY)
+        val jsonAccount = jsonObject.getJSONObject(paypalKey)
 
         assertFalse(jsonAccount.getJSONObject("options").getBoolean("validate"))
     }
@@ -105,19 +109,20 @@ class PayPalAccountUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `builds a PayPal account with billing agreement and does not set options validate`() {
-        val sut = PayPalAccount(
-            clientMetadataId = "correlation_id",
-            urlResponseData = JSONObject(),
-            intent = PayPalPaymentIntent.SALE,
-            merchantAccountId = "alt_merchant_account_id",
-            paymentType = "billing-agreement",
-            sessionId = "session_id",
-            source = "form",
-            integration = IntegrationType.CUSTOM
-        )
+        val sut =
+            PayPalAccount(
+                clientMetadataId = "correlation_id",
+                urlResponseData = JSONObject(),
+                intent = PayPalPaymentIntent.SALE,
+                merchantAccountId = "alt_merchant_account_id",
+                paymentType = "billing-agreement",
+                sessionId = "session_id",
+                source = "form",
+                integration = IntegrationType.CUSTOM,
+            )
 
         val jsonObject = sut.buildJSON()
-        val jsonAccount = jsonObject.getJSONObject(PAYPAL_KEY)
+        val jsonAccount = jsonObject.getJSONObject(paypalKey)
 
         assertFalse(jsonAccount.has("options"))
     }
@@ -125,19 +130,20 @@ class PayPalAccountUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `builds a PayPal account as an empty object and does not include it when serializing`() {
-        val sut = PayPalAccount(
-            clientMetadataId = null,
-            urlResponseData = JSONObject(),
-            intent = null,
-            merchantAccountId = null,
-            paymentType = null,
-            sessionId = null,
-            source = null,
-            integration = null
-        )
+        val sut =
+            PayPalAccount(
+                clientMetadataId = null,
+                urlResponseData = JSONObject(),
+                intent = null,
+                merchantAccountId = null,
+                paymentType = null,
+                sessionId = null,
+                source = null,
+                integration = null,
+            )
 
         val jsonObject = sut.buildJSON()
-        val jsonAccount = jsonObject.getJSONObject(PAYPAL_KEY)
+        val jsonAccount = jsonObject.getJSONObject(paypalKey)
 
         assertEquals(0, jsonAccount.length())
     }
@@ -145,29 +151,32 @@ class PayPalAccountUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `builds a PayPal account and adds URL response data`() {
-        val urlResponseData = JSONObject()
-            .put("data1", "data1")
-            .put("data2", "data2")
-            .put("data3", "data3")
+        val urlResponseData =
+            JSONObject()
+                .put("data1", "data1")
+                .put("data2", "data2")
+                .put("data3", "data3")
 
-        val sut = PayPalAccount(
-            clientMetadataId = null,
-            urlResponseData = urlResponseData,
-            intent = null,
-            merchantAccountId = null,
-            paymentType = null,
-            sessionId = null,
-            source = null,
-            integration = null
-        )
+        val sut =
+            PayPalAccount(
+                clientMetadataId = null,
+                urlResponseData = urlResponseData,
+                intent = null,
+                merchantAccountId = null,
+                paymentType = null,
+                sessionId = null,
+                source = null,
+                integration = null,
+            )
 
         val jsonObject = sut.buildJSON()
-        val jsonAccount = jsonObject.getJSONObject(PAYPAL_KEY)
+        val jsonAccount = jsonObject.getJSONObject(paypalKey)
 
-        val expectedPaymentMethodNonceJSON = JSONObject()
-            .put("data1", "data1")
-            .put("data2", "data2")
-            .put("data3", "data3")
+        val expectedPaymentMethodNonceJSON =
+            JSONObject()
+                .put("data1", "data1")
+                .put("data2", "data2")
+                .put("data3", "data3")
 
         JSONAssert.assertEquals(expectedPaymentMethodNonceJSON, jsonAccount, JSONCompareMode.NON_EXTENSIBLE)
     }
@@ -175,19 +184,20 @@ class PayPalAccountUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `builds a PayPal account with an empty intent and does not include it when serializing`() {
-        val sut = PayPalAccount(
-            clientMetadataId = "correlation_id",
-            urlResponseData = JSONObject(),
-            intent = null,
-            merchantAccountId = "alt_merchant_account_id",
-            paymentType = "billing-agreement",
-            sessionId = "session_id",
-            source = "form",
-            integration = IntegrationType.CUSTOM
-        )
+        val sut =
+            PayPalAccount(
+                clientMetadataId = "correlation_id",
+                urlResponseData = JSONObject(),
+                intent = null,
+                merchantAccountId = "alt_merchant_account_id",
+                paymentType = "billing-agreement",
+                sessionId = "session_id",
+                source = "form",
+                integration = IntegrationType.CUSTOM,
+            )
 
         val jsonObject = sut.buildJSON()
-        val jsonAccount = jsonObject.getJSONObject(PAYPAL_KEY)
+        val jsonAccount = jsonObject.getJSONObject(paypalKey)
 
         assertFalse(jsonAccount.has("intent"))
     }

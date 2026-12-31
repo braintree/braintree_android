@@ -7,7 +7,6 @@ import io.mockk.mockk
 
 @Suppress("ThrowsCount")
 class MockkPayPalInternalClientBuilder {
-
     private var error: Exception? = null
     private var successResponse: PayPalPaymentAuthRequestParams? = null
     private var tokenizeSuccess: PayPalAccountNonce? = null
@@ -34,7 +33,7 @@ class MockkPayPalInternalClientBuilder {
             payPalInternalClient.sendRequest(
                 any<Context>(),
                 any<PayPalRequest>(),
-                any<Configuration>()
+                any<Configuration>(),
             )
         } answers {
             successResponse?.let { return@answers it }
@@ -44,7 +43,7 @@ class MockkPayPalInternalClientBuilder {
 
         coEvery {
             payPalInternalClient.tokenize(
-                any<PayPalAccount>()
+                any<PayPalAccount>(),
             )
         } answers {
             tokenizeSuccess

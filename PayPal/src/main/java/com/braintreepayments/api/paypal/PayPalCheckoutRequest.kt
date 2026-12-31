@@ -78,188 +78,192 @@ import org.json.JSONObject
  * @property campaigns List of PayPal co-marketing campaigns to associate with the order.
  */
 @Parcelize
-class PayPalCheckoutRequest @JvmOverloads constructor(
-    val amount: String,
-    override val hasUserLocationConsent: Boolean,
-    var intent: PayPalPaymentIntent = PayPalPaymentIntent.AUTHORIZE,
-    override var userAction: PayPalPaymentUserAction = PayPalPaymentUserAction.USER_ACTION_DEFAULT,
-    var currencyCode: String? = null,
-    var shouldRequestBillingAgreement: Boolean = false,
-    var shouldOfferPayLater: Boolean = false,
-    override var enablePayPalAppSwitch: Boolean = false,
-    var shippingCallbackUrl: Uri? = null,
-    var contactInformation: PayPalContactInformation? = null,
-    var contactPreference: PayPalContactPreference? = null,
-    override var localeCode: String? = null,
-    override var billingAgreementDescription: String? = null,
-    override var isShippingAddressRequired: Boolean = false,
-    override var isShippingAddressEditable: Boolean = false,
-    override var shippingAddressOverride: PostalAddress? = null,
-    override var landingPageType: PayPalLandingPageType? = null,
-    override var displayName: String? = null,
-    override var merchantAccountId: String? = null,
-    override var riskCorrelationId: String? = null,
-    override var userAuthenticationEmail: String? = null,
-    override var userPhoneNumber: PayPalPhoneNumber? = null,
-    override var lineItems: List<PayPalLineItem> = emptyList(),
-    override var recurringBillingDetails: PayPalRecurringBillingDetails? = null,
-    override var recurringBillingPlanType: PayPalRecurringBillingPlanType? = null,
-    var amountBreakdown: AmountBreakdown? = null,
-    override var shouldOfferCredit: Boolean = false,
-    var campaigns: List<PayPalCampaign> = emptyList(),
-) : PayPalRequest(
-    hasUserLocationConsent = hasUserLocationConsent,
-    localeCode = localeCode,
-    billingAgreementDescription = billingAgreementDescription,
-    isShippingAddressRequired = isShippingAddressRequired,
-    isShippingAddressEditable = isShippingAddressEditable,
-    shippingAddressOverride = shippingAddressOverride,
-    landingPageType = landingPageType,
-    displayName = displayName,
-    merchantAccountId = merchantAccountId,
-    riskCorrelationId = riskCorrelationId,
-    enablePayPalAppSwitch = enablePayPalAppSwitch,
-    userAuthenticationEmail = userAuthenticationEmail,
-    lineItems = lineItems
-) {
+class PayPalCheckoutRequest
+    @JvmOverloads
+    constructor(
+        val amount: String,
+        override val hasUserLocationConsent: Boolean,
+        var intent: PayPalPaymentIntent = PayPalPaymentIntent.AUTHORIZE,
+        override var userAction: PayPalPaymentUserAction = PayPalPaymentUserAction.USER_ACTION_DEFAULT,
+        var currencyCode: String? = null,
+        var shouldRequestBillingAgreement: Boolean = false,
+        var shouldOfferPayLater: Boolean = false,
+        override var enablePayPalAppSwitch: Boolean = false,
+        var shippingCallbackUrl: Uri? = null,
+        var contactInformation: PayPalContactInformation? = null,
+        var contactPreference: PayPalContactPreference? = null,
+        override var localeCode: String? = null,
+        override var billingAgreementDescription: String? = null,
+        override var isShippingAddressRequired: Boolean = false,
+        override var isShippingAddressEditable: Boolean = false,
+        override var shippingAddressOverride: PostalAddress? = null,
+        override var landingPageType: PayPalLandingPageType? = null,
+        override var displayName: String? = null,
+        override var merchantAccountId: String? = null,
+        override var riskCorrelationId: String? = null,
+        override var userAuthenticationEmail: String? = null,
+        override var userPhoneNumber: PayPalPhoneNumber? = null,
+        override var lineItems: List<PayPalLineItem> = emptyList(),
+        override var recurringBillingDetails: PayPalRecurringBillingDetails? = null,
+        override var recurringBillingPlanType: PayPalRecurringBillingPlanType? = null,
+        var amountBreakdown: AmountBreakdown? = null,
+        override var shouldOfferCredit: Boolean = false,
+        var campaigns: List<PayPalCampaign> = emptyList(),
+    ) : PayPalRequest(
+            hasUserLocationConsent = hasUserLocationConsent,
+            localeCode = localeCode,
+            billingAgreementDescription = billingAgreementDescription,
+            isShippingAddressRequired = isShippingAddressRequired,
+            isShippingAddressEditable = isShippingAddressEditable,
+            shippingAddressOverride = shippingAddressOverride,
+            landingPageType = landingPageType,
+            displayName = displayName,
+            merchantAccountId = merchantAccountId,
+            riskCorrelationId = riskCorrelationId,
+            enablePayPalAppSwitch = enablePayPalAppSwitch,
+            userAuthenticationEmail = userAuthenticationEmail,
+            lineItems = lineItems,
+        ) {
+        @OptIn(ExperimentalBetaApi::class)
+        @Throws(JSONException::class)
+        @Suppress("LongMethod", "CyclomaticComplexMethod")
+        override fun createRequestBody(
+            configuration: Configuration?,
+            authorization: Authorization?,
+            successUrl: String?,
+            cancelUrl: String?,
+            appLink: String?,
+        ): String {
+            val parameters =
+                JSONObject()
+                    .put(RETURN_URL_KEY, successUrl)
+                    .put(CANCEL_URL_KEY, cancelUrl)
+                    .put(OFFER_PAY_LATER_KEY, shouldOfferPayLater)
+                    .put(OFFER_CREDIT_KEY, shouldOfferCredit)
 
-    @OptIn(ExperimentalBetaApi::class)
-    @Throws(JSONException::class)
-    @Suppress("LongMethod", "CyclomaticComplexMethod")
-    override fun createRequestBody(
-        configuration: Configuration?,
-        authorization: Authorization?,
-        successUrl: String?,
-        cancelUrl: String?,
-        appLink: String?
-    ): String {
-        val parameters = JSONObject()
-            .put(RETURN_URL_KEY, successUrl)
-            .put(CANCEL_URL_KEY, cancelUrl)
-            .put(OFFER_PAY_LATER_KEY, shouldOfferPayLater)
-            .put(OFFER_CREDIT_KEY, shouldOfferCredit)
-
-        shippingCallbackUrl?.let {
-            if (it.toString().isNotEmpty()) parameters.put(SHIPPING_CALLBACK_URL_KEY, it)
-        }
-
-        if (authorization is ClientToken) {
-            parameters.put(AUTHORIZATION_FINGERPRINT_KEY, authorization.bearer)
-        } else {
-            parameters.put(TOKENIZATION_KEY, authorization?.bearer)
-        }
-
-        if (shouldRequestBillingAgreement) {
-            parameters.put(REQUEST_BILLING_AGREEMENT_KEY, true)
-        }
-
-        if (shouldRequestBillingAgreement && !TextUtils.isEmpty(billingAgreementDescription)) {
-            val details = JSONObject().put(DESCRIPTION_KEY, billingAgreementDescription)
-            parameters.put(BILLING_AGREEMENT_DETAILS_KEY, details)
-        }
-
-        userAuthenticationEmail?.let {
-            if (it.isNotEmpty()) parameters.put(PAYER_EMAIL_KEY, it)
-        }
-
-        userPhoneNumber?.let { parameters.put(PAYER_PHONE_KEY, it.toJson()) }
-        contactInformation?.let { info ->
-            info.recipientEmail?.let { parameters.put(RECIPIENT_EMAIL_KEY, it) }
-            info.recipentPhoneNumber?.let {
-                parameters.put(RECIPIENT_PHONE_NUMBER_KEY, it.toJson())
+            shippingCallbackUrl?.let {
+                if (it.toString().isNotEmpty()) parameters.put(SHIPPING_CALLBACK_URL_KEY, it)
             }
+
+            if (authorization is ClientToken) {
+                parameters.put(AUTHORIZATION_FINGERPRINT_KEY, authorization.bearer)
+            } else {
+                parameters.put(TOKENIZATION_KEY, authorization?.bearer)
+            }
+
+            if (shouldRequestBillingAgreement) {
+                parameters.put(REQUEST_BILLING_AGREEMENT_KEY, true)
+            }
+
+            if (shouldRequestBillingAgreement && !TextUtils.isEmpty(billingAgreementDescription)) {
+                val details = JSONObject().put(DESCRIPTION_KEY, billingAgreementDescription)
+                parameters.put(BILLING_AGREEMENT_DETAILS_KEY, details)
+            }
+
+            userAuthenticationEmail?.let {
+                if (it.isNotEmpty()) parameters.put(PAYER_EMAIL_KEY, it)
+            }
+
+            userPhoneNumber?.let { parameters.put(PAYER_PHONE_KEY, it.toJson()) }
+            contactInformation?.let { info ->
+                info.recipientEmail?.let { parameters.put(RECIPIENT_EMAIL_KEY, it) }
+                info.recipentPhoneNumber?.let {
+                    parameters.put(RECIPIENT_PHONE_NUMBER_KEY, it.toJson())
+                }
+            }
+            contactPreference?.let { preference ->
+                parameters.put(CONTACT_PREFERENCE_KEY, preference.stringValue)
+            }
+
+            if (enablePayPalAppSwitch && !appLink.isNullOrEmpty()) {
+                parameters.put(ENABLE_APP_SWITCH_KEY, enablePayPalAppSwitch)
+                parameters.put(OS_VERSION_KEY, Build.VERSION.SDK_INT.toString())
+                parameters.put(OS_TYPE_KEY, "Android")
+                parameters.put(MERCHANT_APP_RETURN_URL_KEY, appLink)
+            }
+
+            parameters.putOpt(SHOPPER_SESSION_ID_KEY, shopperSessionId)
+
+            if (currencyCode == null) {
+                currencyCode = configuration?.payPalCurrencyIsoCode
+            }
+
+            parameters
+                .put(AMOUNT_KEY, amount)
+                .put(CURRENCY_ISO_CODE_KEY, currencyCode)
+                .put(INTENT_KEY, intent.stringValue)
+
+            if (lineItems.isNotEmpty()) {
+                val jsonLineItems = JSONArray()
+                lineItems.forEach { jsonLineItems.put(it.toJson()) }
+                parameters.put(LINE_ITEMS_KEY, jsonLineItems)
+            }
+
+            if (campaigns.isNotEmpty()) {
+                val jsonCampaigns = JSONArray()
+                campaigns.forEach { jsonCampaigns.put(it.toJson()) }
+                parameters.put(PAYPAL_CAMPAIGNS_KEY, jsonCampaigns)
+            }
+
+            val experienceProfile = JSONObject()
+            experienceProfile.put(NO_SHIPPING_KEY, !isShippingAddressRequired)
+            experienceProfile.put(LANDING_PAGE_TYPE_KEY, landingPageType?.stringValue)
+            var displayName = displayName
+            if (TextUtils.isEmpty(displayName)) {
+                displayName = configuration?.payPalDisplayName
+            }
+            experienceProfile.put(DISPLAY_NAME_KEY, displayName)
+
+            if (localeCode != null) {
+                experienceProfile.put(LOCALE_CODE_KEY, localeCode)
+            }
+
+            if (userAction != PayPalPaymentUserAction.USER_ACTION_DEFAULT) {
+                experienceProfile.put(USER_ACTION_KEY, userAction.stringValue)
+            }
+
+            shippingAddressOverride?.let {
+                experienceProfile.put(ADDRESS_OVERRIDE_KEY, !isShippingAddressEditable)
+
+                parameters.put(PostalAddressParser.LINE_1_KEY, it.streetAddress)
+                parameters.put(PostalAddressParser.LINE_2_KEY, it.extendedAddress)
+                parameters.put(PostalAddressParser.LOCALITY_KEY, it.locality)
+                parameters.put(PostalAddressParser.REGION_KEY, it.region)
+                parameters.put(
+                    PostalAddressParser.POSTAL_CODE_UNDERSCORE_KEY,
+                    it.postalCode,
+                )
+                parameters.put(
+                    PostalAddressParser.COUNTRY_CODE_UNDERSCORE_KEY,
+                    it.countryCodeAlpha2,
+                )
+                parameters.put(
+                    PostalAddressParser.RECIPIENT_NAME_UNDERSCORE_KEY,
+                    it.recipientName,
+                )
+            } ?: run {
+                experienceProfile.put(ADDRESS_OVERRIDE_KEY, false)
+            }
+
+            if (merchantAccountId != null) {
+                parameters.put(MERCHANT_ACCOUNT_ID, merchantAccountId)
+            }
+
+            if (riskCorrelationId != null) {
+                parameters.put(CORRELATION_ID_KEY, riskCorrelationId)
+            }
+
+            parameters.put(EXPERIENCE_PROFILE_KEY, experienceProfile)
+
+            if (amountBreakdown != null) {
+                parameters.put(AMOUNT_BREAKDOWN_KEY, amountBreakdown?.toJson())
+            }
+
+            recurringBillingPlanType?.let { parameters.put(PLAN_TYPE_KEY, it) }
+            recurringBillingDetails?.let {
+                parameters.put(PLAN_METADATA_KEY, it.toJson())
+            }
+
+            return parameters.toString()
         }
-        contactPreference?.let { preference ->
-            parameters.put(CONTACT_PREFERENCE_KEY, preference.stringValue)
-        }
-
-        if (enablePayPalAppSwitch && !appLink.isNullOrEmpty()) {
-            parameters.put(ENABLE_APP_SWITCH_KEY, enablePayPalAppSwitch)
-            parameters.put(OS_VERSION_KEY, Build.VERSION.SDK_INT.toString())
-            parameters.put(OS_TYPE_KEY, "Android")
-            parameters.put(MERCHANT_APP_RETURN_URL_KEY, appLink)
-        }
-
-        parameters.putOpt(SHOPPER_SESSION_ID_KEY, shopperSessionId)
-
-        if (currencyCode == null) {
-            currencyCode = configuration?.payPalCurrencyIsoCode
-        }
-
-        parameters
-            .put(AMOUNT_KEY, amount)
-            .put(CURRENCY_ISO_CODE_KEY, currencyCode)
-            .put(INTENT_KEY, intent.stringValue)
-
-        if (lineItems.isNotEmpty()) {
-            val jsonLineItems = JSONArray()
-            lineItems.forEach { jsonLineItems.put(it.toJson()) }
-            parameters.put(LINE_ITEMS_KEY, jsonLineItems)
-        }
-
-        if (campaigns.isNotEmpty()) {
-            val jsonCampaigns = JSONArray()
-            campaigns.forEach { jsonCampaigns.put(it.toJson()) }
-            parameters.put(PAYPAL_CAMPAIGNS_KEY, jsonCampaigns)
-        }
-
-        val experienceProfile = JSONObject()
-        experienceProfile.put(NO_SHIPPING_KEY, !isShippingAddressRequired)
-        experienceProfile.put(LANDING_PAGE_TYPE_KEY, landingPageType?.stringValue)
-        var displayName = displayName
-        if (TextUtils.isEmpty(displayName)) {
-            displayName = configuration?.payPalDisplayName
-        }
-        experienceProfile.put(DISPLAY_NAME_KEY, displayName)
-
-        if (localeCode != null) {
-            experienceProfile.put(LOCALE_CODE_KEY, localeCode)
-        }
-
-        if (userAction != PayPalPaymentUserAction.USER_ACTION_DEFAULT) {
-            experienceProfile.put(USER_ACTION_KEY, userAction.stringValue)
-        }
-
-        shippingAddressOverride?.let {
-            experienceProfile.put(ADDRESS_OVERRIDE_KEY, !isShippingAddressEditable)
-
-            parameters.put(PostalAddressParser.LINE_1_KEY, it.streetAddress)
-            parameters.put(PostalAddressParser.LINE_2_KEY, it.extendedAddress)
-            parameters.put(PostalAddressParser.LOCALITY_KEY, it.locality)
-            parameters.put(PostalAddressParser.REGION_KEY, it.region)
-            parameters.put(
-                PostalAddressParser.POSTAL_CODE_UNDERSCORE_KEY,
-                it.postalCode
-            )
-            parameters.put(
-                PostalAddressParser.COUNTRY_CODE_UNDERSCORE_KEY,
-                it.countryCodeAlpha2
-            )
-            parameters.put(
-                PostalAddressParser.RECIPIENT_NAME_UNDERSCORE_KEY,
-                it.recipientName
-            )
-        } ?: run {
-            experienceProfile.put(ADDRESS_OVERRIDE_KEY, false)
-        }
-
-        if (merchantAccountId != null) {
-            parameters.put(MERCHANT_ACCOUNT_ID, merchantAccountId)
-        }
-
-        if (riskCorrelationId != null) {
-            parameters.put(CORRELATION_ID_KEY, riskCorrelationId)
-        }
-
-        parameters.put(EXPERIENCE_PROFILE_KEY, experienceProfile)
-
-        if (amountBreakdown != null) {
-            parameters.put(AMOUNT_BREAKDOWN_KEY, amountBreakdown?.toJson())
-        }
-
-        recurringBillingPlanType?.let { parameters.put(PLAN_TYPE_KEY, it) }
-        recurringBillingDetails?.let { parameters.put(PLAN_METADATA_KEY, it.toJson()); }
-
-        return parameters.toString()
     }
-}

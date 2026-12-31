@@ -16,7 +16,6 @@ import kotlin.test.assertTrue
 
 @ExtendWith(RobolectricExtension::class)
 class PayPalCreditFinancingUnitTest {
-
     @Test
     @Throws(JSONException::class)
     fun `creates PayPalCreditFinancing from JSON and returns null when empty`() {
@@ -35,9 +34,12 @@ class PayPalCreditFinancingUnitTest {
     @Throws(JSONException::class)
     fun `successfully creates PayPalCreditFinancing from standard JSON`() {
         val payPalAccountResponse = Fixtures.PAYMENT_METHODS_PAYPAL_ACCOUNT_RESPONSE
-        val creditFinancingJsonObject = JSONObject(payPalAccountResponse).getJSONArray("paypalAccounts")
-            .getJSONObject(0).getJSONObject("details")
-            .getJSONObject("creditFinancingOffered")
+        val creditFinancingJsonObject =
+            JSONObject(payPalAccountResponse)
+                .getJSONArray("paypalAccounts")
+                .getJSONObject(0)
+                .getJSONObject("details")
+                .getJSONObject("creditFinancingOffered")
 
         val payPalCreditFinancing = PayPalCreditFinancing.fromJson(creditFinancingJsonObject)
 
@@ -56,9 +58,12 @@ class PayPalCreditFinancingUnitTest {
     @Throws(JSONException::class)
     fun `creates PayPalCreditFinancing from JSON without credit financing data`() {
         val payPalAccountResponse = Fixtures.PAYMENT_METHODS_PAYPAL_ACCOUNT_RESPONSE_WITHOUT_CREDIT_FINANCING_DATA
-        val creditFinancingJsonObject = JSONObject(payPalAccountResponse).getJSONArray("paypalAccounts")
-            .getJSONObject(0).getJSONObject("details")
-            .getJSONObject("creditFinancingOffered")
+        val creditFinancingJsonObject =
+            JSONObject(payPalAccountResponse)
+                .getJSONArray("paypalAccounts")
+                .getJSONObject(0)
+                .getJSONObject("details")
+                .getJSONObject("creditFinancingOffered")
 
         val payPalCreditFinancing = PayPalCreditFinancing.fromJson(creditFinancingJsonObject)
 
@@ -77,15 +82,19 @@ class PayPalCreditFinancingUnitTest {
     @Throws(JSONException::class)
     fun `writes to Parcel and serializes correctly`() {
         val payPalAccountResponse = Fixtures.PAYMENT_METHODS_PAYPAL_ACCOUNT_RESPONSE
-        val creditFinancingJsonObject = JSONObject(payPalAccountResponse).getJSONArray("paypalAccounts")
-            .getJSONObject(0).getJSONObject("details")
-            .getJSONObject("creditFinancingOffered")
+        val creditFinancingJsonObject =
+            JSONObject(payPalAccountResponse)
+                .getJSONArray("paypalAccounts")
+                .getJSONObject(0)
+                .getJSONObject("details")
+                .getJSONObject("creditFinancingOffered")
 
         val preSerialized = PayPalCreditFinancing.fromJson(creditFinancingJsonObject)
-        val parcel = Parcel.obtain().apply {
-            preSerialized.writeToParcel(this, 0)
-            setDataPosition(0)
-        }
+        val parcel =
+            Parcel.obtain().apply {
+                preSerialized.writeToParcel(this, 0)
+                setDataPosition(0)
+            }
 
         val payPalCreditFinancing = parcelableCreator<PayPalCreditFinancing>().createFromParcel(parcel)
 

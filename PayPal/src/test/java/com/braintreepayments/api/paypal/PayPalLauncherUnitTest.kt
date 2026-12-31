@@ -59,13 +59,14 @@ class PayPalLauncherUnitTest {
         every { intent.data } returns Uri.parse(approvalUrl)
         every { options.url } returns Uri.parse(approvalUrl)
 
-        sut = PayPalLauncher(
-            browserSwitchClient = browserSwitchClient,
-            getAppSwitchUseCase = getAppSwitchUseCase,
-            resolvePayPalUseCase = resolvePayPalUseCase,
-            lazyAnalyticsClient = lazy { analyticsClient },
-            analyticsParamRepository = analyticsParamRepository
-        )
+        sut =
+            PayPalLauncher(
+                browserSwitchClient = browserSwitchClient,
+                getAppSwitchUseCase = getAppSwitchUseCase,
+                resolvePayPalUseCase = resolvePayPalUseCase,
+                lazyAnalyticsClient = lazy { analyticsClient },
+                analyticsParamRepository = analyticsParamRepository,
+            )
     }
 
     @Test
@@ -79,7 +80,7 @@ class PayPalLauncherUnitTest {
         assertTrue(pendingRequest is PayPalPendingRequest.Started)
         assertEquals(
             startedPendingRequest.pendingRequest,
-            (pendingRequest as PayPalPendingRequest.Started).pendingRequestString
+            (pendingRequest as PayPalPendingRequest.Started).pendingRequestString,
         )
     }
 
@@ -105,7 +106,7 @@ class PayPalLauncherUnitTest {
         every {
             browserSwitchClient.assertCanPerformBrowserSwitch(
                 eq(activity),
-                eq(options)
+                eq(options),
             )
         } throws exception
 
@@ -119,7 +120,7 @@ class PayPalLauncherUnitTest {
                 "https://developer.paypal.com/braintree/docs/guides/client-sdk/setup/" +
                 "android/v4#browser-switch-setup " +
                 "for the correct configuration: browser switch error",
-            (pendingRequest as PayPalPendingRequest.Failure).error.message
+            (pendingRequest as PayPalPendingRequest.Failure).error.message,
         )
     }
 
@@ -139,7 +140,7 @@ class PayPalLauncherUnitTest {
                 AnalyticsEventParams(
                     contextId = paymentToken,
                     appSwitchUrl = approvalUrl,
-                )
+                ),
             )
         }
 
@@ -153,7 +154,7 @@ class PayPalLauncherUnitTest {
                 AnalyticsEventParams(
                     contextId = paymentToken,
                     appSwitchUrl = approvalUrl,
-                )
+                ),
             )
         }
     }
@@ -176,7 +177,7 @@ class PayPalLauncherUnitTest {
                     contextId = paymentToken,
                     appSwitchUrl = approvalUrl,
                     isVaultRequest = true,
-                )
+                ),
             )
         }
 
@@ -191,7 +192,7 @@ class PayPalLauncherUnitTest {
                     contextId = paymentToken,
                     appSwitchUrl = approvalUrl,
                     isVaultRequest = true,
-                )
+                ),
             )
         }
     }
@@ -214,7 +215,7 @@ class PayPalLauncherUnitTest {
                     contextId = paymentToken,
                     appSwitchUrl = approvalUrl,
                     isVaultRequest = false,
-                )
+                ),
             )
         }
 
@@ -229,7 +230,7 @@ class PayPalLauncherUnitTest {
                     contextId = paymentToken,
                     appSwitchUrl = approvalUrl,
                     isVaultRequest = false,
-                )
+                ),
             )
         }
     }
@@ -252,7 +253,7 @@ class PayPalLauncherUnitTest {
                 AnalyticsEventParams(
                     contextId = paymentToken,
                     appSwitchUrl = approvalUrl,
-                )
+                ),
             )
         }
 
@@ -262,11 +263,12 @@ class PayPalLauncherUnitTest {
                 AnalyticsEventParams(
                     contextId = paymentToken,
                     appSwitchUrl = approvalUrl,
-                    errorDescription = "AndroidManifest.xml is incorrectly configured or another app " +
-                        "defines the same browser switch url as this app. See " +
-                        "https://developer.paypal.com/braintree/docs/guides/client-sdk/setup/" +
-                        "android/v4#browser-switch-setup for the correct configuration: browser switch error",
-                )
+                    errorDescription =
+                        "AndroidManifest.xml is incorrectly configured or another app " +
+                            "defines the same browser switch url as this app. See " +
+                            "https://developer.paypal.com/braintree/docs/guides/client-sdk/setup/" +
+                            "android/v4#browser-switch-setup for the correct configuration: browser switch error",
+                ),
             )
         }
     }
@@ -285,7 +287,7 @@ class PayPalLauncherUnitTest {
                 AnalyticsEventParams(
                     contextId = paymentToken,
                     appSwitchUrl = approvalUrl,
-                )
+                ),
             )
         }
 
@@ -295,8 +297,8 @@ class PayPalLauncherUnitTest {
                 AnalyticsEventParams(
                     contextId = paymentToken,
                     appSwitchUrl = approvalUrl,
-                    errorDescription = "BrowserSwitchOptions is null"
-                )
+                    errorDescription = "BrowserSwitchOptions is null",
+                ),
             )
         }
     }
@@ -313,7 +315,7 @@ class PayPalLauncherUnitTest {
         assertTrue(pendingRequest is PayPalPendingRequest.Failure)
         assertEquals(
             "BrowserSwitchOptions URL is null",
-            (pendingRequest as PayPalPendingRequest.Failure).error.message
+            (pendingRequest as PayPalPendingRequest.Failure).error.message,
         )
 
         verify {
@@ -322,7 +324,7 @@ class PayPalLauncherUnitTest {
                 AnalyticsEventParams(
                     contextId = paymentToken,
                     appSwitchUrl = approvalUrl,
-                )
+                ),
             )
         }
 
@@ -332,8 +334,8 @@ class PayPalLauncherUnitTest {
                 AnalyticsEventParams(
                     contextId = paymentToken,
                     appSwitchUrl = approvalUrl,
-                    errorDescription = "BrowserSwitchOptions URL is null"
-                )
+                    errorDescription = "BrowserSwitchOptions URL is null",
+                ),
             )
         }
     }
@@ -347,12 +349,12 @@ class PayPalLauncherUnitTest {
 
         sut.handleReturnToApp(
             PayPalPendingRequest.Started(pendingRequestString),
-            intent
+            intent,
         )
         verify {
             analyticsClient.sendEvent(
                 PayPalAnalytics.HANDLE_RETURN_STARTED,
-                AnalyticsEventParams(contextId = token, appSwitchUrl = returnUrl)
+                AnalyticsEventParams(contextId = token, appSwitchUrl = returnUrl),
             )
         }
     }
@@ -364,7 +366,7 @@ class PayPalLauncherUnitTest {
         every {
             browserSwitchClient.completeRequest(
                 intent,
-                pendingRequestString
+                pendingRequestString,
             )
         } returns browserSwitchFinalResult
 
@@ -372,15 +374,16 @@ class PayPalLauncherUnitTest {
         val slot2 = CapturingSlot<AnalyticsEventParams>()
         every { analyticsClient.sendEvent(capture(slot1), capture(slot2)) } returns Unit
 
-        val paymentAuthResult = sut.handleReturnToApp(
-            PayPalPendingRequest.Started(pendingRequestString),
-            intent
-        )
+        val paymentAuthResult =
+            sut.handleReturnToApp(
+                PayPalPendingRequest.Started(pendingRequestString),
+                intent,
+            )
 
         assertTrue(paymentAuthResult is PayPalPaymentAuthResult.Success)
         assertSame(
             browserSwitchFinalResult,
-            (paymentAuthResult as PayPalPaymentAuthResult.Success).browserSwitchSuccess
+            (paymentAuthResult as PayPalPaymentAuthResult.Success).browserSwitchSuccess,
         )
 
         verify { analyticsClient.sendEvent(any(), any()) }
@@ -406,15 +409,16 @@ class PayPalLauncherUnitTest {
         val exception = BrowserSwitchException("BrowserSwitchException")
         every { browserSwitchFinalResult.error } returns exception
 
-        val paymentAuthResult = sut.handleReturnToApp(
-            PayPalPendingRequest.Started(pendingRequestString),
-            intent
-        )
+        val paymentAuthResult =
+            sut.handleReturnToApp(
+                PayPalPendingRequest.Started(pendingRequestString),
+                intent,
+            )
 
         assertTrue(paymentAuthResult is PayPalPaymentAuthResult.Failure)
         assertSame(
             exception,
-            (paymentAuthResult as PayPalPaymentAuthResult.Failure).error
+            (paymentAuthResult as PayPalPaymentAuthResult.Failure).error,
         )
         verify {
             analyticsClient.sendEvent(any(), any())
@@ -440,7 +444,7 @@ class PayPalLauncherUnitTest {
                 AnalyticsEventParams(
                     contextId = paymentToken,
                     appSwitchUrl = approvalUrl,
-                )
+                ),
             )
         }
     }
@@ -461,7 +465,7 @@ class PayPalLauncherUnitTest {
                 AnalyticsEventParams(
                     contextId = paymentToken,
                     appSwitchUrl = approvalUrl,
-                )
+                ),
             )
         }
     }
@@ -482,7 +486,7 @@ class PayPalLauncherUnitTest {
                 AnalyticsEventParams(
                     contextId = paymentToken,
                     appSwitchUrl = approvalUrl,
-                )
+                ),
             )
         }
     }
@@ -525,10 +529,11 @@ class PayPalLauncherUnitTest {
         val slot2 = CapturingSlot<AnalyticsEventParams>()
         every { analyticsClient.sendEvent(capture(slot1), capture(slot2)) } returns Unit
 
-        val paymentAuthResult = sut.handleReturnToApp(
-            PayPalPendingRequest.Started(pendingRequestString),
-            intent
-        )
+        val paymentAuthResult =
+            sut.handleReturnToApp(
+                PayPalPendingRequest.Started(pendingRequestString),
+                intent,
+            )
 
         assertTrue(paymentAuthResult is PayPalPaymentAuthResult.NoResult)
         verify { analyticsClient.sendEvent(any(), any()) }

@@ -16,13 +16,13 @@ import kotlin.test.assertTrue
 
 @ExtendWith(RobolectricExtension::class)
 class PayPalAccountNonceUnitTest {
-
     @Test
     @Throws(JSONException::class)
     fun `from JSON parses PayPalAccountNonce with credit financing offer`() {
-        val payPalAccountNonce = PayPalAccountNonce.fromJSON(
-            JSONObject(Fixtures.PAYMENT_METHODS_PAYPAL_ACCOUNT_RESPONSE)
-        )
+        val payPalAccountNonce =
+            PayPalAccountNonce.fromJSON(
+                JSONObject(Fixtures.PAYMENT_METHODS_PAYPAL_ACCOUNT_RESPONSE),
+            )
 
         assertNotNull(payPalAccountNonce)
         assertEquals("fake-authenticate-url", payPalAccountNonce.authenticateUrl)
@@ -83,13 +83,15 @@ class PayPalAccountNonceUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `from JSON parses PayPalAccountNonce and parcels it correctly`() {
-        val payPalAccountNonce = PayPalAccountNonce.fromJSON(
-            JSONObject(Fixtures.PAYMENT_METHODS_PAYPAL_ACCOUNT_RESPONSE)
-        )
-        val parcel = Parcel.obtain().apply {
-            payPalAccountNonce.writeToParcel(this, 0)
-            setDataPosition(0)
-        }
+        val payPalAccountNonce =
+            PayPalAccountNonce.fromJSON(
+                JSONObject(Fixtures.PAYMENT_METHODS_PAYPAL_ACCOUNT_RESPONSE),
+            )
+        val parcel =
+            Parcel.obtain().apply {
+                payPalAccountNonce.writeToParcel(this, 0)
+                setDataPosition(0)
+            }
 
         val parceled = parcelableCreator<PayPalAccountNonce>().createFromParcel(parcel)
 
@@ -125,10 +127,11 @@ class PayPalAccountNonceUnitTest {
         val payPalAccountNonce = PayPalAccountNonce.fromJSON(response)
         assertNull(payPalAccountNonce.creditFinancing)
 
-        val parcel = Parcel.obtain().apply {
-            payPalAccountNonce.writeToParcel(this, 0)
-            setDataPosition(0)
-        }
+        val parcel =
+            Parcel.obtain().apply {
+                payPalAccountNonce.writeToParcel(this, 0)
+                setDataPosition(0)
+            }
 
         val parceled = parcelableCreator<PayPalAccountNonce>().createFromParcel(parcel)
 

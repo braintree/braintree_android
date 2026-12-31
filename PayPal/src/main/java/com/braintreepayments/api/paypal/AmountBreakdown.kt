@@ -41,11 +41,10 @@ data class AmountBreakdown(
     val handlingTotal: String?,
     val insuranceTotal: String?,
     val shippingDiscount: String?,
-    val discountTotal: String?
+    val discountTotal: String?,
 ) : Parcelable {
-
-    internal fun toJson(): JSONObject {
-        return JSONObject().apply {
+    internal fun toJson(): JSONObject =
+        JSONObject().apply {
             put(KEY_ITEM_TOTAL, itemTotal)
             putOpt(KEY_SHIPPING, shippingTotal)
             putOpt(KEY_HANDLING, handlingTotal)
@@ -54,7 +53,6 @@ data class AmountBreakdown(
             putOpt(KEY_SHIPPING_DISCOUNT, shippingDiscount)
             putOpt(KEY_DISCOUNT, discountTotal)
         }
-    }
 
     companion object {
         private const val KEY_ITEM_TOTAL = "item_total"

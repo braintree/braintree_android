@@ -30,7 +30,6 @@ data class PayPalCreditFinancing internal constructor(
     val totalInterest: PayPalCreditFinancingAmount? = null,
     val term: Int = 0,
 ) : Parcelable {
-
     companion object {
         private const val CARD_AMOUNT_IMMUTABLE_KEY = "cardAmountImmutable"
         private const val MONTHLY_PAYMENT_KEY = "monthlyPayment"
@@ -42,28 +41,31 @@ data class PayPalCreditFinancing internal constructor(
         @JvmStatic
         @Throws(JSONException::class)
         @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
-        fun fromJson(creditFinancing: JSONObject?): PayPalCreditFinancing {
-            return if (creditFinancing == null) {
+        fun fromJson(creditFinancing: JSONObject?): PayPalCreditFinancing =
+            if (creditFinancing == null) {
                 PayPalCreditFinancing()
             } else {
                 PayPalCreditFinancing(
-                    isCardAmountImmutable = creditFinancing.optBoolean(
-                        CARD_AMOUNT_IMMUTABLE_KEY,
-                        false
-                    ),
-                    monthlyPayment = PayPalCreditFinancingAmount.fromJson(
-                        creditFinancing.optJSONObject(MONTHLY_PAYMENT_KEY)
-                    ),
+                    isCardAmountImmutable =
+                        creditFinancing.optBoolean(
+                            CARD_AMOUNT_IMMUTABLE_KEY,
+                            false,
+                        ),
+                    monthlyPayment =
+                        PayPalCreditFinancingAmount.fromJson(
+                            creditFinancing.optJSONObject(MONTHLY_PAYMENT_KEY),
+                        ),
                     hasPayerAcceptance = creditFinancing.optBoolean(PAYER_ACCEPTANCE_KEY, false),
                     term = creditFinancing.optInt(TERM_KEY, 0),
-                    totalCost = PayPalCreditFinancingAmount.fromJson(
-                        creditFinancing.optJSONObject(TOTAL_COST_KEY)
-                    ),
-                    totalInterest = PayPalCreditFinancingAmount.fromJson(
-                        creditFinancing.optJSONObject(TOTAL_INTEREST_KEY)
-                    )
+                    totalCost =
+                        PayPalCreditFinancingAmount.fromJson(
+                            creditFinancing.optJSONObject(TOTAL_COST_KEY),
+                        ),
+                    totalInterest =
+                        PayPalCreditFinancingAmount.fromJson(
+                            creditFinancing.optJSONObject(TOTAL_INTEREST_KEY),
+                        ),
                 )
             }
-        }
     }
 }

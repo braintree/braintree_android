@@ -18,13 +18,11 @@ data class PayPalPhoneNumber(
     var countryCode: String,
     var nationalNumber: String,
 ) : Parcelable {
-
-    internal fun toJson(): JSONObject {
-        return JSONObject().apply {
+    internal fun toJson(): JSONObject =
+        JSONObject().apply {
             put(COUNTRY_CODE_KEY, countryCode)
             put(NATIONAL_NUMBER_KEY, nationalNumber)
         }
-    }
 
     companion object {
         private const val COUNTRY_CODE_KEY: String = "country_code"

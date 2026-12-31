@@ -12,9 +12,8 @@ import org.json.JSONObject
  */
 internal data class PayPalPaymentResource(
     val redirectUrl: String,
-    val isAppSwitchFlow: Boolean = false
+    val isAppSwitchFlow: Boolean = false,
 ) {
-
     companion object {
         private const val PAYMENT_RESOURCE_KEY = "paymentResource"
         private const val REDIRECT_URL_KEY = "redirectUrl"

@@ -7,7 +7,6 @@ package com.braintreepayments.api.paypal
  * [PayPalLauncher.handleReturnToApp]
  */
 sealed class PayPalPendingRequest {
-
     /**
      * A pending request was successfully started.
      *
@@ -15,11 +14,13 @@ sealed class PayPalPendingRequest {
      * [PayPalLauncher.handleReturnToApp].
      */
     class Started(
-        val pendingRequestString: String
+        val pendingRequestString: String,
     ) : PayPalPendingRequest()
 
     /**
      * An error occurred launching the PayPal browser flow. See [error] for details.
      */
-    class Failure(val error: Exception) : PayPalPendingRequest()
+    class Failure(
+        val error: Exception,
+    ) : PayPalPendingRequest()
 }
