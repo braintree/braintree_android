@@ -6,7 +6,6 @@ import io.mockk.mockk
 import org.json.JSONObject
 
 class MockkApiClientBuilder {
-
     private var tokenizeRESTError: Exception? = null
     private var tokenizeRESTSuccess: JSONObject? = null
 
