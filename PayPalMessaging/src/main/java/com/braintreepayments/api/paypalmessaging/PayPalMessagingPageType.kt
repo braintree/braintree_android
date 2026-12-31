@@ -9,7 +9,6 @@ import com.paypal.messages.config.PayPalMessagePageType
  */
 @ExperimentalBetaApi
 enum class PayPalMessagingPageType {
-
     /**
      * Home view
      */
@@ -43,16 +42,19 @@ enum class PayPalMessagingPageType {
     /**
      * Search results
      */
-    SEARCH_RESULTS;
+    SEARCH_RESULTS,
+
+    ;
 
     internal val internalValue: PayPalMessagePageType
-        get() = when (this) {
-            HOME -> PayPalMessagePageType.HOME
-            PRODUCT_DETAILS -> PayPalMessagePageType.PRODUCT_DETAILS
-            PRODUCT_LISTING -> PayPalMessagePageType.PRODUCT_LISTING
-            CART -> PayPalMessagePageType.CART
-            MINI_CART -> PayPalMessagePageType.MINI_CART
-            CHECKOUT -> PayPalMessagePageType.CHECKOUT
-            SEARCH_RESULTS -> PayPalMessagePageType.SEARCH_RESULTS
-        }
+        get() =
+            when (this) {
+                HOME -> PayPalMessagePageType.HOME
+                PRODUCT_DETAILS -> PayPalMessagePageType.PRODUCT_DETAILS
+                PRODUCT_LISTING -> PayPalMessagePageType.PRODUCT_LISTING
+                CART -> PayPalMessagePageType.CART
+                MINI_CART -> PayPalMessagePageType.MINI_CART
+                CHECKOUT -> PayPalMessagePageType.CHECKOUT
+                SEARCH_RESULTS -> PayPalMessagePageType.SEARCH_RESULTS
+            }
 }

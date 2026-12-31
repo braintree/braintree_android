@@ -7,7 +7,6 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalBetaApi::class)
 class PayPalMessagingLogoTypeUnitTest {
-
     @Test
     fun `test inline logo returns raw value inline`() {
         assertEquals(PayPalMessageLogoType.INLINE, PayPalMessagingLogoType.INLINE.internalValue)

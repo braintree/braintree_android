@@ -10,7 +10,6 @@ import com.paypal.messages.config.message.style.PayPalMessageAlignment
 
 @ExperimentalBetaApi
 enum class PayPalMessagingTextAlignment {
-
     /**
      * Text aligned to the left
      */
@@ -24,12 +23,15 @@ enum class PayPalMessagingTextAlignment {
     /**
      * Text aligned to the right
      */
-    RIGHT;
+    RIGHT,
+
+    ;
 
     internal val internalValue: PayPalMessageAlignment
-        get() = when (this) {
-            LEFT -> PayPalMessageAlignment.LEFT
-            CENTER -> PayPalMessageAlignment.CENTER
-            RIGHT -> PayPalMessageAlignment.RIGHT
-        }
+        get() =
+            when (this) {
+                LEFT -> PayPalMessageAlignment.LEFT
+                CENTER -> PayPalMessageAlignment.CENTER
+                RIGHT -> PayPalMessageAlignment.RIGHT
+            }
 }

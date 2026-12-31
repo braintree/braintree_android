@@ -7,7 +7,6 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalBetaApi::class)
 class PayPalMessagingColorUnitTest {
-
     @Test
     fun `test black color returns raw value black`() {
         assertEquals(PayPalMessageColor.BLACK, PayPalMessagingColor.BLACK.internalValue)

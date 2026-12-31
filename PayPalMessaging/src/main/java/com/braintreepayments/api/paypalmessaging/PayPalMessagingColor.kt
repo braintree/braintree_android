@@ -27,13 +27,16 @@ enum class PayPalMessagingColor {
     /**
      * Black text with a desaturated logo
      */
-    GRAYSCALE;
+    GRAYSCALE,
+
+    ;
 
     internal val internalValue: PayPalMessageColor
-        get() = when (this) {
-            BLACK -> PayPalMessageColor.BLACK
-            WHITE -> PayPalMessageColor.WHITE
-            MONOCHROME -> PayPalMessageColor.MONOCHROME
-            GRAYSCALE -> PayPalMessageColor.GRAYSCALE
-        }
+        get() =
+            when (this) {
+                BLACK -> PayPalMessageColor.BLACK
+                WHITE -> PayPalMessageColor.WHITE
+                MONOCHROME -> PayPalMessageColor.MONOCHROME
+                GRAYSCALE -> PayPalMessageColor.GRAYSCALE
+            }
 }
