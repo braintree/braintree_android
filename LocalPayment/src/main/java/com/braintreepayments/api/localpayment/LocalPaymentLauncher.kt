@@ -12,13 +12,15 @@ import com.braintreepayments.api.core.BraintreeException
 /**
  * Responsible for launching local payment user authentication in a web browser
  */
-class LocalPaymentLauncher internal constructor(private val browserSwitchClient: BrowserSwitchClient) {
+class LocalPaymentLauncher internal constructor(
+    private val browserSwitchClient: BrowserSwitchClient,
+) {
     /**
      * Used to launch the local payment flow in a web browser and deliver results to your Activity
      * @param caller Optional ActivityResultCaller parameter. If provided, it will be passed to BrowserSwitchClient
      */
     constructor(caller: ActivityResultCaller? = null) : this(
-        browserSwitchClient = if (caller != null) BrowserSwitchClient(caller) else BrowserSwitchClient()
+        browserSwitchClient = if (caller != null) BrowserSwitchClient(caller) else BrowserSwitchClient(),
     )
 
     @Throws(BrowserSwitchException::class)
@@ -39,7 +41,7 @@ class LocalPaymentLauncher internal constructor(private val browserSwitchClient:
      */
     fun launch(
         activity: ComponentActivity,
-        localPaymentAuthRequest: LocalPaymentAuthRequest.ReadyToLaunch
+        localPaymentAuthRequest: LocalPaymentAuthRequest.ReadyToLaunch,
     ): LocalPaymentPendingRequest {
         val params = localPaymentAuthRequest.requestParams
         val browserSwitchPendingRequest =
@@ -77,15 +79,16 @@ class LocalPaymentLauncher internal constructor(private val browserSwitchClient:
      */
     fun handleReturnToApp(
         pendingRequest: LocalPaymentPendingRequest.Started,
-        intent: Intent
-    ): LocalPaymentAuthResult {
-        return when (val result =
-            browserSwitchClient.completeRequest(intent, pendingRequest.pendingRequestString)) {
+        intent: Intent,
+    ): LocalPaymentAuthResult =
+        when (
+            val result =
+                browserSwitchClient.completeRequest(intent, pendingRequest.pendingRequestString)
+        ) {
             is BrowserSwitchFinalResult.Success -> LocalPaymentAuthResult.Success(result)
 
             is BrowserSwitchFinalResult.Failure -> LocalPaymentAuthResult.Failure(result.error)
 
             is BrowserSwitchFinalResult.NoResult -> LocalPaymentAuthResult.NoResult
         }
-    }
 }

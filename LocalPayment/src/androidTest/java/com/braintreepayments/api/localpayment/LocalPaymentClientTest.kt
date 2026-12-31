@@ -31,10 +31,11 @@ class LocalPaymentClientTest {
     fun setUp() {
         context = ApplicationProvider.getApplicationContext()
         countDownLatch = CountDownLatch(1)
-        braintreeClient = BraintreeClient(
-            context,
-            "sandbox_d54x7ckf_hh4cpc39zq4rgjcg"
-        )
+        braintreeClient =
+            BraintreeClient(
+                context,
+                "sandbox_d54x7ckf_hh4cpc39zq4rgjcg",
+            )
     }
 
     @Test(timeout = 10000)
@@ -46,15 +47,20 @@ class LocalPaymentClientTest {
         address.locality = "Den Haag"
         address.postalCode = "2585 GJ"
 
-        val request = LocalPaymentRequest(true,
-            address = address,
-            amount = "1.10",
-            currencyCode = "EUR",
-            email = "jon@getbraintree.com",
-            givenName = "Jon",
-            merchantAccountId = "altpay_eur",
-            phone = "639847934",
-            paymentType = "ideal", isShippingAddressRequired = true, paymentTypeCountryCode = "NL")
+        val request =
+            LocalPaymentRequest(
+                true,
+                address = address,
+                amount = "1.10",
+                currencyCode = "EUR",
+                email = "jon@getbraintree.com",
+                givenName = "Jon",
+                merchantAccountId = "altpay_eur",
+                phone = "639847934",
+                paymentType = "ideal",
+                isShippingAddressRequired = true,
+                paymentTypeCountryCode = "NL",
+            )
 
         val sut = LocalPaymentClient(braintreeClient)
         sut.createPaymentAuthRequest(request) { localPaymentAuthRequest: LocalPaymentAuthRequest ->
@@ -76,12 +82,13 @@ class LocalPaymentClientTest {
 
         val sut = LocalPaymentClient(context, Fixtures.TOKENIZATION_KEY, null)
 
-        val request = LocalPaymentRequest(
-            hasUserLocationConsent = true,
-            amount = "1.10",
-            currencyCode = "EUR",
-            paymentType = "ideal"
-        )
+        val request =
+            LocalPaymentRequest(
+                hasUserLocationConsent = true,
+                amount = "1.10",
+                currencyCode = "EUR",
+                paymentType = "ideal",
+            )
 
         sut.createPaymentAuthRequest(request) { result ->
             assertTrue(result is LocalPaymentAuthRequest.Failure)
@@ -99,11 +106,12 @@ class LocalPaymentClientTest {
     fun createPaymentAuthRequest_whenAmountIsNull_returnsFailure() {
         val sut = LocalPaymentClient(braintreeClient)
 
-        val request = LocalPaymentRequest(
-            hasUserLocationConsent = true,
-            amount = null,
-            paymentType = "ideal"
-        )
+        val request =
+            LocalPaymentRequest(
+                hasUserLocationConsent = true,
+                amount = null,
+                paymentType = "ideal",
+            )
 
         sut.createPaymentAuthRequest(request) { result ->
             assertTrue(result is LocalPaymentAuthRequest.Failure)
@@ -121,11 +129,12 @@ class LocalPaymentClientTest {
     fun createPaymentAuthRequest_whenPaymentTypeIsNull_returnsFailure() {
         val sut = LocalPaymentClient(braintreeClient)
 
-        val request = LocalPaymentRequest(
-            hasUserLocationConsent = true,
-            amount = "1.10",
-            paymentType = null
-        )
+        val request =
+            LocalPaymentRequest(
+                hasUserLocationConsent = true,
+                amount = "1.10",
+                paymentType = null,
+            )
 
         sut.createPaymentAuthRequest(request) { result ->
             assertTrue(result is LocalPaymentAuthRequest.Failure)
@@ -150,19 +159,20 @@ class LocalPaymentClientTest {
         address.locality = "Den Haag"
         address.postalCode = "2585 GJ"
 
-        val request = LocalPaymentRequest(
-            hasUserLocationConsent = true,
-            address = address,
-            amount = "1.10",
-            currencyCode = "EUR",
-            email = "jon@getbraintree.com",
-            givenName = "Jon",
-            merchantAccountId = "altpay_eur",
-            phone = "639847934",
-            paymentType = "ideal",
-            isShippingAddressRequired = true,
-            paymentTypeCountryCode = "NL"
-        )
+        val request =
+            LocalPaymentRequest(
+                hasUserLocationConsent = true,
+                address = address,
+                amount = "1.10",
+                currencyCode = "EUR",
+                email = "jon@getbraintree.com",
+                givenName = "Jon",
+                merchantAccountId = "altpay_eur",
+                phone = "639847934",
+                paymentType = "ideal",
+                isShippingAddressRequired = true,
+                paymentTypeCountryCode = "NL",
+            )
 
         val createLatch = CountDownLatch(1)
         var authRequest: LocalPaymentAuthRequest? = null
@@ -176,11 +186,12 @@ class LocalPaymentClientTest {
         val readyToLaunch = authRequest as LocalPaymentAuthRequest.ReadyToLaunch
         val paymentId = readyToLaunch.requestParams.paymentId
 
-        val authResult = simulateBrowserSwitchReturn(
-            returnUrlScheme = returnUrlScheme,
-            approvalUrl = readyToLaunch.requestParams.approvalUrl,
-            returnPath = "local-payment-success?paymentToken=$paymentId"
-        )
+        val authResult =
+            simulateBrowserSwitchReturn(
+                returnUrlScheme = returnUrlScheme,
+                approvalUrl = readyToLaunch.requestParams.approvalUrl,
+                returnPath = "local-payment-success?paymentToken=$paymentId",
+            )
         assertTrue(authResult is LocalPaymentAuthResult.Success)
 
         val tokenizeLatch = CountDownLatch(1)
@@ -204,11 +215,12 @@ class LocalPaymentClientTest {
         val returnUrlScheme = "sample-scheme"
         val sut = LocalPaymentClient(context, "sandbox_d54x7ckf_hh4cpc39zq4rgjcg", returnUrlScheme)
 
-        val authResult = simulateBrowserSwitchReturn(
-            returnUrlScheme = returnUrlScheme,
-            approvalUrl = "https://example.com/approval",
-            returnPath = "local-payment-cancel"
-        )
+        val authResult =
+            simulateBrowserSwitchReturn(
+                returnUrlScheme = returnUrlScheme,
+                approvalUrl = "https://example.com/approval",
+                returnPath = "local-payment-cancel",
+            )
         assertTrue(authResult is LocalPaymentAuthResult.Success)
 
         val tokenizeLatch = CountDownLatch(1)
@@ -225,27 +237,31 @@ class LocalPaymentClientTest {
     private fun simulateBrowserSwitchReturn(
         returnUrlScheme: String,
         approvalUrl: String,
-        returnPath: String
+        returnPath: String,
     ): LocalPaymentAuthResult {
-        val metadata = JSONObject()
-            .put("merchant-account-id", "altpay_eur")
-            .put("payment-type", "ideal")
-            .put("has-user-location-consent", true)
+        val metadata =
+            JSONObject()
+                .put("merchant-account-id", "altpay_eur")
+                .put("payment-type", "ideal")
+                .put("has-user-location-consent", true)
 
-        val pendingRequestJson = JSONObject()
-            .put("requestCode", BraintreeRequestCodes.LOCAL_PAYMENT.code)
-            .put("url", approvalUrl)
-            .put("returnUrlScheme", returnUrlScheme)
-            .put("metadata", metadata)
+        val pendingRequestJson =
+            JSONObject()
+                .put("requestCode", BraintreeRequestCodes.LOCAL_PAYMENT.code)
+                .put("url", approvalUrl)
+                .put("returnUrlScheme", returnUrlScheme)
+                .put("metadata", metadata)
 
-        val pendingRequestString = Base64.encodeToString(
-            pendingRequestJson.toString().toByteArray(Charsets.UTF_8),
-            Base64.DEFAULT
-        )
+        val pendingRequestString =
+            Base64.encodeToString(
+                pendingRequestJson.toString().toByteArray(Charsets.UTF_8),
+                Base64.DEFAULT,
+            )
 
-        val intent = Intent().apply {
-            data = Uri.parse("$returnUrlScheme://$returnPath")
-        }
+        val intent =
+            Intent().apply {
+                data = Uri.parse("$returnUrlScheme://$returnPath")
+            }
 
         val launcher = LocalPaymentLauncher()
         val pendingRequest = LocalPaymentPendingRequest.Started(pendingRequestString)

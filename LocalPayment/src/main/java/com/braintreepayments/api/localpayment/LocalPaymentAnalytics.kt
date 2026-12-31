@@ -1,7 +1,6 @@
 package com.braintreepayments.api.localpayment
 
 internal object LocalPaymentAnalytics {
-
     // Conversion Events
     const val PAYMENT_STARTED = "local-payment:start-payment:started"
     const val PAYMENT_SUCCEEDED = "local-payment:start-payment:succeeded"

@@ -23,21 +23,23 @@ class LocalPaymentRequestUnitTest {
         address.region = "CA"
         address.postalCode = "2585 GJ"
 
-        val request = LocalPaymentRequest(true,
-            address,
-            "1.10",
-            "bank-id-code",
-            "EUR",
-            "My Brand!",
-            "jon@getbraintree.com",
-            "Jon",
-            "local-merchant-account-id",
-            "ideal",
-            "NL",
-            "639847934",
-            false,
-            "Doe"
-        )
+        val request =
+            LocalPaymentRequest(
+                true,
+                address,
+                "1.10",
+                "bank-id-code",
+                "EUR",
+                "My Brand!",
+                "jon@getbraintree.com",
+                "Jon",
+                "local-merchant-account-id",
+                "ideal",
+                "NL",
+                "639847934",
+                false,
+                "Doe",
+            )
 
         assertTrue(request.hasUserLocationConsent)
 
@@ -65,7 +67,7 @@ class LocalPaymentRequestUnitTest {
         assertTrue(json.getJSONObject("experienceProfile").getBoolean("noShipping"))
         assertEquals(
             "My Brand!",
-            json.getJSONObject("experienceProfile").getString("brandName")
+            json.getJSONObject("experienceProfile").getString("brandName"),
         )
         val expectedCancelUrl = Uri.parse("http://cancel-url.com").toString()
         val expectedReturnUrl = Uri.parse("http://success-url.com").toString()

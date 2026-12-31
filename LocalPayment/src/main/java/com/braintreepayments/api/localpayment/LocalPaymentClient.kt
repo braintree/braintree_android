@@ -32,7 +32,7 @@ class LocalPaymentClient internal constructor(
     private val localPaymentApi: LocalPaymentApi = LocalPaymentApi(braintreeClient),
     private val analyticsParamRepository: AnalyticsParamRepository = AnalyticsParamRepository.instance,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Main,
-    private val coroutineScope: CoroutineScope = CoroutineScope(dispatcher)
+    private val coroutineScope: CoroutineScope = CoroutineScope(dispatcher),
 ) {
     /**
      * Used for linking events from the client to server side request
@@ -50,7 +50,7 @@ class LocalPaymentClient internal constructor(
     constructor(
         context: Context,
         authorization: String,
-        returnUrlScheme: String?
+        returnUrlScheme: String?,
     ) : this(BraintreeClient(context, authorization, returnUrlScheme))
 
     /**
@@ -63,7 +63,7 @@ class LocalPaymentClient internal constructor(
      */
     fun createPaymentAuthRequest(
         request: LocalPaymentRequest,
-        callback: LocalPaymentAuthCallback
+        callback: LocalPaymentAuthCallback,
     ) {
         coroutineScope.launch {
             val result = createPaymentAuthRequest(request)
@@ -79,17 +79,15 @@ class LocalPaymentClient internal constructor(
      * @param request [LocalPaymentRequest] with the payment details.
      * @return [LocalPaymentAuthRequest] that can be used to launch the user authentication flow.
      */
-    suspend fun createPaymentAuthRequest(
-        request: LocalPaymentRequest,
-    ): LocalPaymentAuthRequest {
+    suspend fun createPaymentAuthRequest(request: LocalPaymentRequest): LocalPaymentAuthRequest {
         analyticsParamRepository.reset()
         braintreeClient.sendAnalyticsEvent(LocalPaymentAnalytics.PAYMENT_STARTED)
 
         if (request.paymentType == null || request.amount == null) {
             return authRequestFailure(
                 BraintreeException(
-                    "LocalPaymentRequest is invalid, paymentType and amount are required."
-                )
+                    "LocalPaymentRequest is invalid, paymentType and amount are required.",
+                ),
             )
         }
 
@@ -97,7 +95,7 @@ class LocalPaymentClient internal constructor(
             val configuration = braintreeClient.getConfiguration()
             if (!configuration.isPayPalEnabled) {
                 return authRequestFailure(
-                    ConfigurationException("Local payments are not enabled for this merchant.")
+                    ConfigurationException("Local payments are not enabled for this merchant."),
                 )
             }
 
@@ -125,25 +123,25 @@ class LocalPaymentClient internal constructor(
         localPaymentAuthRequestParams: LocalPaymentAuthRequestParams,
         hasUserLocationConsent: Boolean,
     ): LocalPaymentAuthRequest {
-        val browserSwitchOptions = BrowserSwitchOptions()
-            .requestCode(BraintreeRequestCodes.LOCAL_PAYMENT.code)
-            .returnUrlScheme(braintreeClient.getReturnUrlScheme())
-            .launchType(LaunchType.ACTIVITY_CLEAR_TOP)
-            .url(Uri.parse(localPaymentAuthRequestParams.approvalUrl))
+        val browserSwitchOptions =
+            BrowserSwitchOptions()
+                .requestCode(BraintreeRequestCodes.LOCAL_PAYMENT.code)
+                .returnUrlScheme(braintreeClient.getReturnUrlScheme())
+                .launchType(LaunchType.ACTIVITY_CLEAR_TOP)
+                .url(Uri.parse(localPaymentAuthRequestParams.approvalUrl))
 
         try {
             browserSwitchOptions.metadata(
                 JSONObject()
                     .put(
                         "merchant-account-id",
-                        localPaymentAuthRequestParams.request.merchantAccountId
-                    )
-                    .put("payment-type", localPaymentAuthRequestParams.request.paymentType)
-                    .put("has-user-location-consent", hasUserLocationConsent)
+                        localPaymentAuthRequestParams.request.merchantAccountId,
+                    ).put("payment-type", localPaymentAuthRequestParams.request.paymentType)
+                    .put("has-user-location-consent", hasUserLocationConsent),
             )
         } catch (_: JSONException) {
             return authRequestFailure(
-                BraintreeException("Error parsing local payment request")
+                BraintreeException("Error parsing local payment request"),
             )
         }
 
@@ -155,7 +153,7 @@ class LocalPaymentClient internal constructor(
     private fun authRequestFailure(error: Exception): LocalPaymentAuthRequest.Failure {
         sendAnalyticsEvent(
             eventName = LocalPaymentAnalytics.PAYMENT_FAILED,
-            errorDescription = error.message
+            errorDescription = error.message,
         )
         return LocalPaymentAuthRequest.Failure(error)
     }
@@ -174,7 +172,7 @@ class LocalPaymentClient internal constructor(
     fun tokenize(
         context: Context,
         localPaymentAuthResult: LocalPaymentAuthResult.Success,
-        callback: LocalPaymentTokenizeCallback
+        callback: LocalPaymentTokenizeCallback,
     ) {
         coroutineScope.launch {
             val result = tokenize(context, localPaymentAuthResult)
@@ -197,8 +195,9 @@ class LocalPaymentClient internal constructor(
         context: Context,
         localPaymentAuthResult: LocalPaymentAuthResult.Success,
     ): LocalPaymentResult {
-        val browserSwitchResult: BrowserSwitchFinalResult.Success = localPaymentAuthResult
-            .browserSwitchSuccess
+        val browserSwitchResult: BrowserSwitchFinalResult.Success =
+            localPaymentAuthResult
+                .browserSwitchSuccess
 
         val metadata: JSONObject? = browserSwitchResult.requestMetadata
         val merchantAccountId = Json.optString(metadata, "merchant-account-id", null)
@@ -208,7 +207,7 @@ class LocalPaymentClient internal constructor(
         val deepLinkUri: Uri = browserSwitchResult.returnUrl
         val responseString = deepLinkUri.toString()
         if (responseString.lowercase(Locale.getDefault()).contains(
-                LOCAL_PAYMENT_CANCEL.lowercase(Locale.getDefault())
+                LOCAL_PAYMENT_CANCEL.lowercase(Locale.getDefault()),
             )
         ) {
             sendAnalyticsEvent(LocalPaymentAnalytics.PAYMENT_CANCELED)
@@ -217,16 +216,18 @@ class LocalPaymentClient internal constructor(
 
         return try {
             val configuration = braintreeClient.getConfiguration()
-            val clientMetadataID = dataCollector.getClientMetadataId(
-                context,
-                configuration,
-                hasUserLocationConsent
-            )
-            val localPaymentNonce = localPaymentApi.tokenize(
-                merchantAccountId,
-                responseString,
-                clientMetadataID
-            )
+            val clientMetadataID =
+                dataCollector.getClientMetadataId(
+                    context,
+                    configuration,
+                    hasUserLocationConsent,
+                )
+            val localPaymentNonce =
+                localPaymentApi.tokenize(
+                    merchantAccountId,
+                    responseString,
+                    clientMetadataID,
+                )
             sendAnalyticsEvent(LocalPaymentAnalytics.PAYMENT_SUCCEEDED)
             LocalPaymentResult.Success(localPaymentNonce)
         } catch (e: Exception) {
@@ -240,11 +241,15 @@ class LocalPaymentClient internal constructor(
         return LocalPaymentResult.Failure(error)
     }
 
-    private fun sendAnalyticsEvent(eventName: String, errorDescription: String? = null) {
-        val eventParameters = AnalyticsEventParams(
-            contextId = contextId,
-            errorDescription = errorDescription
-        )
+    private fun sendAnalyticsEvent(
+        eventName: String,
+        errorDescription: String? = null,
+    ) {
+        val eventParameters =
+            AnalyticsEventParams(
+                contextId = contextId,
+                errorDescription = errorDescription,
+            )
         braintreeClient.sendAnalyticsEvent(eventName, eventParameters)
     }
 
