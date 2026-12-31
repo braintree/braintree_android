@@ -15,25 +15,30 @@ import kotlin.coroutines.cancellation.CancellationException
 internal class CreateCustomerSessionApi(
     private val braintreeClient: BraintreeClient,
     private val customerSessionRequestBuilder: CustomerSessionRequestBuilder = CustomerSessionRequestBuilder(),
-    private val responseParser: ShopperInsightsResponseParser = ShopperInsightsResponseParser()
+    private val responseParser: ShopperInsightsResponseParser = ShopperInsightsResponseParser(),
 ) {
-
     sealed class CreateCustomerSessionResult {
-        data class Success(val sessionId: String) : CreateCustomerSessionResult()
-        data class Error(val error: Exception) : CreateCustomerSessionResult()
+        data class Success(
+            val sessionId: String,
+        ) : CreateCustomerSessionResult()
+
+        data class Error(
+            val error: Exception,
+        ) : CreateCustomerSessionResult()
     }
 
-    suspend fun execute(customerSessionRequest: CustomerSessionRequest): CreateCustomerSessionResult {
-        return try {
+    suspend fun execute(customerSessionRequest: CustomerSessionRequest): CreateCustomerSessionResult =
+        try {
             val params = JSONObject()
             params.put(
-                QUERY, """
-            mutation CreateCustomerSession(${'$'}input: CreateCustomerSessionInput!) {
-                createCustomerSession(input: ${'$'}input) {
-                    sessionId
+                QUERY,
+                """
+                mutation CreateCustomerSession(${'$'}input: CreateCustomerSessionInput!) {
+                    createCustomerSession(input: ${'$'}input) {
+                        sessionId
+                    }
                 }
-            }
-            """.trimIndent()
+                """.trimIndent(),
             )
 
             params.put(VARIABLES, assembleVariables(customerSessionRequest))
@@ -49,17 +54,17 @@ internal class CreateCustomerSessionApi(
         } catch (e: JSONException) {
             CreateCustomerSessionResult.Error(e)
         }
-    }
 
     @Throws(JSONException::class)
     private fun assembleVariables(customerSessionRequest: CustomerSessionRequest): JSONObject {
         val jsonRequestObjects = customerSessionRequestBuilder.createRequestObjects(customerSessionRequest)
 
-        val input = JSONObject().apply {
-            put(CUSTOMER, jsonRequestObjects.customer)
-            putOpt(PURCHASE_UNITS, jsonRequestObjects.purchaseUnits)
-            putOpt(PAYPAL_CAMPAIGNS, jsonRequestObjects.campaigns)
-        }
+        val input =
+            JSONObject().apply {
+                put(CUSTOMER, jsonRequestObjects.customer)
+                putOpt(PURCHASE_UNITS, jsonRequestObjects.purchaseUnits)
+                putOpt(PAYPAL_CAMPAIGNS, jsonRequestObjects.campaigns)
+            }
 
         return JSONObject().put(INPUT, input)
     }

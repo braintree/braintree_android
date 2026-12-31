@@ -21,7 +21,6 @@ import java.util.concurrent.TimeUnit
 @RunWith(AndroidJUnit4ClassRunner::class)
 @OptIn(ExperimentalBetaApi::class)
 class ShopperInsightsClientV2Test {
-
     private lateinit var context: Context
 
     @Before
@@ -44,7 +43,7 @@ class ShopperInsightsClientV2Test {
         latch.await(20, TimeUnit.SECONDS)
         assertTrue(
             "Expected Failure but got ${result?.javaClass?.simpleName}",
-            result is CustomerSessionResult.Failure
+            result is CustomerSessionResult.Failure,
         )
     }
 
@@ -57,7 +56,7 @@ class ShopperInsightsClientV2Test {
 
         sut.updateCustomerSession(
             CustomerSessionRequest(),
-            "fake-session-id"
+            "fake-session-id",
         ) { sessionResult ->
             result = sessionResult
             latch.countDown()
@@ -66,7 +65,7 @@ class ShopperInsightsClientV2Test {
         latch.await(20, TimeUnit.SECONDS)
         assertTrue(
             "Expected Failure but got ${result?.javaClass?.simpleName}",
-            result is CustomerSessionResult.Failure
+            result is CustomerSessionResult.Failure,
         )
     }
 
@@ -79,7 +78,7 @@ class ShopperInsightsClientV2Test {
 
         sut.generateCustomerRecommendations(
             CustomerSessionRequest(),
-            "fake-session-id"
+            "fake-session-id",
         ) { recommendationsResult ->
             result = recommendationsResult
             latch.countDown()
@@ -88,7 +87,7 @@ class ShopperInsightsClientV2Test {
         latch.await(20, TimeUnit.SECONDS)
         assertTrue(
             "Expected Failure but got ${result?.javaClass?.simpleName}",
-            result is CustomerRecommendationsResult.Failure
+            result is CustomerRecommendationsResult.Failure,
         )
     }
 
@@ -104,9 +103,9 @@ class ShopperInsightsClientV2Test {
         sut.generateCustomerRecommendations(
             CustomerSessionRequest(
                 hashedEmail = "abc123",
-                hashedPhoneNumber = "def456"
+                hashedPhoneNumber = "def456",
             ),
-            "test-session-id"
+            "test-session-id",
         ) { recommendationsResult ->
             result = recommendationsResult
             latch.countDown()
@@ -128,7 +127,7 @@ class ShopperInsightsClientV2Test {
 
         sut.generateCustomerRecommendations(
             customerSessionRequest = null,
-            sessionId = "test-session-id"
+            sessionId = "test-session-id",
         ) { recommendationsResult ->
             result = recommendationsResult
             latch.countDown()
@@ -137,7 +136,7 @@ class ShopperInsightsClientV2Test {
         latch.await(20, TimeUnit.SECONDS)
         assertTrue(
             "Expected Failure but got ${result?.javaClass?.simpleName}",
-            result is CustomerRecommendationsResult.Failure
+            result is CustomerRecommendationsResult.Failure,
         )
     }
 
@@ -152,7 +151,7 @@ class ShopperInsightsClientV2Test {
 
         sut.generateCustomerRecommendations(
             customerSessionRequest = CustomerSessionRequest(hashedEmail = "abc123"),
-            sessionId = null
+            sessionId = null,
         ) { recommendationsResult ->
             result = recommendationsResult
             latch.countDown()
@@ -161,7 +160,7 @@ class ShopperInsightsClientV2Test {
         latch.await(20, TimeUnit.SECONDS)
         assertTrue(
             "Expected Failure but got ${result?.javaClass?.simpleName}",
-            result is CustomerRecommendationsResult.Failure
+            result is CustomerRecommendationsResult.Failure,
         )
     }
 
@@ -177,12 +176,13 @@ class ShopperInsightsClientV2Test {
         sut.generateCustomerRecommendations(
             CustomerSessionRequest(
                 hashedEmail = "abc123",
-                purchaseUnits = listOf(
-                    PurchaseUnit(amount = "100.00", currencyCode = "USD"),
-                    PurchaseUnit(amount = "200.00", currencyCode = "EUR")
-                )
+                purchaseUnits =
+                    listOf(
+                        PurchaseUnit(amount = "100.00", currencyCode = "USD"),
+                        PurchaseUnit(amount = "200.00", currencyCode = "EUR"),
+                    ),
             ),
-            "test-session-id"
+            "test-session-id",
         ) { recommendationsResult ->
             result = recommendationsResult
             latch.countDown()
@@ -191,19 +191,20 @@ class ShopperInsightsClientV2Test {
         latch.await(20, TimeUnit.SECONDS)
         assertTrue(
             "Expected Failure but got ${result?.javaClass?.simpleName}",
-            result is CustomerRecommendationsResult.Failure
+            result is CustomerRecommendationsResult.Failure,
         )
     }
 
     @Test(timeout = 1000)
     fun customerSessionRequest_constructsWithAllFields() {
-        val request = CustomerSessionRequest(
-            hashedEmail = "abc123",
-            hashedPhoneNumber = "def456",
-            payPalAppInstalled = true,
-            venmoAppInstalled = false,
-            purchaseUnits = listOf(PurchaseUnit("10.00", "USD"))
-        )
+        val request =
+            CustomerSessionRequest(
+                hashedEmail = "abc123",
+                hashedPhoneNumber = "def456",
+                payPalAppInstalled = true,
+                venmoAppInstalled = false,
+                purchaseUnits = listOf(PurchaseUnit("10.00", "USD")),
+            )
 
         assertEquals("abc123", request.hashedEmail)
         assertEquals("def456", request.hashedPhoneNumber)
@@ -244,13 +245,15 @@ class ShopperInsightsClientV2Test {
 
     @Test(timeout = 1000)
     fun customerSessionRequest_withMultiplePurchaseUnits_constructsCorrectly() {
-        val request = CustomerSessionRequest(
-            purchaseUnits = listOf(
-                PurchaseUnit("100.00", "USD"),
-                PurchaseUnit("200.00", "EUR"),
-                PurchaseUnit("300.00", "GBP")
+        val request =
+            CustomerSessionRequest(
+                purchaseUnits =
+                    listOf(
+                        PurchaseUnit("100.00", "USD"),
+                        PurchaseUnit("200.00", "EUR"),
+                        PurchaseUnit("300.00", "GBP"),
+                    ),
             )
-        )
 
         assertEquals(3, request.purchaseUnits?.size)
         assertEquals("100.00", request.purchaseUnits?.get(0)?.amount)

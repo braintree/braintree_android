@@ -5,9 +5,12 @@ package com.braintreepayments.api.shopperinsights
  * [ShopperInsightsClient] depends on.
  */
 internal class ShopperInsightsApi(
-    private val eligiblePaymentsApi: EligiblePaymentsApi
+    private val eligiblePaymentsApi: EligiblePaymentsApi,
 ) {
-    fun findEligiblePayments(request: EligiblePaymentsApiRequest, callback: EligiblePaymentsCallback) {
+    fun findEligiblePayments(
+        request: EligiblePaymentsApiRequest,
+        callback: EligiblePaymentsCallback,
+    ) {
         eligiblePaymentsApi.execute(request, callback)
     }
 }

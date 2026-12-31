@@ -3,8 +3,9 @@ package com.braintreepayments.api.shopperinsights
 /**
  * The order or ranking in which payment buttons appear.
  */
-enum class ButtonOrder(internal val stringValue: String) {
-
+enum class ButtonOrder(
+    internal val stringValue: String,
+) {
     /**
      * First place
      */
@@ -48,5 +49,5 @@ enum class ButtonOrder(internal val stringValue: String) {
     /**
      * Greater than Eighth place
      */
-    OTHER("other")
+    OTHER("other"),
 }

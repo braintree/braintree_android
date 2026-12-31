@@ -18,5 +18,5 @@ data class CustomerRecommendations internal constructor(
     val sessionId: String?,
     val isInPayPalNetwork: Boolean?,
     val paymentRecommendations: List<PaymentOptions>?,
-    val expiresAt: String? = null
+    val expiresAt: String? = null,
 )

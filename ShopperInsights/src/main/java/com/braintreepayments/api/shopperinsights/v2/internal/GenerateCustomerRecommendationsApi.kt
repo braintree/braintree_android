@@ -18,25 +18,27 @@ import kotlin.coroutines.cancellation.CancellationException
 @Suppress("TooGenericExceptionCaught")
 internal class GenerateCustomerRecommendationsApi(
     private val braintreeClient: BraintreeClient,
-    private val customerSessionRequestBuilder: CustomerSessionRequestBuilder = CustomerSessionRequestBuilder()
+    private val customerSessionRequestBuilder: CustomerSessionRequestBuilder = CustomerSessionRequestBuilder(),
 ) {
-
     sealed class GenerateCustomerRecommendationsResult {
         data class Success(
-            val customerRecommendations: CustomerRecommendations
+            val customerRecommendations: CustomerRecommendations,
         ) : GenerateCustomerRecommendationsResult()
 
-        data class Error(val error: Exception) : GenerateCustomerRecommendationsResult()
+        data class Error(
+            val error: Exception,
+        ) : GenerateCustomerRecommendationsResult()
     }
 
     suspend fun execute(
         customerSessionRequest: CustomerSessionRequest?,
-        sessionId: String?
-    ): GenerateCustomerRecommendationsResult {
-        return try {
+        sessionId: String?,
+    ): GenerateCustomerRecommendationsResult =
+        try {
             val params = JSONObject()
             params.put(
-                QUERY, """
+                QUERY,
+                """
                 mutation GenerateCustomerRecommendations(${'$'}input: GenerateCustomerRecommendationsInput!) {
                     generateCustomerRecommendations(input: ${'$'}input) {
                         sessionId
@@ -48,7 +50,7 @@ internal class GenerateCustomerRecommendationsApi(
                         expiresAt
                     }
                 }
-                """.trimIndent()
+                """.trimIndent(),
             )
 
             params.put(VARIABLES, assembleVariables(sessionId, customerSessionRequest))
@@ -64,23 +66,23 @@ internal class GenerateCustomerRecommendationsApi(
         } catch (e: JSONException) {
             GenerateCustomerRecommendationsResult.Error(e)
         }
-    }
 
     @Throws(JSONException::class)
     private fun assembleVariables(
         sessionId: String?,
-        customerSessionRequest: CustomerSessionRequest?
+        customerSessionRequest: CustomerSessionRequest?,
     ): JSONObject {
-        val input = JSONObject().apply {
-            putOpt(SESSION_ID, sessionId)
+        val input =
+            JSONObject().apply {
+                putOpt(SESSION_ID, sessionId)
 
-            if (customerSessionRequest != null) {
-                val jsonRequestObjects = customerSessionRequestBuilder.createRequestObjects(customerSessionRequest)
-                put(CUSTOMER, jsonRequestObjects.customer)
-                putOpt(PURCHASE_UNITS, jsonRequestObjects.purchaseUnits)
-                putOpt(PAYPAL_CAMPAIGNS, jsonRequestObjects.campaigns)
+                if (customerSessionRequest != null) {
+                    val jsonRequestObjects = customerSessionRequestBuilder.createRequestObjects(customerSessionRequest)
+                    put(CUSTOMER, jsonRequestObjects.customer)
+                    putOpt(PURCHASE_UNITS, jsonRequestObjects.purchaseUnits)
+                    putOpt(PAYPAL_CAMPAIGNS, jsonRequestObjects.campaigns)
+                }
             }
-        }
 
         return JSONObject().put(INPUT, input)
     }
@@ -109,8 +111,8 @@ internal class GenerateCustomerRecommendationsApi(
             paymentOptions.add(
                 PaymentOptions(
                     paymentOption = recommendation.getString("paymentOption"),
-                    recommendedPriority = recommendation.getInt("recommendedPriority")
-                )
+                    recommendedPriority = recommendation.getInt("recommendedPriority"),
+                ),
             )
         }
 
@@ -118,7 +120,7 @@ internal class GenerateCustomerRecommendationsApi(
             sessionId = sessionId,
             isInPayPalNetwork = isInPayPalNetwork,
             paymentRecommendations = paymentOptions,
-            expiresAt = expiresAt
+            expiresAt = expiresAt,
         )
     }
 

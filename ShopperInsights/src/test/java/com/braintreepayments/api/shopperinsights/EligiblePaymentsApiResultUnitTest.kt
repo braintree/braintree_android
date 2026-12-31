@@ -6,13 +6,13 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-@Suppress("MaxLineLength")
+@Suppress("MaxLineLength", "ktlint:standard:max-line-length")
 class EligiblePaymentsApiResultUnitTest {
-
     @Test
     fun `when fromJson is called with venmo eligibility fields, canBeVaulted, eligibleInPayPalNetwork, and recommended are parsed and recommendedPriority defaults to 0`() {
         // Sample JSON string
-        val jsonString = """
+        val jsonString =
+            """
             {
                 "eligible_methods": {
                     "venmo": {
@@ -22,7 +22,7 @@ class EligiblePaymentsApiResultUnitTest {
                     }
                 }
             }
-        """.trimIndent()
+            """.trimIndent()
 
         // Convert JSON string to ShopperInsightApiResult object
         val result = EligiblePaymentsApiResult.fromJson(jsonString)
@@ -39,7 +39,8 @@ class EligiblePaymentsApiResultUnitTest {
     @Test
     fun `when fromJson is called with paypal eligibility fields, canBeVaulted, eligibleInPayPalNetwork, recommended, and recommendedPriority are parsed`() {
         // Sample JSON string
-        val jsonString = """
+        val jsonString =
+            """
             {
                 "eligible_methods": {
                     "paypal": {
@@ -50,7 +51,7 @@ class EligiblePaymentsApiResultUnitTest {
                     }
                 }
             }
-        """.trimIndent()
+            """.trimIndent()
 
         // Convert JSON string to ShopperInsightApiResult object
         val result = EligiblePaymentsApiResult.fromJson(jsonString)

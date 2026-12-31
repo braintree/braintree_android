@@ -12,45 +12,58 @@ import kotlin.test.assertNull
 
 @ExperimentalBetaApi
 class CustomerSessionRequestBuilderUnitTest {
-
     private val requestBuilder = CustomerSessionRequestBuilder()
 
     @Test
     fun `createRequestObjects builds correct JSON objects when purchaseUnits are provided`() {
-        val customerSessionRequest = CustomerSessionRequest(
-            hashedEmail = "hashedEmail",
-            hashedPhoneNumber = "hashedPhoneNumber",
-            payPalAppInstalled = true,
-            venmoAppInstalled = false,
-            purchaseUnits = listOf(
-                PurchaseUnit(amount = "100.00", currencyCode = "USD"),
-                PurchaseUnit(amount = "200.00", currencyCode = "EUR")
+        val customerSessionRequest =
+            CustomerSessionRequest(
+                hashedEmail = "hashedEmail",
+                hashedPhoneNumber = "hashedPhoneNumber",
+                payPalAppInstalled = true,
+                venmoAppInstalled = false,
+                purchaseUnits =
+                    listOf(
+                        PurchaseUnit(amount = "100.00", currencyCode = "USD"),
+                        PurchaseUnit(amount = "200.00", currencyCode = "EUR"),
+                    ),
             )
-        )
 
         val result = requestBuilder.createRequestObjects(customerSessionRequest)
 
-        val expectedCustomer = JSONObject().apply {
-            put("hashedEmail", "hashedEmail")
-            put("hashedPhoneNumber", "hashedPhoneNumber")
-            put("paypalAppInstalled", true)
-            put("venmoAppInstalled", false)
-        }
+        val expectedCustomer =
+            JSONObject().apply {
+                put("hashedEmail", "hashedEmail")
+                put("hashedPhoneNumber", "hashedPhoneNumber")
+                put("paypalAppInstalled", true)
+                put("venmoAppInstalled", false)
+            }
 
-        val expectedPurchaseUnits = JSONArray().apply {
-            put(JSONObject().apply {
-                put("amount", JSONObject().apply {
-                    put("value", "100.00")
-                    put("currencyCode", "USD")
-                })
-            })
-            put(JSONObject().apply {
-                put("amount", JSONObject().apply {
-                    put("value", "200.00")
-                    put("currencyCode", "EUR")
-                })
-            })
-        }
+        val expectedPurchaseUnits =
+            JSONArray().apply {
+                put(
+                    JSONObject().apply {
+                        put(
+                            "amount",
+                            JSONObject().apply {
+                                put("value", "100.00")
+                                put("currencyCode", "USD")
+                            },
+                        )
+                    },
+                )
+                put(
+                    JSONObject().apply {
+                        put(
+                            "amount",
+                            JSONObject().apply {
+                                put("value", "200.00")
+                                put("currencyCode", "EUR")
+                            },
+                        )
+                    },
+                )
+            }
 
         JSONAssert.assertEquals(expectedCustomer, result.customer, false)
         JSONAssert.assertEquals(expectedPurchaseUnits, result.purchaseUnits, false)
@@ -58,23 +71,25 @@ class CustomerSessionRequestBuilderUnitTest {
 
     @Test
     fun `createRequestObjects builds correct JSON objects when purchaseUnits are null`() {
-        val customerSessionRequest = CustomerSessionRequest(
-            hashedEmail = "hashedEmail",
-            hashedPhoneNumber = "hashedPhoneNumber",
-            payPalAppInstalled = true,
-            venmoAppInstalled = false,
-            purchaseUnits = null,
-            payPalCampaigns = null
-        )
+        val customerSessionRequest =
+            CustomerSessionRequest(
+                hashedEmail = "hashedEmail",
+                hashedPhoneNumber = "hashedPhoneNumber",
+                payPalAppInstalled = true,
+                venmoAppInstalled = false,
+                purchaseUnits = null,
+                payPalCampaigns = null,
+            )
 
         val result = requestBuilder.createRequestObjects(customerSessionRequest)
 
-        val expectedCustomer = JSONObject().apply {
-            put("hashedEmail", "hashedEmail")
-            put("hashedPhoneNumber", "hashedPhoneNumber")
-            put("paypalAppInstalled", true)
-            put("venmoAppInstalled", false)
-        }
+        val expectedCustomer =
+            JSONObject().apply {
+                put("hashedEmail", "hashedEmail")
+                put("hashedPhoneNumber", "hashedPhoneNumber")
+                put("paypalAppInstalled", true)
+                put("venmoAppInstalled", false)
+            }
 
         JSONAssert.assertEquals(expectedCustomer, result.customer, false)
         assertNull(result.purchaseUnits)
@@ -83,19 +98,22 @@ class CustomerSessionRequestBuilderUnitTest {
 
     @Test
     fun `createRequestObjects builds correct JSON array when campaigns are provided`() {
-        val customerSessionRequest = CustomerSessionRequest(
-            payPalCampaigns = listOf(
-                ShopperInsightsCampaign(id = "campaign-1"),
-                ShopperInsightsCampaign(id = "campaign-2")
+        val customerSessionRequest =
+            CustomerSessionRequest(
+                payPalCampaigns =
+                    listOf(
+                        ShopperInsightsCampaign(id = "campaign-1"),
+                        ShopperInsightsCampaign(id = "campaign-2"),
+                    ),
             )
-        )
 
         val result = requestBuilder.createRequestObjects(customerSessionRequest)
 
-        val expectedCampaigns = JSONArray().apply {
-            put(JSONObject().put("id", "campaign-1"))
-            put(JSONObject().put("id", "campaign-2"))
-        }
+        val expectedCampaigns =
+            JSONArray().apply {
+                put(JSONObject().put("id", "campaign-1"))
+                put(JSONObject().put("id", "campaign-2"))
+            }
 
         JSONAssert.assertEquals(expectedCampaigns, result.campaigns, true)
     }

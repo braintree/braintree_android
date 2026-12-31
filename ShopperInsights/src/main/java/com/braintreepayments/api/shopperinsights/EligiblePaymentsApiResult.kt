@@ -8,7 +8,7 @@ import org.json.JSONObject
  * @property eligibleMethods Contains the payment methods available to the shopper.
  */
 internal data class EligiblePaymentsApiResult(
-    val eligibleMethods: EligiblePaymentMethods
+    val eligibleMethods: EligiblePaymentMethods,
 ) {
     companion object {
         fun fromJson(jsonString: String): EligiblePaymentsApiResult {

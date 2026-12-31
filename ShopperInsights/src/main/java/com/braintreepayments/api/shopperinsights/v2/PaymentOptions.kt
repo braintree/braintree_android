@@ -13,5 +13,5 @@ import com.braintreepayments.api.core.ExperimentalBetaApi
 @ExperimentalBetaApi
 data class PaymentOptions(
     val paymentOption: String,
-    val recommendedPriority: Int
+    val recommendedPriority: Int,
 )

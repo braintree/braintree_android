@@ -12,5 +12,5 @@ import com.braintreepayments.api.core.ExperimentalBetaApi
 @ExperimentalBetaApi
 data class ShopperInsightsBuyerPhone(
     var countryCode: String,
-    var nationalNumber: String
+    var nationalNumber: String,
 )

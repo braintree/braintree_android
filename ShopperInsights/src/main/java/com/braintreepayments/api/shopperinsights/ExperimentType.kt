@@ -3,16 +3,18 @@ package com.braintreepayments.api.shopperinsights
 /**
  * An ExperimentType that is either a control or test type.
  */
-enum class ExperimentType(private val rawValue: String) {
+enum class ExperimentType(
+    private val rawValue: String,
+) {
     CONTROL("control"),
-    TEST("test");
+    TEST("test"),
+    ;
 
-    internal fun formattedExperiment(): String {
-        return """
+    internal fun formattedExperiment(): String =
+        """
             [
                 { "exp_name" : "PaymentReady" }
                 { "treatment_name" : $rawValue }
             ]
         """
-    }
 }

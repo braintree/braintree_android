@@ -13,9 +13,9 @@ import com.braintreepayments.api.shopperinsights.ShopperInsightsAnalytics
 import com.braintreepayments.api.shopperinsights.ShopperInsightsAnalytics.BUTTON_PRESENTED
 import com.braintreepayments.api.shopperinsights.ShopperInsightsAnalytics.BUTTON_SELECTED
 import com.braintreepayments.api.shopperinsights.v2.internal.CreateCustomerSessionApi
-import com.braintreepayments.api.shopperinsights.v2.internal.UpdateCustomerSessionApi
 import com.braintreepayments.api.shopperinsights.v2.internal.GenerateCustomerRecommendationsApi
 import com.braintreepayments.api.shopperinsights.v2.internal.GenerateCustomerRecommendationsApi.GenerateCustomerRecommendationsResult
+import com.braintreepayments.api.shopperinsights.v2.internal.UpdateCustomerSessionApi
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -43,18 +43,17 @@ class ShopperInsightsClientV2 internal constructor(
     private val deviceInspector: DeviceInspector = DeviceInspectorProvider().deviceInspector,
     lazyAnalyticsClient: Lazy<AnalyticsClient> = AnalyticsClient.lazyInstance,
     private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main,
-    private val coroutineScope: CoroutineScope = CoroutineScope(mainDispatcher)
+    private val coroutineScope: CoroutineScope = CoroutineScope(mainDispatcher),
 ) {
-
     /**
      * @param context: an Android context
      * @param authorization: a Tokenization Key or Client Token used to authenticate
      */
     constructor(
         context: Context,
-        authorization: String
+        authorization: String,
     ) : this(
-        BraintreeClient(context, authorization)
+        BraintreeClient(context, authorization),
     )
 
     private val analyticsClient: AnalyticsClient by lazyAnalyticsClient
@@ -69,7 +68,7 @@ class ShopperInsightsClientV2 internal constructor(
      */
     fun createCustomerSession(
         customerSessionRequest: CustomerSessionRequest,
-        customerSessionCallback: (customerSessionResult: CustomerSessionResult) -> Unit
+        customerSessionCallback: (customerSessionResult: CustomerSessionResult) -> Unit,
     ) {
         coroutineScope.launch {
             val result = createCustomerSession(customerSessionRequest)
@@ -85,9 +84,7 @@ class ShopperInsightsClientV2 internal constructor(
      *
      * Note: **This feature is in beta. It's public API may change in future releases.**
      */
-    suspend fun createCustomerSession(
-        customerSessionRequest: CustomerSessionRequest
-    ): CustomerSessionResult {
+    suspend fun createCustomerSession(customerSessionRequest: CustomerSessionRequest): CustomerSessionResult {
         analyticsClient.sendEvent(ShopperInsightsAnalytics.CREATE_CUSTOMER_SESSION_STARTED)
         return when (
             val createCustomerSessionResult = createCustomerSessionApi.execute(customerSessionRequest)
@@ -116,7 +113,7 @@ class ShopperInsightsClientV2 internal constructor(
     fun updateCustomerSession(
         customerSessionRequest: CustomerSessionRequest,
         sessionId: String,
-        customerSessionCallback: (customerSessionResult: CustomerSessionResult) -> Unit
+        customerSessionCallback: (customerSessionResult: CustomerSessionResult) -> Unit,
     ) {
         coroutineScope.launch {
             val result = updateCustomerSession(customerSessionRequest, sessionId)
@@ -135,7 +132,7 @@ class ShopperInsightsClientV2 internal constructor(
      */
     suspend fun updateCustomerSession(
         customerSessionRequest: CustomerSessionRequest,
-        sessionId: String
+        sessionId: String,
     ): CustomerSessionResult {
         analyticsClient.sendEvent(ShopperInsightsAnalytics.UPDATE_CUSTOMER_SESSION_STARTED)
         return when (
@@ -166,7 +163,7 @@ class ShopperInsightsClientV2 internal constructor(
     fun generateCustomerRecommendations(
         customerSessionRequest: CustomerSessionRequest? = null,
         sessionId: String? = null,
-        customerRecommendationsCallback: (customerRecommendationsResult: CustomerRecommendationsResult) -> Unit
+        customerRecommendationsCallback: (customerRecommendationsResult: CustomerRecommendationsResult) -> Unit,
     ) {
         coroutineScope.launch {
             val result = generateCustomerRecommendations(customerSessionRequest, sessionId)
@@ -217,13 +214,14 @@ class ShopperInsightsClientV2 internal constructor(
         presentmentDetails: PresentmentDetails,
         sessionId: String,
     ) {
-        val params = AnalyticsEventParams(
-            experiment = presentmentDetails.type.formattedExperiment(),
-            shopperSessionId = sessionId,
-            buttonType = buttonType.stringValue,
-            buttonOrder = presentmentDetails.buttonOrder.stringValue,
-            pageType = presentmentDetails.pageType.stringValue
-        )
+        val params =
+            AnalyticsEventParams(
+                experiment = presentmentDetails.type.formattedExperiment(),
+                shopperSessionId = sessionId,
+                buttonType = buttonType.stringValue,
+                buttonOrder = presentmentDetails.buttonOrder.stringValue,
+                pageType = presentmentDetails.pageType.stringValue,
+            )
         analyticsClient.sendEvent(BUTTON_PRESENTED, params)
     }
 
@@ -237,24 +235,21 @@ class ShopperInsightsClientV2 internal constructor(
         buttonType: ButtonType,
         sessionId: String,
     ) {
-        val params = AnalyticsEventParams(
-            shopperSessionId = sessionId,
-            buttonType = buttonType.stringValue,
-        )
+        val params =
+            AnalyticsEventParams(
+                shopperSessionId = sessionId,
+                buttonType = buttonType.stringValue,
+            )
         analyticsClient.sendEvent(BUTTON_SELECTED, params)
     }
 
     /**
      * Indicates whether the PayPal App is installed.
      */
-    fun isPayPalAppInstalled(): Boolean {
-        return deviceInspector.isPayPalInstalled()
-    }
+    fun isPayPalAppInstalled(): Boolean = deviceInspector.isPayPalInstalled()
 
     /**
      * Indicates whether the Venmo App is installed.
      */
-    fun isVenmoAppInstalled(context: Context): Boolean {
-        return deviceInspector.isVenmoInstalled(context)
-    }
+    fun isVenmoAppInstalled(context: Context): Boolean = deviceInspector.isVenmoInstalled(context)
 }

@@ -10,5 +10,5 @@ package com.braintreepayments.api.shopperinsights
 data class PresentmentDetails(
     val type: ExperimentType,
     val buttonOrder: ButtonOrder,
-    val pageType: PageType
+    val pageType: PageType,
 )

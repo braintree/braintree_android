@@ -9,9 +9,11 @@ import org.json.JSONObject
  * Parser for Shopper Insights v2 API responses.
  */
 internal class ShopperInsightsResponseParser {
-
     @Throws(JSONException::class, BraintreeException::class)
-    fun parseSessionId(responseBody: String, graphQLCall: String): String {
+    fun parseSessionId(
+        responseBody: String,
+        graphQLCall: String,
+    ): String {
         val responseJSON = JSONObject(responseBody)
 
         val errors = responseJSON.optJSONArray(GraphQLConstants.Keys.ERRORS)

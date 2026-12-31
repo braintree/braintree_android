@@ -39,7 +39,6 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalBetaApi::class, ExperimentalCoroutinesApi::class)
 class ShopperInsightsClientV2UnitTest {
-
     private val braintreeClient = mockk<BraintreeClient>(relaxed = true)
     private val deviceInspector = mockk<DeviceInspector>(relaxed = true)
     private val analyticsClient: AnalyticsClient = mockk(relaxed = true)
@@ -57,14 +56,15 @@ class ShopperInsightsClientV2UnitTest {
 
     @BeforeEach
     fun setUp() {
-        subject = ShopperInsightsClientV2(
-            braintreeClient = braintreeClient,
-            createCustomerSessionApi = createCustomerSessionApi,
-            updateCustomerSessionApi = updateCustomerSessionApi,
-            generateCustomerRecommendationsApi = generateCustomerRecommendationsApi,
-            deviceInspector = deviceInspector,
-            lazy { analyticsClient }
-        )
+        subject =
+            ShopperInsightsClientV2(
+                braintreeClient = braintreeClient,
+                createCustomerSessionApi = createCustomerSessionApi,
+                updateCustomerSessionApi = updateCustomerSessionApi,
+                generateCustomerRecommendationsApi = generateCustomerRecommendationsApi,
+                deviceInspector = deviceInspector,
+                lazy { analyticsClient },
+            )
         Dispatchers.setMain(testDispatcher)
     }
 
@@ -77,12 +77,13 @@ class ShopperInsightsClientV2UnitTest {
     fun `when sendPresentedEvent is called, BUTTON_PRESENTED event is sent`() {
         subject.sendPresentedEvent(
             buttonType = ButtonType.PAYPAL,
-            presentmentDetails = PresentmentDetails(
-                type = ExperimentType.CONTROL,
-                buttonOrder = ButtonOrder.FIRST,
-                pageType = PageType.CHECKOUT
-            ),
-            sessionId = sessionId
+            presentmentDetails =
+                PresentmentDetails(
+                    type = ExperimentType.CONTROL,
+                    buttonOrder = ButtonOrder.FIRST,
+                    pageType = PageType.CHECKOUT,
+                ),
+            sessionId = sessionId,
         )
 
         verify {
@@ -93,8 +94,8 @@ class ShopperInsightsClientV2UnitTest {
                     shopperSessionId = sessionId,
                     buttonType = ButtonType.PAYPAL.stringValue,
                     buttonOrder = ButtonOrder.FIRST.stringValue,
-                    pageType = PageType.CHECKOUT.stringValue
-                )
+                    pageType = PageType.CHECKOUT.stringValue,
+                ),
             )
         }
     }
@@ -109,7 +110,7 @@ class ShopperInsightsClientV2UnitTest {
                 AnalyticsEventParams(
                     shopperSessionId = sessionId,
                     buttonType = ButtonType.VENMO.stringValue,
-                )
+                ),
             )
         }
     }
@@ -136,251 +137,256 @@ class ShopperInsightsClientV2UnitTest {
 
     @Test
     fun `when createCustomerSession is called and succeeds, callback is invoked with Success`() =
-    runTest(testDispatcher) {
-        val customerSessionRequest = mockk<CustomerSessionRequest>()
-        val sessionId = "test-session-id"
+        runTest(testDispatcher) {
+            val customerSessionRequest = mockk<CustomerSessionRequest>()
+            val sessionId = "test-session-id"
 
-        coEvery {
-            createCustomerSessionApi.execute(customerSessionRequest)
-        } answers {
-            CreateCustomerSessionResult.Success(sessionId)
+            coEvery {
+                createCustomerSessionApi.execute(customerSessionRequest)
+            } answers {
+                CreateCustomerSessionResult.Success(sessionId)
+            }
+
+            var result: CustomerSessionResult? = null
+            subject.createCustomerSession(customerSessionRequest) { result = it }
+            advanceUntilIdle()
+
+            assert(result is CustomerSessionResult.Success)
+            assertEquals(sessionId, (result as CustomerSessionResult.Success).sessionId)
         }
-
-        var result: CustomerSessionResult? = null
-        subject.createCustomerSession(customerSessionRequest) { result = it }
-        advanceUntilIdle()
-
-        assert(result is CustomerSessionResult.Success)
-        assertEquals(sessionId, (result as CustomerSessionResult.Success).sessionId)
-    }
 
     @Test
     fun `when createCustomerSession is called and fails, callback is invoked with Failure`() =
-    runTest(testDispatcher) {
-        val customerSessionRequest = mockk<CustomerSessionRequest>()
-        val error = Exception("Test error")
+        runTest(testDispatcher) {
+            val customerSessionRequest = mockk<CustomerSessionRequest>()
+            val error = Exception("Test error")
 
-        coEvery {
-            createCustomerSessionApi.execute(customerSessionRequest)
-        } answers {
-            CreateCustomerSessionResult.Error(error)
+            coEvery {
+                createCustomerSessionApi.execute(customerSessionRequest)
+            } answers {
+                CreateCustomerSessionResult.Error(error)
+            }
+
+            var result: CustomerSessionResult? = null
+            subject.createCustomerSession(customerSessionRequest) { result = it }
+            advanceUntilIdle()
+
+            assert(result is CustomerSessionResult.Failure)
+            assertEquals(error, (result as CustomerSessionResult.Failure).error)
         }
-
-        var result: CustomerSessionResult? = null
-        subject.createCustomerSession(customerSessionRequest) { result = it }
-        advanceUntilIdle()
-
-        assert(result is CustomerSessionResult.Failure)
-        assertEquals(error, (result as CustomerSessionResult.Failure).error)
-    }
 
     @Test
     fun `when updateCustomerSession is called and succeeds, callback is invoked with Success`() =
-    runTest(testDispatcher) {
-        val customerSessionRequest = mockk<CustomerSessionRequest>()
-        val sessionId = "test-session-id"
+        runTest(testDispatcher) {
+            val customerSessionRequest = mockk<CustomerSessionRequest>()
+            val sessionId = "test-session-id"
 
-        coEvery {
-            updateCustomerSessionApi.execute(customerSessionRequest, sessionId)
-        } answers {
-            UpdateCustomerSessionResult.Success(sessionId)
+            coEvery {
+                updateCustomerSessionApi.execute(customerSessionRequest, sessionId)
+            } answers {
+                UpdateCustomerSessionResult.Success(sessionId)
+            }
+
+            var result: CustomerSessionResult? = null
+            subject.updateCustomerSession(customerSessionRequest, sessionId) { result = it }
+            advanceUntilIdle()
+
+            assert(result is CustomerSessionResult.Success)
+            assertEquals(sessionId, (result as CustomerSessionResult.Success).sessionId)
         }
-
-        var result: CustomerSessionResult? = null
-        subject.updateCustomerSession(customerSessionRequest, sessionId) { result = it }
-        advanceUntilIdle()
-
-        assert(result is CustomerSessionResult.Success)
-        assertEquals(sessionId, (result as CustomerSessionResult.Success).sessionId)
-    }
 
     @Test
     fun `when updateCustomerSession is called and fails, callback is invoked with Failure`() =
-    runTest(testDispatcher) {
-        val customerSessionRequest = mockk<CustomerSessionRequest>()
-        val sessionId = "test-session-id"
-        val error = Exception("Test error")
+        runTest(testDispatcher) {
+            val customerSessionRequest = mockk<CustomerSessionRequest>()
+            val sessionId = "test-session-id"
+            val error = Exception("Test error")
 
-        coEvery {
-            updateCustomerSessionApi.execute(
-                customerSessionRequest,
-                sessionId
-            )
-        } answers {
-            UpdateCustomerSessionResult.Error(error)
+            coEvery {
+                updateCustomerSessionApi.execute(
+                    customerSessionRequest,
+                    sessionId,
+                )
+            } answers {
+                UpdateCustomerSessionResult.Error(error)
+            }
+
+            var result: CustomerSessionResult? = null
+            subject.updateCustomerSession(customerSessionRequest, sessionId) { result = it }
+            advanceUntilIdle()
+
+            assert(result is CustomerSessionResult.Failure)
+            assertEquals(error, (result as CustomerSessionResult.Failure).error)
         }
-
-        var result: CustomerSessionResult? = null
-        subject.updateCustomerSession(customerSessionRequest, sessionId) { result = it }
-        advanceUntilIdle()
-
-        assert(result is CustomerSessionResult.Failure)
-        assertEquals(error, (result as CustomerSessionResult.Failure).error)
-    }
 
     @Test
     fun `when generateCustomerRecommendations is called and succeeds, callback is invoked with Success`() =
-    runTest(testDispatcher) {
-        val customerSessionRequest = mockk<CustomerSessionRequest>()
-        val sessionId = "test-session-id"
-        val recommendations = mockk<CustomerRecommendations>()
+        runTest(testDispatcher) {
+            val customerSessionRequest = mockk<CustomerSessionRequest>()
+            val sessionId = "test-session-id"
+            val recommendations = mockk<CustomerRecommendations>()
 
-        coEvery {
-            generateCustomerRecommendationsApi.execute(customerSessionRequest, sessionId)
-        } answers {
-            GenerateCustomerRecommendationsResult.Success(recommendations)
+            coEvery {
+                generateCustomerRecommendationsApi.execute(customerSessionRequest, sessionId)
+            } answers {
+                GenerateCustomerRecommendationsResult.Success(recommendations)
+            }
+
+            var result: CustomerRecommendationsResult? = null
+            subject.generateCustomerRecommendations(customerSessionRequest, sessionId) { result = it }
+            advanceUntilIdle()
+
+            assert(result is CustomerRecommendationsResult.Success)
+            assertEquals(recommendations, (result as CustomerRecommendationsResult.Success).customerRecommendations)
         }
-
-        var result: CustomerRecommendationsResult? = null
-        subject.generateCustomerRecommendations(customerSessionRequest, sessionId) { result = it }
-        advanceUntilIdle()
-
-        assert(result is CustomerRecommendationsResult.Success)
-        assertEquals(recommendations, (result as CustomerRecommendationsResult.Success).customerRecommendations)
-    }
 
     @Test
     fun `when generateCustomerRecommendations is called and fails, callback is invoked with Failure`() =
-    runTest(testDispatcher) {
-        val customerSessionRequest = mockk<CustomerSessionRequest>()
-        val sessionId = "test-session-id"
-        val error = Exception("Test error")
+        runTest(testDispatcher) {
+            val customerSessionRequest = mockk<CustomerSessionRequest>()
+            val sessionId = "test-session-id"
+            val error = Exception("Test error")
 
-        coEvery {
-            generateCustomerRecommendationsApi.execute(customerSessionRequest, sessionId)
-        } answers {
-            GenerateCustomerRecommendationsResult.Error(error)
+            coEvery {
+                generateCustomerRecommendationsApi.execute(customerSessionRequest, sessionId)
+            } answers {
+                GenerateCustomerRecommendationsResult.Error(error)
+            }
+
+            var result: CustomerRecommendationsResult? = null
+            subject.generateCustomerRecommendations(customerSessionRequest, sessionId) { result = it }
+            advanceUntilIdle()
+
+            assert(result is CustomerRecommendationsResult.Failure)
+            assertEquals(error, (result as CustomerRecommendationsResult.Failure).error)
         }
-
-        var result: CustomerRecommendationsResult? = null
-        subject.generateCustomerRecommendations(customerSessionRequest, sessionId) { result = it }
-        advanceUntilIdle()
-
-        assert(result is CustomerRecommendationsResult.Failure)
-        assertEquals(error, (result as CustomerRecommendationsResult.Failure).error)
-    }
 
     @Test
-    fun `createCustomerSession sends started and succeeded analytics events`() = runTest(testDispatcher) {
-        val customerSessionRequest = mockk<CustomerSessionRequest>()
-        val sessionId = "test-session-id"
+    fun `createCustomerSession sends started and succeeded analytics events`() =
+        runTest(testDispatcher) {
+            val customerSessionRequest = mockk<CustomerSessionRequest>()
+            val sessionId = "test-session-id"
 
-        coEvery {
-            createCustomerSessionApi.execute(customerSessionRequest)
-        } answers {
-            CreateCustomerSessionResult.Success(sessionId)
+            coEvery {
+                createCustomerSessionApi.execute(customerSessionRequest)
+            } answers {
+                CreateCustomerSessionResult.Success(sessionId)
+            }
+
+            subject.createCustomerSession(customerSessionRequest) {}
+            advanceUntilIdle()
+
+            verifyOrder {
+                analyticsClient.sendEvent(ShopperInsightsAnalytics.CREATE_CUSTOMER_SESSION_STARTED)
+                analyticsClient.sendEvent(ShopperInsightsAnalytics.CREATE_CUSTOMER_SESSION_SUCCEEDED)
+            }
         }
-
-        subject.createCustomerSession(customerSessionRequest) {}
-        advanceUntilIdle()
-
-        verifyOrder {
-            analyticsClient.sendEvent(ShopperInsightsAnalytics.CREATE_CUSTOMER_SESSION_STARTED)
-            analyticsClient.sendEvent(ShopperInsightsAnalytics.CREATE_CUSTOMER_SESSION_SUCCEEDED)
-        }
-    }
 
     @Test
-    fun `createCustomerSession sends started and failed analytics events on error`() = runTest(testDispatcher) {
-        val customerSessionRequest = mockk<CustomerSessionRequest>()
-        val error = Exception("Test error")
+    fun `createCustomerSession sends started and failed analytics events on error`() =
+        runTest(testDispatcher) {
+            val customerSessionRequest = mockk<CustomerSessionRequest>()
+            val error = Exception("Test error")
 
-        coEvery {
-            createCustomerSessionApi.execute(customerSessionRequest)
-        } answers {
-            CreateCustomerSessionResult.Error(error)
+            coEvery {
+                createCustomerSessionApi.execute(customerSessionRequest)
+            } answers {
+                CreateCustomerSessionResult.Error(error)
+            }
+
+            subject.createCustomerSession(customerSessionRequest) {}
+            advanceUntilIdle()
+
+            verifyOrder {
+                analyticsClient.sendEvent(ShopperInsightsAnalytics.CREATE_CUSTOMER_SESSION_STARTED)
+                analyticsClient.sendEvent(ShopperInsightsAnalytics.CREATE_CUSTOMER_SESSION_FAILED)
+            }
         }
-
-        subject.createCustomerSession(customerSessionRequest) {}
-        advanceUntilIdle()
-
-        verifyOrder {
-            analyticsClient.sendEvent(ShopperInsightsAnalytics.CREATE_CUSTOMER_SESSION_STARTED)
-            analyticsClient.sendEvent(ShopperInsightsAnalytics.CREATE_CUSTOMER_SESSION_FAILED)
-        }
-    }
 
     @Test
-    fun `updateCustomerSession sends started and succeeded analytics events`() = runTest(testDispatcher) {
-        val customerSessionRequest = mockk<CustomerSessionRequest>()
-        val sessionId = "test-session-id"
+    fun `updateCustomerSession sends started and succeeded analytics events`() =
+        runTest(testDispatcher) {
+            val customerSessionRequest = mockk<CustomerSessionRequest>()
+            val sessionId = "test-session-id"
 
-        coEvery {
-            updateCustomerSessionApi.execute(customerSessionRequest, sessionId)
-        } answers {
-            UpdateCustomerSessionResult.Success(sessionId)
+            coEvery {
+                updateCustomerSessionApi.execute(customerSessionRequest, sessionId)
+            } answers {
+                UpdateCustomerSessionResult.Success(sessionId)
+            }
+
+            subject.updateCustomerSession(customerSessionRequest, sessionId) {}
+            advanceUntilIdle()
+
+            verifyOrder {
+                analyticsClient.sendEvent(ShopperInsightsAnalytics.UPDATE_CUSTOMER_SESSION_STARTED)
+                analyticsClient.sendEvent(ShopperInsightsAnalytics.UPDATE_CUSTOMER_SESSION_SUCCEEDED)
+            }
         }
-
-        subject.updateCustomerSession(customerSessionRequest, sessionId) {}
-        advanceUntilIdle()
-
-        verifyOrder {
-            analyticsClient.sendEvent(ShopperInsightsAnalytics.UPDATE_CUSTOMER_SESSION_STARTED)
-            analyticsClient.sendEvent(ShopperInsightsAnalytics.UPDATE_CUSTOMER_SESSION_SUCCEEDED)
-        }
-    }
 
     @Test
-    fun `updateCustomerSession sends started and failed analytics events on error`() = runTest(testDispatcher) {
-        val customerSessionRequest = mockk<CustomerSessionRequest>()
-        val sessionId = "test-session-id"
-        val error = Exception("Test error")
+    fun `updateCustomerSession sends started and failed analytics events on error`() =
+        runTest(testDispatcher) {
+            val customerSessionRequest = mockk<CustomerSessionRequest>()
+            val sessionId = "test-session-id"
+            val error = Exception("Test error")
 
-        coEvery {
-            updateCustomerSessionApi.execute(customerSessionRequest, sessionId)
-        } answers {
-            UpdateCustomerSessionResult.Error(error)
+            coEvery {
+                updateCustomerSessionApi.execute(customerSessionRequest, sessionId)
+            } answers {
+                UpdateCustomerSessionResult.Error(error)
+            }
+
+            subject.updateCustomerSession(customerSessionRequest, sessionId) {}
+            advanceUntilIdle()
+
+            verifyOrder {
+                analyticsClient.sendEvent(ShopperInsightsAnalytics.UPDATE_CUSTOMER_SESSION_STARTED)
+                analyticsClient.sendEvent(ShopperInsightsAnalytics.UPDATE_CUSTOMER_SESSION_FAILED)
+            }
         }
-
-        subject.updateCustomerSession(customerSessionRequest, sessionId) {}
-        advanceUntilIdle()
-
-        verifyOrder {
-            analyticsClient.sendEvent(ShopperInsightsAnalytics.UPDATE_CUSTOMER_SESSION_STARTED)
-            analyticsClient.sendEvent(ShopperInsightsAnalytics.UPDATE_CUSTOMER_SESSION_FAILED)
-        }
-    }
 
     @Test
-    fun `generateCustomerRecommendations sends started and succeeded analytics events`() = runTest(testDispatcher) {
-        val customerSessionRequest = mockk<CustomerSessionRequest>()
-        val sessionId = "test-session-id"
-        val recommendations = mockk<CustomerRecommendations>()
+    fun `generateCustomerRecommendations sends started and succeeded analytics events`() =
+        runTest(testDispatcher) {
+            val customerSessionRequest = mockk<CustomerSessionRequest>()
+            val sessionId = "test-session-id"
+            val recommendations = mockk<CustomerRecommendations>()
 
-        coEvery {
-            generateCustomerRecommendationsApi.execute(customerSessionRequest, sessionId)
-        } answers {
-            GenerateCustomerRecommendationsResult.Success(recommendations)
+            coEvery {
+                generateCustomerRecommendationsApi.execute(customerSessionRequest, sessionId)
+            } answers {
+                GenerateCustomerRecommendationsResult.Success(recommendations)
+            }
+
+            subject.generateCustomerRecommendations(customerSessionRequest, sessionId) {}
+            advanceUntilIdle()
+
+            verifyOrder {
+                analyticsClient.sendEvent(ShopperInsightsAnalytics.GET_CUSTOMER_RECOMMENDATIONS_STARTED)
+                analyticsClient.sendEvent(ShopperInsightsAnalytics.GET_CUSTOMER_RECOMMENDATIONS_SUCCEEDED)
+            }
         }
-
-        subject.generateCustomerRecommendations(customerSessionRequest, sessionId) {}
-        advanceUntilIdle()
-
-        verifyOrder {
-            analyticsClient.sendEvent(ShopperInsightsAnalytics.GET_CUSTOMER_RECOMMENDATIONS_STARTED)
-            analyticsClient.sendEvent(ShopperInsightsAnalytics.GET_CUSTOMER_RECOMMENDATIONS_SUCCEEDED)
-        }
-    }
 
     @Test
     fun `generateCustomerRecommendations sends started and failed analytics events on error`() =
-    runTest(testDispatcher) {
-        val customerSessionRequest = mockk<CustomerSessionRequest>()
-        val sessionId = "test-session-id"
-        val error = Exception("Test error")
+        runTest(testDispatcher) {
+            val customerSessionRequest = mockk<CustomerSessionRequest>()
+            val sessionId = "test-session-id"
+            val error = Exception("Test error")
 
-        coEvery {
-            generateCustomerRecommendationsApi.execute(customerSessionRequest, sessionId)
-        } answers {
-            GenerateCustomerRecommendationsResult.Error(error)
+            coEvery {
+                generateCustomerRecommendationsApi.execute(customerSessionRequest, sessionId)
+            } answers {
+                GenerateCustomerRecommendationsResult.Error(error)
+            }
+
+            subject.generateCustomerRecommendations(customerSessionRequest, sessionId) {}
+            advanceUntilIdle()
+
+            verifyOrder {
+                analyticsClient.sendEvent(ShopperInsightsAnalytics.GET_CUSTOMER_RECOMMENDATIONS_STARTED)
+                analyticsClient.sendEvent(ShopperInsightsAnalytics.GET_CUSTOMER_RECOMMENDATIONS_FAILED)
+            }
         }
-
-        subject.generateCustomerRecommendations(customerSessionRequest, sessionId) {}
-        advanceUntilIdle()
-
-        verifyOrder {
-            analyticsClient.sendEvent(ShopperInsightsAnalytics.GET_CUSTOMER_RECOMMENDATIONS_STARTED)
-            analyticsClient.sendEvent(ShopperInsightsAnalytics.GET_CUSTOMER_RECOMMENDATIONS_FAILED)
-        }
-    }
 }

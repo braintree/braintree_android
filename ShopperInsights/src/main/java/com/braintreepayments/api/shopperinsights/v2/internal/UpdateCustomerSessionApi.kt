@@ -15,58 +15,63 @@ import kotlin.coroutines.cancellation.CancellationException
 internal class UpdateCustomerSessionApi(
     private val braintreeClient: BraintreeClient,
     private val customerSessionRequestBuilder: CustomerSessionRequestBuilder = CustomerSessionRequestBuilder(),
-    private val responseParser: ShopperInsightsResponseParser = ShopperInsightsResponseParser()
+    private val responseParser: ShopperInsightsResponseParser = ShopperInsightsResponseParser(),
 ) {
-
     sealed class UpdateCustomerSessionResult {
-        data class Success(val sessionId: String) : UpdateCustomerSessionResult()
-        data class Error(val error: Exception) : UpdateCustomerSessionResult()
+        data class Success(
+            val sessionId: String,
+        ) : UpdateCustomerSessionResult()
+
+        data class Error(
+            val error: Exception,
+        ) : UpdateCustomerSessionResult()
     }
 
     suspend fun execute(
         customerSessionRequest: CustomerSessionRequest,
         sessionId: String,
-    ): UpdateCustomerSessionResult {
-        return try {
+    ): UpdateCustomerSessionResult =
+        try {
             val params = JSONObject()
             params.put(
-                QUERY, """
+                QUERY,
+                """
                 mutation UpdateCustomerSession(${'$'}input: UpdateCustomerSessionInput!) {
                     updateCustomerSession(input: ${'$'}input) {
                         sessionId
                     }
                 }
-                """.trimIndent()
+                """.trimIndent(),
             )
 
             params.put(VARIABLES, assembleVariables(sessionId, customerSessionRequest))
 
-                try {
-                    val responseBody = braintreeClient.sendGraphQLPOST(params)
-                    val sessionId = responseParser.parseSessionId(responseBody, UPDATE_CUSTOMER_SESSION)
-                    UpdateCustomerSessionResult.Success(sessionId)
-                } catch (e: Exception) {
-                    if (e is CancellationException) throw e
-                    UpdateCustomerSessionResult.Error(e)
-                }
+            try {
+                val responseBody = braintreeClient.sendGraphQLPOST(params)
+                val sessionId = responseParser.parseSessionId(responseBody, UPDATE_CUSTOMER_SESSION)
+                UpdateCustomerSessionResult.Success(sessionId)
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                UpdateCustomerSessionResult.Error(e)
+            }
         } catch (e: JSONException) {
             UpdateCustomerSessionResult.Error(e)
         }
-    }
 
     @Throws(JSONException::class)
     private fun assembleVariables(
         sessionId: String,
-        customerSessionRequest: CustomerSessionRequest
+        customerSessionRequest: CustomerSessionRequest,
     ): JSONObject {
         val jsonRequestObjects = customerSessionRequestBuilder.createRequestObjects(customerSessionRequest)
 
-        val input = JSONObject().apply {
-            put(SESSION_ID, sessionId)
-            put(CUSTOMER, jsonRequestObjects.customer)
-            putOpt(PURCHASE_UNITS, jsonRequestObjects.purchaseUnits)
-            putOpt(PAYPAL_CAMPAIGNS, jsonRequestObjects.campaigns)
-        }
+        val input =
+            JSONObject().apply {
+                put(SESSION_ID, sessionId)
+                put(CUSTOMER, jsonRequestObjects.customer)
+                putOpt(PURCHASE_UNITS, jsonRequestObjects.purchaseUnits)
+                putOpt(PAYPAL_CAMPAIGNS, jsonRequestObjects.campaigns)
+            }
 
         return JSONObject().put(INPUT, input)
     }
