@@ -11,7 +11,6 @@ import java.io.IOException
 
 @Suppress("MagicNumber", "TooManyFunctions")
 class MockkBraintreeClientBuilder {
-
     private var sendGraphQLPostSuccess: String? = null
     private var sendGraphQLPostError: Exception? = null
 
