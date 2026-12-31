@@ -37,7 +37,7 @@ class GetDefaultAppUseCaseTest {
         every {
             packageManager.resolveActivity(
                 capture(intentSlot),
-                PackageManager.MATCH_DEFAULT_ONLY
+                PackageManager.MATCH_DEFAULT_ONLY,
             )
         } returns resolveInfo
 
@@ -71,12 +71,13 @@ class GetDefaultAppUseCaseTest {
 
     @Test
     fun `when invoke is called with different browser packages, returns correct package name`() {
-        val browserPackages = listOf(
-            "com.brave.browser",
-            "org.mozilla.firefox",
-            "com.microsoft.emmx",
-            "com.opera.browser"
-        )
+        val browserPackages =
+            listOf(
+                "com.brave.browser",
+                "org.mozilla.firefox",
+                "com.microsoft.emmx",
+                "com.opera.browser",
+            )
 
         browserPackages.forEach { packageName ->
             val resolveInfo = ResolveInfo()

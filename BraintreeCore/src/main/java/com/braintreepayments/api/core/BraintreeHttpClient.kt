@@ -13,7 +13,6 @@ import org.json.JSONObject
 internal class BraintreeHttpClient(
     private val httpClient: HttpClient = HttpClient(),
 ) {
-
     /**
      * Make a HTTP GET request to Braintree using the base url, path and authorization provided.
      * If the path is a full url, it will be used instead of the previously provided url.
@@ -23,24 +22,26 @@ internal class BraintreeHttpClient(
         configuration: Configuration?,
         authorization: Authorization?,
     ): HttpResponse {
-
         validateAuthorization(authorization)
 
         val url =
             if (authorization is ClientToken) {
                 val urlWithBase = assembleUrl(path, configuration)
-                urlWithBase.toUri().buildUpon()
+                urlWithBase
+                    .toUri()
+                    .buildUpon()
                     .appendQueryParameter(AUTHORIZATION_FINGERPRINT_KEY, authorization.bearer)
                     .toString()
             } else {
                 assembleUrl(path, configuration)
             }
 
-        val request = OkHttpRequest(
-            method = Method.Get,
-            url = url,
-            headers = assembleHeaders(authorization)
-        )
+        val request =
+            OkHttpRequest(
+                method = Method.Get,
+                url = url,
+                headers = assembleHeaders(authorization),
+            )
 
         return httpClient.sendRequest(request)
     }
@@ -56,7 +57,6 @@ internal class BraintreeHttpClient(
         authorization: Authorization?,
         additionalHeaders: Map<String, String> = emptyMap(),
     ): HttpResponse {
-
         validateAuthorization(authorization)
 
         val requestBody =
@@ -70,18 +70,17 @@ internal class BraintreeHttpClient(
 
         val url = assembleUrl(path, configuration)
 
-        val request = OkHttpRequest(
-            method = Method.Post(requestBody),
-            url = url,
-            headers = assembleHeaders(authorization, additionalHeaders)
-        )
+        val request =
+            OkHttpRequest(
+                method = Method.Post(requestBody),
+                url = url,
+                headers = assembleHeaders(authorization, additionalHeaders),
+            )
 
         return httpClient.sendRequest(request)
     }
 
-    private fun validateAuthorization(
-        authorization: Authorization?,
-    ) {
+    private fun validateAuthorization(authorization: Authorization?) {
         if (authorization is InvalidAuthorization) {
             val message = authorization.errorMessage
             throw BraintreeException(message)
@@ -89,22 +88,25 @@ internal class BraintreeHttpClient(
     }
 
     @Throws(BraintreeException::class)
-    private fun assembleUrl(path: String, configuration: Configuration?): String {
-        return if (path.startsWith("http")) {
+    private fun assembleUrl(
+        path: String,
+        configuration: Configuration?,
+    ): String =
+        if (path.startsWith("http")) {
             path
         } else {
             configuration?.clientApiUrl?.plus(path)
                 ?: throw BraintreeException("Braintree HTTP request without configuration cannot have a relative path.")
         }
-    }
 
     private fun assembleHeaders(
         authorization: Authorization?,
-        additionalHeaders: Map<String, String> = emptyMap()
+        additionalHeaders: Map<String, String> = emptyMap(),
     ): Map<String, String> {
-        val headers = mutableMapOf(
-            USER_AGENT_HEADER to "braintree/android/" + BuildConfig.VERSION_NAME
-        )
+        val headers =
+            mutableMapOf(
+                USER_AGENT_HEADER to "braintree/android/" + BuildConfig.VERSION_NAME,
+            )
         when (authorization) {
             is TokenizationKey -> headers["Client-Key"] = authorization.bearer
             is ClientToken -> headers["Authorization"] = "Bearer ${authorization.bearer}"

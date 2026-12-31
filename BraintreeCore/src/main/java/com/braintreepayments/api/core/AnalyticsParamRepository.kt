@@ -7,9 +7,8 @@ import androidx.annotation.RestrictTo
  */
 @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
 class AnalyticsParamRepository(
-    private val uuidHelper: UUIDHelper = UUIDHelper()
+    private val uuidHelper: UUIDHelper = UUIDHelper(),
 ) {
-
     /**
      * Link type used for navigating back to the merchant app. See [LinkType].
      */
@@ -70,7 +69,6 @@ class AnalyticsParamRepository(
     }
 
     companion object {
-
         /**
          * Singleton instance of the AnalyticsParamRepository.
          */

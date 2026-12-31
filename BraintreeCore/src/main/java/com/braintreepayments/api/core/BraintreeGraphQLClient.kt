@@ -9,7 +9,6 @@ import java.util.Locale
 internal class BraintreeGraphQLClient(
     private val httpClient: HttpClient = HttpClient(),
 ) {
-
     /**
      * @throws BraintreeException if authorization is invalid
      * @throws Exception if the network request fails
@@ -24,15 +23,17 @@ internal class BraintreeGraphQLClient(
             throw BraintreeException(message)
         }
 
-        val request = OkHttpRequest(
-            method = Method.Post(data),
-            url = configuration.graphQLUrl,
-            headers = mapOf(
-                "User-Agent" to "braintree/android/" + BuildConfig.VERSION_NAME,
-                "Authorization" to String.format(Locale.US, "Bearer %s", authorization.bearer),
-                "Braintree-Version" to GraphQLConstants.Headers.API_VERSION
+        val request =
+            OkHttpRequest(
+                method = Method.Post(data),
+                url = configuration.graphQLUrl,
+                headers =
+                    mapOf(
+                        "User-Agent" to "braintree/android/" + BuildConfig.VERSION_NAME,
+                        "Authorization" to String.format(Locale.US, "Bearer %s", authorization.bearer),
+                        "Braintree-Version" to GraphQLConstants.Headers.API_VERSION,
+                    ),
             )
-        )
 
         return httpClient.sendRequest(request)
     }

@@ -1,8 +1,8 @@
 package com.braintreepayments.api.core
 
-import kotlinx.parcelize.Parcelize
-import android.text.TextUtils
 import android.os.Parcelable
+import android.text.TextUtils
+import kotlinx.parcelize.Parcelize
 
 /**
  * Object representing a postal address
@@ -17,7 +17,7 @@ data class PostalAddress(
     var region: String? = null,
     var postalCode: String? = null,
     var sortingCode: String? = null,
-    var countryCodeAlpha2: String? = null
+    var countryCodeAlpha2: String? = null,
 ) : Parcelable {
     /**
      * A [PostalAddress] is considered empty if it does not have a country code.
@@ -27,8 +27,7 @@ data class PostalAddress(
     val isEmpty: Boolean
         get() = TextUtils.isEmpty(countryCodeAlpha2)
 
-    override fun toString(): String {
-        return "$recipientName\n$streetAddress\n$extendedAddress\n$locality," +
-                " $region\n$postalCode $countryCodeAlpha2"
-    }
+    override fun toString(): String =
+        "$recipientName\n$streetAddress\n$extendedAddress\n$locality," +
+            " $region\n$postalCode $countryCodeAlpha2"
 }

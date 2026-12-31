@@ -22,7 +22,6 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 @ExtendWith(RobolectricExtension::class)
 class BraintreeGraphQLClientUnitTest {
-
     private lateinit var httpClient: HttpClient
     private lateinit var sut: BraintreeGraphQLClient
 
@@ -33,39 +32,43 @@ class BraintreeGraphQLClientUnitTest {
     }
 
     @Test
-    fun `when post is called with invalid authorization, throws BraintreeException`() = runTest {
-        val invalidAuth = InvalidAuthorization(
-            rawValue = "bad auth",
-            errorMessage = "bad auth"
-        )
-        val config = mockk<Configuration>(relaxed = true)
-        every { config.graphQLUrl } returns "https://graphql.example.com"
+    fun `when post is called with invalid authorization, throws BraintreeException`() =
+        runTest {
+            val invalidAuth =
+                InvalidAuthorization(
+                    rawValue = "bad auth",
+                    errorMessage = "bad auth",
+                )
+            val config = mockk<Configuration>(relaxed = true)
+            every { config.graphQLUrl } returns "https://graphql.example.com"
 
-        val exception = assertFailsWith<BraintreeException> {
-            sut.post("{}", config, invalidAuth)
+            val exception =
+                assertFailsWith<BraintreeException> {
+                    sut.post("{}", config, invalidAuth)
+                }
+            assertEquals("bad auth", exception.message)
         }
-        assertEquals("bad auth", exception.message)
-    }
 
     @Test
-    fun `when post is called with valid authorization, request is sent with correct headers and body`() = runTest {
-        val auth = mockk<Authorization>(relaxed = true)
-        every { auth.bearer } returns "token123"
-        val config = mockk<Configuration>(relaxed = true)
-        every { config.graphQLUrl } returns "https://graphql.example.com"
-        val slot = slot<OkHttpRequest>()
-        val mockResponse = HttpResponse(body = "{}", timing = HttpResponseTiming(0, 0))
-        coEvery { httpClient.sendRequest(capture(slot)) } returns mockResponse
+    fun `when post is called with valid authorization, request is sent with correct headers and body`() =
+        runTest {
+            val auth = mockk<Authorization>(relaxed = true)
+            every { auth.bearer } returns "token123"
+            val config = mockk<Configuration>(relaxed = true)
+            every { config.graphQLUrl } returns "https://graphql.example.com"
+            val slot = slot<OkHttpRequest>()
+            val mockResponse = HttpResponse(body = "{}", timing = HttpResponseTiming(0, 0))
+            coEvery { httpClient.sendRequest(capture(slot)) } returns mockResponse
 
-        val response = sut.post("{\"query\":\"test\"}", config, auth)
+            val response = sut.post("{\"query\":\"test\"}", config, auth)
 
-        val req = slot.captured
-        assertTrue(req.method is Method.Post)
-        assertEquals("{\"query\":\"test\"}", (req.method as Method.Post).body)
-        assertEquals("https://graphql.example.com", req.url)
-        assertEquals("braintree/android/" + BuildConfig.VERSION_NAME, req.headers["User-Agent"])
-        assertEquals("Bearer token123", req.headers["Authorization"])
-        assertEquals(GraphQLConstants.Headers.API_VERSION, req.headers["Braintree-Version"])
-        assertEquals(mockResponse, response)
-    }
+            val req = slot.captured
+            assertTrue(req.method is Method.Post)
+            assertEquals("{\"query\":\"test\"}", (req.method as Method.Post).body)
+            assertEquals("https://graphql.example.com", req.url)
+            assertEquals("braintree/android/" + BuildConfig.VERSION_NAME, req.headers["User-Agent"])
+            assertEquals("Bearer token123", req.headers["Authorization"])
+            assertEquals(GraphQLConstants.Headers.API_VERSION, req.headers["Braintree-Version"])
+            assertEquals(mockResponse, response)
+        }
 }

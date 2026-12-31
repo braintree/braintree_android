@@ -13,14 +13,14 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class BraintreeErrorTest {
-
     @Test(timeout = 1000)
     fun fromJson_parsesFieldMessageAndCode() {
-        val json = JSONObject().apply {
-            put("field", "creditCard")
-            put("message", "Credit card is invalid")
-            put("code", 81724)
-        }
+        val json =
+            JSONObject().apply {
+                put("field", "creditCard")
+                put("message", "Credit card is invalid")
+                put("code", 81724)
+            }
 
         val error = BraintreeError.fromJson(json)
 
@@ -40,16 +40,18 @@ class BraintreeErrorTest {
 
     @Test(timeout = 1000)
     fun fromJson_parsesNestedFieldErrors() {
-        val nestedError = JSONObject().apply {
-            put("field", "number")
-            put("message", "Number is required")
-            put("code", 81714)
-        }
-        val json = JSONObject().apply {
-            put("field", "creditCard")
-            put("message", "Credit card is invalid")
-            put("fieldErrors", JSONArray().put(nestedError))
-        }
+        val nestedError =
+            JSONObject().apply {
+                put("field", "number")
+                put("message", "Number is required")
+                put("code", 81714)
+            }
+        val json =
+            JSONObject().apply {
+                put("field", "creditCard")
+                put("message", "Credit card is invalid")
+                put("fieldErrors", JSONArray().put(nestedError))
+            }
 
         val error = BraintreeError.fromJson(json)
 
@@ -62,16 +64,21 @@ class BraintreeErrorTest {
 
     @Test(timeout = 1000)
     fun fromJsonArray_parsesMultipleErrors() {
-        val jsonArray = JSONArray().apply {
-            put(JSONObject().apply {
-                put("field", "creditCard")
-                put("message", "Credit card is invalid")
-            })
-            put(JSONObject().apply {
-                put("field", "customer")
-                put("message", "Customer is invalid")
-            })
-        }
+        val jsonArray =
+            JSONArray().apply {
+                put(
+                    JSONObject().apply {
+                        put("field", "creditCard")
+                        put("message", "Credit card is invalid")
+                    },
+                )
+                put(
+                    JSONObject().apply {
+                        put("field", "customer")
+                        put("message", "Customer is invalid")
+                    },
+                )
+            }
 
         val errors = BraintreeError.fromJsonArray(jsonArray)
 
@@ -94,13 +101,15 @@ class BraintreeErrorTest {
 
     @Test(timeout = 1000)
     fun errorFor_findsDirectChildError() {
-        val error = BraintreeError(
-            field = "creditCard",
-            fieldErrors = mutableListOf(
-                BraintreeError(field = "number", message = "Number is required"),
-                BraintreeError(field = "expirationDate", message = "Expiration is required")
+        val error =
+            BraintreeError(
+                field = "creditCard",
+                fieldErrors =
+                    mutableListOf(
+                        BraintreeError(field = "number", message = "Number is required"),
+                        BraintreeError(field = "expirationDate", message = "Expiration is required"),
+                    ),
             )
-        )
 
         val numberError = error.errorFor("number")
 
@@ -111,17 +120,20 @@ class BraintreeErrorTest {
 
     @Test(timeout = 1000)
     fun errorFor_findsNestedError() {
-        val error = BraintreeError(
-            field = "creditCard",
-            fieldErrors = mutableListOf(
-                BraintreeError(
-                    field = "billingAddress",
-                    fieldErrors = mutableListOf(
-                        BraintreeError(field = "postalCode", message = "Postal code is required")
-                    )
-                )
+        val error =
+            BraintreeError(
+                field = "creditCard",
+                fieldErrors =
+                    mutableListOf(
+                        BraintreeError(
+                            field = "billingAddress",
+                            fieldErrors =
+                                mutableListOf(
+                                    BraintreeError(field = "postalCode", message = "Postal code is required"),
+                                ),
+                        ),
+                    ),
             )
-        )
 
         val postalCodeError = error.errorFor("postalCode")
 
@@ -131,12 +143,14 @@ class BraintreeErrorTest {
 
     @Test(timeout = 1000)
     fun errorFor_returnsNullWhenNotFound() {
-        val error = BraintreeError(
-            field = "creditCard",
-            fieldErrors = mutableListOf(
-                BraintreeError(field = "number", message = "Number is required")
+        val error =
+            BraintreeError(
+                field = "creditCard",
+                fieldErrors =
+                    mutableListOf(
+                        BraintreeError(field = "number", message = "Number is required"),
+                    ),
             )
-        )
 
         assertNull(error.errorFor("cvv"))
     }
@@ -149,17 +163,24 @@ class BraintreeErrorTest {
 
     @Test(timeout = 1000)
     fun fromGraphQLJsonArray_parsesUserErrors() {
-        val graphQLError = JSONObject().apply {
-            put("message", "Number is invalid")
-            put("extensions", JSONObject().apply {
-                put("errorType", "user_error")
-                put("legacyCode", 81724)
-                put("inputPath", JSONArray().apply {
-                    put("input")
-                    put("creditCardNumber")
-                })
-            })
-        }
+        val graphQLError =
+            JSONObject().apply {
+                put("message", "Number is invalid")
+                put(
+                    "extensions",
+                    JSONObject().apply {
+                        put("errorType", "user_error")
+                        put("legacyCode", 81724)
+                        put(
+                            "inputPath",
+                            JSONArray().apply {
+                                put("input")
+                                put("creditCardNumber")
+                            },
+                        )
+                    },
+                )
+            }
 
         val errors = BraintreeError.fromGraphQLJsonArray(JSONArray().put(graphQLError))
 
@@ -171,16 +192,23 @@ class BraintreeErrorTest {
 
     @Test(timeout = 1000)
     fun fromGraphQLJsonArray_skipsNonUserErrors() {
-        val graphQLError = JSONObject().apply {
-            put("message", "Server error")
-            put("extensions", JSONObject().apply {
-                put("errorType", "developer_error")
-                put("inputPath", JSONArray().apply {
-                    put("input")
-                    put("creditCardNumber")
-                })
-            })
-        }
+        val graphQLError =
+            JSONObject().apply {
+                put("message", "Server error")
+                put(
+                    "extensions",
+                    JSONObject().apply {
+                        put("errorType", "developer_error")
+                        put(
+                            "inputPath",
+                            JSONArray().apply {
+                                put("input")
+                                put("creditCardNumber")
+                            },
+                        )
+                    },
+                )
+            }
 
         val errors = BraintreeError.fromGraphQLJsonArray(JSONArray().put(graphQLError))
 
@@ -189,19 +217,26 @@ class BraintreeErrorTest {
 
     @Test(timeout = 1000)
     fun fromGraphQLJsonArray_parsesNestedInputPaths() {
-        val graphQLError = JSONObject().apply {
-            put("message", "Postal code is invalid")
-            put("extensions", JSONObject().apply {
-                put("errorType", "user_error")
-                put("legacyCode", 81813)
-                put("inputPath", JSONArray().apply {
-                    put("input")
-                    put("creditCard")
-                    put("billingAddress")
-                    put("postalCode")
-                })
-            })
-        }
+        val graphQLError =
+            JSONObject().apply {
+                put("message", "Postal code is invalid")
+                put(
+                    "extensions",
+                    JSONObject().apply {
+                        put("errorType", "user_error")
+                        put("legacyCode", 81813)
+                        put(
+                            "inputPath",
+                            JSONArray().apply {
+                                put("input")
+                                put("creditCard")
+                                put("billingAddress")
+                                put("postalCode")
+                            },
+                        )
+                    },
+                )
+            }
 
         val errors = BraintreeError.fromGraphQLJsonArray(JSONArray().put(graphQLError))
 
@@ -220,14 +255,16 @@ class BraintreeErrorTest {
 
     @Test(timeout = 1000)
     fun parceling_preservesAllFields() {
-        val original = BraintreeError(
-            field = "creditCard",
-            message = "Credit card is invalid",
-            code = 81724,
-            fieldErrors = mutableListOf(
-                BraintreeError(field = "number", message = "Number is required", code = 81714)
+        val original =
+            BraintreeError(
+                field = "creditCard",
+                message = "Credit card is invalid",
+                code = 81724,
+                fieldErrors =
+                    mutableListOf(
+                        BraintreeError(field = "number", message = "Number is required", code = 81714),
+                    ),
             )
-        )
 
         val parcel = Parcel.obtain()
         original.writeToParcel(parcel, 0)

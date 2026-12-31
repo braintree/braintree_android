@@ -11,19 +11,20 @@ import kotlin.test.assertTrue
 
 @ExtendWith(RobolectricExtension::class)
 class VisaCheckoutConfigurationUnitTest {
-
     @Test
     fun `when json contains all fields, VisaCheckoutConfiguration is enabled with values and mapped card brands`() {
-        val input = JSONObject()
-            .put("apikey", "sample-api-key")
-            .put("externalClientId", "sample-external-client-id")
-            .put(
-                "supportedCardTypes", JSONArray()
-                    .put("American Express")
-                    .put("Visa")
-                    .put("Discover")
-                    .put("MasterCard")
-            )
+        val input =
+            JSONObject()
+                .put("apikey", "sample-api-key")
+                .put("externalClientId", "sample-external-client-id")
+                .put(
+                    "supportedCardTypes",
+                    JSONArray()
+                        .put("American Express")
+                        .put("Visa")
+                        .put("Discover")
+                        .put("MasterCard"),
+                )
         val sut = VisaCheckoutConfiguration(input)
         assertTrue(sut.isEnabled)
         assertEquals("sample-api-key", sut.apiKey)

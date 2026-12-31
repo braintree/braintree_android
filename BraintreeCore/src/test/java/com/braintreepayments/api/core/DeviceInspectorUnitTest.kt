@@ -29,9 +29,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 @ExtendWith(RobolectricExtension::class)
-@Suppress("MaxLineLength")
+@Suppress("MaxLineLength", "ktlint:standard:max-line-length")
 class DeviceInspectorUnitTest {
-
     private var context: Context = mockk(relaxed = true)
     private var configuration: Configuration = mockk(relaxed = true)
     private var connectivityManager: ConnectivityManager = mockk(relaxed = true)
@@ -41,7 +40,8 @@ class DeviceInspectorUnitTest {
     private lateinit var sut: DeviceInspector
 
     private val btConfiguration =
-        com.braintreepayments.api.core.Configuration.fromJson(Fixtures.CONFIGURATION_WITH_ENVIRONMENT)
+        com.braintreepayments.api.core.Configuration
+            .fromJson(Fixtures.CONFIGURATION_WITH_ENVIRONMENT)
 
     @BeforeEach
     @Throws(PackageManager.NameNotFoundException::class)
@@ -53,11 +53,12 @@ class DeviceInspectorUnitTest {
         every { context.resources } returns resources
         every { resources.configuration } returns configuration
 
-        sut = DeviceInspector(
-            context = context,
-            appHelper = appHelper,
-            signatureVerifier = signatureVerifier,
-        )
+        sut =
+            DeviceInspector(
+                context = context,
+                appHelper = appHelper,
+                signatureVerifier = signatureVerifier,
+            )
     }
 
     @Test
@@ -156,7 +157,7 @@ class DeviceInspectorUnitTest {
         ReflectionHelpers.setStaticField(
             Build::class.java,
             "MANUFACTURER",
-            "randomBuildManufacturer"
+            "randomBuildManufacturer",
         )
         ReflectionHelpers.setStaticField(Build::class.java, "FINGERPRINT", "randomBuildFingerprint")
         val metadata =
@@ -342,12 +343,13 @@ class DeviceInspectorUnitTest {
     fun `getDeviceMetadata returns metadata with dropInSDKVersion from DeviceInspector getDropInVersion`() {
         mockkObject(DeviceInspector) {
             every { DeviceInspector.getDropInVersion() } returns "fake-drop-in-version"
-            val metadata = sut.getDeviceMetadata(
-                context,
-                btConfiguration,
-                "session-id",
-                IntegrationType.CUSTOM
-            )
+            val metadata =
+                sut.getDeviceMetadata(
+                    context,
+                    btConfiguration,
+                    "session-id",
+                    IntegrationType.CUSTOM,
+                )
             assertEquals("fake-drop-in-version", metadata.dropInSDKVersion)
         }
     }
@@ -406,7 +408,7 @@ class DeviceInspectorUnitTest {
             signatureVerifier.isSignatureValid(
                 context,
                 "com.venmo",
-                DeviceInspector.VENMO_BASE_64_ENCODED_SIGNATURE
+                DeviceInspector.VENMO_BASE_64_ENCODED_SIGNATURE,
             )
         } returns false
 
@@ -421,7 +423,7 @@ class DeviceInspectorUnitTest {
             signatureVerifier.isSignatureValid(
                 context,
                 "com.venmo",
-                DeviceInspector.VENMO_BASE_64_ENCODED_SIGNATURE
+                DeviceInspector.VENMO_BASE_64_ENCODED_SIGNATURE,
             )
         } returns true
 

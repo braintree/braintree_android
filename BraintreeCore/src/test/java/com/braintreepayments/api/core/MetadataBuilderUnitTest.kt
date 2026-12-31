@@ -8,16 +8,16 @@ import kotlin.test.assertEquals
 
 @ExtendWith(RobolectricExtension::class)
 class MetadataBuilderUnitTest {
-
     @Test
     @Throws(JSONException::class)
     fun `build assembles integration, platform, version, sessionId and source into json`() {
-        val json = MetadataBuilder()
-            .integration(IntegrationType.CUSTOM)
-            .version()
-            .sessionId("session-id")
-            .source("form")
-            .build()
+        val json =
+            MetadataBuilder()
+                .integration(IntegrationType.CUSTOM)
+                .version()
+                .sessionId("session-id")
+                .source("form")
+                .build()
         assertEquals("custom", json.getString("integration"))
         assertEquals("android", json.getString("platform"))
         assertEquals(BuildConfig.VERSION_NAME, json.getString("version"))

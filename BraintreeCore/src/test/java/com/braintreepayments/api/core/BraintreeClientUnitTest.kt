@@ -32,9 +32,8 @@ import kotlin.test.fail
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @ExtendWith(RobolectricExtension::class)
-@Suppress("MaxLineLength")
+@Suppress("MaxLineLength", "ktlint:standard:max-line-length")
 class BraintreeClientUnitTest {
-
     private lateinit var authorization: Authorization
     private lateinit var context: Context
     private lateinit var applicationContext: Context
@@ -76,400 +75,447 @@ class BraintreeClientUnitTest {
 
     @Test
     @Throws(JSONException::class)
-    fun `when configuration load succeeds, getConfiguration returns the loaded configuration`() = runTest(testDispatcher) {
-        val configuration = Configuration.fromJson(Fixtures.CONFIGURATION_WITH_ENVIRONMENT)
-        val configurationLoader = MockkConfigurationLoaderBuilder()
-            .configuration(configuration)
-            .build()
+    fun `when configuration load succeeds, getConfiguration returns the loaded configuration`() =
+        runTest(testDispatcher) {
+            val configuration = Configuration.fromJson(Fixtures.CONFIGURATION_WITH_ENVIRONMENT)
+            val configurationLoader =
+                MockkConfigurationLoaderBuilder()
+                    .configuration(configuration)
+                    .build()
 
-        val sut = createBraintreeClient(
-            configurationLoader = configurationLoader,
-            testDispatcher = testDispatcher,
-            testScope = testScope
-        )
+            val sut =
+                createBraintreeClient(
+                    configurationLoader = configurationLoader,
+                    testDispatcher = testDispatcher,
+                    testScope = testScope,
+                )
 
-        val result = sut.getConfiguration()
+            val result = sut.getConfiguration()
 
-        assertEquals(configuration, result)
-    }
-
-    @Test
-    fun `when configuration load fails, getConfiguration throws the configuration loader error`() = runTest(testDispatcher) {
-        val configFetchError = Exception("config fetch error")
-        val configurationLoader = MockkConfigurationLoaderBuilder()
-            .configurationError(configFetchError)
-            .build()
-
-        val sut = createBraintreeClient(
-            configurationLoader = configurationLoader,
-            testDispatcher = testDispatcher,
-            testScope = testScope
-        )
-
-        try {
-            sut.getConfiguration()
-            fail("Expected exception to be thrown")
-        } catch (e: Exception) {
-            assertEquals(configFetchError, e)
+            assertEquals(configuration, result)
         }
-    }
 
     @Test
-    fun `when configuration loader throws JSONException during prefetch, BraintreeClient does not crash`() = runTest(testDispatcher) {
-        val jsonException = JSONException("malformed JSON")
-        val configurationLoader = MockkConfigurationLoaderBuilder()
-            .configurationError(jsonException)
-            .build()
+    fun `when configuration load fails, getConfiguration throws the configuration loader error`() =
+        runTest(testDispatcher) {
+            val configFetchError = Exception("config fetch error")
+            val configurationLoader =
+                MockkConfigurationLoaderBuilder()
+                    .configurationError(configFetchError)
+                    .build()
 
-        createBraintreeClient(
-            configurationLoader = configurationLoader,
-            testDispatcher = testDispatcher,
-            testScope = testScope
-        )
+            val sut =
+                createBraintreeClient(
+                    configurationLoader = configurationLoader,
+                    testDispatcher = testDispatcher,
+                    testScope = testScope,
+                )
 
-        advanceUntilIdle()
-    }
-
-    @Test
-    fun `when authorization is invalid, getConfiguration throws the auth error`() = runTest(testDispatcher) {
-        val configurationLoader = MockkConfigurationLoaderBuilder()
-            .configurationError(expectedAuthException)
-            .build()
-
-        val sut = createBraintreeClient(
-            auth = Authorization.fromString("invalid-auth-string"),
-            configurationLoader = configurationLoader,
-            testDispatcher = testDispatcher,
-            testScope = testScope
-        )
-
-        try {
-            sut.getConfiguration()
-            fail("Expected exception to be thrown")
-        } catch (e: BraintreeException) {
-            assertEquals(expectedAuthException.message, e.message)
+            try {
+                sut.getConfiguration()
+                fail("Expected exception to be thrown")
+            } catch (e: Exception) {
+                assertEquals(configFetchError, e)
+            }
         }
-    }
 
     @Test
-    fun `when getConfiguration succeeds, sendGET forwards the request to httpClient`() = runTest(testDispatcher) {
-        val configuration = mockk<Configuration>(relaxed = true)
-        val configurationLoader = MockkConfigurationLoaderBuilder()
-            .configuration(configuration)
-            .build()
+    fun `when configuration loader throws JSONException during prefetch, BraintreeClient does not crash`() =
+        runTest(testDispatcher) {
+            val jsonException = JSONException("malformed JSON")
+            val configurationLoader =
+                MockkConfigurationLoaderBuilder()
+                    .configurationError(jsonException)
+                    .build()
 
-        val mockResponse = HttpResponse(body = "response-body", timing = HttpResponseTiming(0, 0))
-        coEvery {
-            braintreeHttpClient.get("sample-url", configuration, authorization)
-        } returns mockResponse
-
-        val sut = createBraintreeClient(
-            configurationLoader = configurationLoader,
-            testDispatcher = testDispatcher,
-            testScope = testScope
-        )
-
-        val responseBody = sut.sendGET("sample-url")
-        assertEquals("response-body", responseBody)
-
-        coVerify {
-            braintreeHttpClient.get("sample-url", configuration, authorization)
-        }
-    }
-
-    @Test
-    fun `when getConfiguration fails, sendGET throws the configuration error`() = runTest(testDispatcher) {
-        val configError = Exception("configuration error")
-        val configurationLoader = MockkConfigurationLoaderBuilder()
-            .configurationError(configError)
-            .build()
-
-        val sut = createBraintreeClient(
-            configurationLoader = configurationLoader,
-            testDispatcher = testDispatcher,
-            testScope = testScope
-        )
-
-        try {
-            sut.sendGET("sample-url")
-            fail("Must throw an exception")
-        } catch (e: Exception) {
-            assertEquals("configuration error", e.message)
-        }
-    }
-
-    @Test
-    fun `when authorization is invalid, sendGET throws the auth error`() = runTest(testDispatcher) {
-        val configurationLoader = MockkConfigurationLoaderBuilder()
-            .configurationError(expectedAuthException)
-            .build()
-
-        val sut = createBraintreeClient(
-            auth = Authorization.fromString("invalid-auth-string"),
-            configurationLoader = configurationLoader,
-            testDispatcher = testDispatcher,
-            testScope = testScope
-        )
-
-        try {
-            sut.sendGET("sample-url")
-            fail("Must throw an exception")
-        } catch (e: BraintreeException) {
-            assertEquals(expectedAuthException.message, e.message)
-        }
-    }
-
-    @Test
-    fun `when getConfiguration succeeds, sendPOST forwards the request to httpClient`() = runTest(testDispatcher) {
-        val configuration = mockk<Configuration>(relaxed = true)
-        val configurationLoader = MockkConfigurationLoaderBuilder()
-            .configuration(configuration)
-            .build()
-
-        val mockResponse = HttpResponse(body = "{}", timing = HttpResponseTiming(0, 0))
-        coEvery {
-            braintreeHttpClient.post(
-                path = "sample-url",
-                data = "{}",
-                configuration = configuration,
-                authorization = authorization,
-                additionalHeaders = emptyMap()
+            createBraintreeClient(
+                configurationLoader = configurationLoader,
+                testDispatcher = testDispatcher,
+                testScope = testScope,
             )
-        } returns mockResponse
 
-        val sut = createBraintreeClient(
-            configurationLoader = configurationLoader,
-            testDispatcher = testDispatcher,
-            testScope = testScope
-        )
-
-        val result = sut.sendPOST("sample-url", "{}", emptyMap())
-
-        assertEquals("{}", result)
-        coVerify {
-            braintreeHttpClient.post(
-                path = "sample-url",
-                data = "{}",
-                configuration = configuration,
-                authorization = authorization,
-                additionalHeaders = emptyMap()
-            )
-        }
-    }
-
-    @Test
-    fun `when getConfiguration fails, sendPOST throws the configuration error`() = runTest(testDispatcher) {
-        val exception = Exception("configuration error")
-        val configurationLoader = MockkConfigurationLoaderBuilder()
-            .configurationError(exception)
-            .build()
-
-        val sut = createBraintreeClient(
-            configurationLoader = configurationLoader,
-            testDispatcher = testDispatcher,
-            testScope = testScope
-        )
-
-        try {
-            sut.sendPOST("sample-url", "{}", emptyMap())
-            fail("Expected exception to be thrown")
-        } catch (e: Exception) {
-            assertEquals("configuration error", e.message)
-        }
-    }
-
-    @Test
-    fun `when sendPOST is called without additionalHeaders, an empty map is used`() = runTest(testDispatcher) {
-        val configuration = mockk<Configuration>(relaxed = true)
-        val configurationLoader = MockkConfigurationLoaderBuilder()
-            .configuration(configuration)
-            .build()
-
-        val mockResponse = HttpResponse(body = "{}", timing = HttpResponseTiming(0, 0))
-        coEvery {
-            braintreeHttpClient.post(
-                path = any(),
-                data = any(),
-                configuration = any(),
-                authorization = any(),
-                additionalHeaders = emptyMap()
-            )
-        } returns mockResponse
-
-        val sut = createBraintreeClient(
-            configurationLoader = configurationLoader,
-            testDispatcher = testDispatcher,
-            testScope = testScope
-        )
-
-        val result = sut.sendPOST(
-            url = "sample-url",
-            data = "{}"
-        )
-        advanceUntilIdle()
-
-        assertEquals("{}", result)
-        coVerify {
-            braintreeHttpClient.post(
-                path = any(),
-                data = any(),
-                configuration = any(),
-                authorization = any(),
-                additionalHeaders = emptyMap()
-            )
-        }
-    }
-
-    @Test
-    fun `when sendPOST is called with additionalHeaders, they are forwarded to httpClient post`() = runTest(testDispatcher) {
-        val configuration = mockk<Configuration>(relaxed = true)
-        val configurationLoader = MockkConfigurationLoaderBuilder()
-            .configuration(configuration)
-            .build()
-        val headers = mapOf("name" to "value")
-
-        val mockResponse = HttpResponse(body = "{}", timing = HttpResponseTiming(0, 0))
-        coEvery {
-            braintreeHttpClient.post(
-                path = any(),
-                data = any(),
-                configuration = any(),
-                authorization = any(),
-                additionalHeaders = headers
-            )
-        } returns mockResponse
-
-        val sut = createBraintreeClient(
-            configurationLoader = configurationLoader,
-            testDispatcher = testDispatcher,
-            testScope = testScope
-        )
-
-        val result = sut.sendPOST(
-            url = "sample-url",
-            data = "{}",
-            additionalHeaders = headers
-        )
-        advanceUntilIdle()
-
-        assertEquals("{}", result)
-        coVerify {
-            braintreeHttpClient.post(
-                path = any(),
-                data = any(),
-                configuration = any(),
-                authorization = any(),
-                additionalHeaders = headers
-            )
-        }
-    }
-
-    @Test
-    fun `when authorization is invalid, sendPOST throws the auth error`() = runTest(testDispatcher) {
-        val configurationLoader = MockkConfigurationLoaderBuilder()
-            .configurationError(expectedAuthException)
-            .build()
-
-        val sut = createBraintreeClient(
-            auth = Authorization.fromString("invalid-auth-string"),
-            configurationLoader = configurationLoader,
-            testDispatcher = testDispatcher,
-            testScope = testScope
-        )
-
-        try {
-            sut.sendPOST("sample-url", "{}", emptyMap())
-            fail("Expected exception to be thrown")
-        } catch (e: BraintreeException) {
-            assertEquals(expectedAuthException.message, e.message)
-        }
-    }
-
-    @Test
-    fun `when getConfiguration succeeds, sendGraphQLPOST forwards the request to graphQLClient`() = runTest(testDispatcher) {
-        val configuration = mockk<Configuration>(relaxed = true)
-        val configurationLoader = MockkConfigurationLoaderBuilder()
-            .configuration(configuration)
-            .build()
-
-        val mockResponse = HttpResponse(body = "{}", timing = HttpResponseTiming(0, 0))
-        coEvery {
-            braintreeGraphQLClient.post(
-                "{}",
-                configuration,
-                authorization
-            )
-        } returns mockResponse
-
-        val sut = createBraintreeClient(
-            configurationLoader = configurationLoader,
-            testDispatcher = testDispatcher,
-            testScope = testScope
-        )
-
-        val response = sut.sendGraphQLPOST(JSONObject())
-        advanceUntilIdle()
-
-        coVerify {
-            braintreeGraphQLClient.post(
-                "{}",
-                configuration,
-                authorization
-            )
-        }
-        assertEquals("{}", response)
-    }
-
-    @Test
-    fun `when getConfiguration fails, sendGraphQLPOST throws the configuration error`() = runTest(testDispatcher) {
-        val exception = Exception("configuration error")
-        val configurationLoader = MockkConfigurationLoaderBuilder()
-            .configurationError(exception)
-            .build()
-
-        val sut = createBraintreeClient(
-            configurationLoader = configurationLoader,
-            testDispatcher = testDispatcher,
-            testScope = testScope
-        )
-
-        try {
-            sut.sendGraphQLPOST(JSONObject())
             advanceUntilIdle()
-            fail("Must throw an exception")
-        } catch (e: Exception) {
-            assertEquals("configuration error", e.message)
         }
-    }
 
     @Test
-    fun `when authorization is invalid, sendGraphQLPOST throws the auth error`() = runTest(testDispatcher) {
-        val configurationLoader = MockkConfigurationLoaderBuilder()
-            .configurationError(expectedAuthException)
-            .build()
+    fun `when authorization is invalid, getConfiguration throws the auth error`() =
+        runTest(testDispatcher) {
+            val configurationLoader =
+                MockkConfigurationLoaderBuilder()
+                    .configurationError(expectedAuthException)
+                    .build()
 
-        val sut = createBraintreeClient(
-            auth = Authorization.fromString("invalid-auth-string"),
-            configurationLoader = configurationLoader,
-            testDispatcher = testDispatcher,
-            testScope = testScope
-        )
+            val sut =
+                createBraintreeClient(
+                    auth = Authorization.fromString("invalid-auth-string"),
+                    configurationLoader = configurationLoader,
+                    testDispatcher = testDispatcher,
+                    testScope = testScope,
+                )
 
-        try {
-            sut.sendGraphQLPOST(JSONObject())
-            fail("Must throw an exception")
-        } catch (e: BraintreeException) {
-            assertEquals(expectedAuthException.message, e.message)
+            try {
+                sut.getConfiguration()
+                fail("Expected exception to be thrown")
+            } catch (e: BraintreeException) {
+                assertEquals(expectedAuthException.message, e.message)
+            }
         }
-    }
+
+    @Test
+    fun `when getConfiguration succeeds, sendGET forwards the request to httpClient`() =
+        runTest(testDispatcher) {
+            val configuration = mockk<Configuration>(relaxed = true)
+            val configurationLoader =
+                MockkConfigurationLoaderBuilder()
+                    .configuration(configuration)
+                    .build()
+
+            val mockResponse = HttpResponse(body = "response-body", timing = HttpResponseTiming(0, 0))
+            coEvery {
+                braintreeHttpClient.get("sample-url", configuration, authorization)
+            } returns mockResponse
+
+            val sut =
+                createBraintreeClient(
+                    configurationLoader = configurationLoader,
+                    testDispatcher = testDispatcher,
+                    testScope = testScope,
+                )
+
+            val responseBody = sut.sendGET("sample-url")
+            assertEquals("response-body", responseBody)
+
+            coVerify {
+                braintreeHttpClient.get("sample-url", configuration, authorization)
+            }
+        }
+
+    @Test
+    fun `when getConfiguration fails, sendGET throws the configuration error`() =
+        runTest(testDispatcher) {
+            val configError = Exception("configuration error")
+            val configurationLoader =
+                MockkConfigurationLoaderBuilder()
+                    .configurationError(configError)
+                    .build()
+
+            val sut =
+                createBraintreeClient(
+                    configurationLoader = configurationLoader,
+                    testDispatcher = testDispatcher,
+                    testScope = testScope,
+                )
+
+            try {
+                sut.sendGET("sample-url")
+                fail("Must throw an exception")
+            } catch (e: Exception) {
+                assertEquals("configuration error", e.message)
+            }
+        }
+
+    @Test
+    fun `when authorization is invalid, sendGET throws the auth error`() =
+        runTest(testDispatcher) {
+            val configurationLoader =
+                MockkConfigurationLoaderBuilder()
+                    .configurationError(expectedAuthException)
+                    .build()
+
+            val sut =
+                createBraintreeClient(
+                    auth = Authorization.fromString("invalid-auth-string"),
+                    configurationLoader = configurationLoader,
+                    testDispatcher = testDispatcher,
+                    testScope = testScope,
+                )
+
+            try {
+                sut.sendGET("sample-url")
+                fail("Must throw an exception")
+            } catch (e: BraintreeException) {
+                assertEquals(expectedAuthException.message, e.message)
+            }
+        }
+
+    @Test
+    fun `when getConfiguration succeeds, sendPOST forwards the request to httpClient`() =
+        runTest(testDispatcher) {
+            val configuration = mockk<Configuration>(relaxed = true)
+            val configurationLoader =
+                MockkConfigurationLoaderBuilder()
+                    .configuration(configuration)
+                    .build()
+
+            val mockResponse = HttpResponse(body = "{}", timing = HttpResponseTiming(0, 0))
+            coEvery {
+                braintreeHttpClient.post(
+                    path = "sample-url",
+                    data = "{}",
+                    configuration = configuration,
+                    authorization = authorization,
+                    additionalHeaders = emptyMap(),
+                )
+            } returns mockResponse
+
+            val sut =
+                createBraintreeClient(
+                    configurationLoader = configurationLoader,
+                    testDispatcher = testDispatcher,
+                    testScope = testScope,
+                )
+
+            val result = sut.sendPOST("sample-url", "{}", emptyMap())
+
+            assertEquals("{}", result)
+            coVerify {
+                braintreeHttpClient.post(
+                    path = "sample-url",
+                    data = "{}",
+                    configuration = configuration,
+                    authorization = authorization,
+                    additionalHeaders = emptyMap(),
+                )
+            }
+        }
+
+    @Test
+    fun `when getConfiguration fails, sendPOST throws the configuration error`() =
+        runTest(testDispatcher) {
+            val exception = Exception("configuration error")
+            val configurationLoader =
+                MockkConfigurationLoaderBuilder()
+                    .configurationError(exception)
+                    .build()
+
+            val sut =
+                createBraintreeClient(
+                    configurationLoader = configurationLoader,
+                    testDispatcher = testDispatcher,
+                    testScope = testScope,
+                )
+
+            try {
+                sut.sendPOST("sample-url", "{}", emptyMap())
+                fail("Expected exception to be thrown")
+            } catch (e: Exception) {
+                assertEquals("configuration error", e.message)
+            }
+        }
+
+    @Test
+    fun `when sendPOST is called without additionalHeaders, an empty map is used`() =
+        runTest(testDispatcher) {
+            val configuration = mockk<Configuration>(relaxed = true)
+            val configurationLoader =
+                MockkConfigurationLoaderBuilder()
+                    .configuration(configuration)
+                    .build()
+
+            val mockResponse = HttpResponse(body = "{}", timing = HttpResponseTiming(0, 0))
+            coEvery {
+                braintreeHttpClient.post(
+                    path = any(),
+                    data = any(),
+                    configuration = any(),
+                    authorization = any(),
+                    additionalHeaders = emptyMap(),
+                )
+            } returns mockResponse
+
+            val sut =
+                createBraintreeClient(
+                    configurationLoader = configurationLoader,
+                    testDispatcher = testDispatcher,
+                    testScope = testScope,
+                )
+
+            val result =
+                sut.sendPOST(
+                    url = "sample-url",
+                    data = "{}",
+                )
+            advanceUntilIdle()
+
+            assertEquals("{}", result)
+            coVerify {
+                braintreeHttpClient.post(
+                    path = any(),
+                    data = any(),
+                    configuration = any(),
+                    authorization = any(),
+                    additionalHeaders = emptyMap(),
+                )
+            }
+        }
+
+    @Test
+    fun `when sendPOST is called with additionalHeaders, they are forwarded to httpClient post`() =
+        runTest(testDispatcher) {
+            val configuration = mockk<Configuration>(relaxed = true)
+            val configurationLoader =
+                MockkConfigurationLoaderBuilder()
+                    .configuration(configuration)
+                    .build()
+            val headers = mapOf("name" to "value")
+
+            val mockResponse = HttpResponse(body = "{}", timing = HttpResponseTiming(0, 0))
+            coEvery {
+                braintreeHttpClient.post(
+                    path = any(),
+                    data = any(),
+                    configuration = any(),
+                    authorization = any(),
+                    additionalHeaders = headers,
+                )
+            } returns mockResponse
+
+            val sut =
+                createBraintreeClient(
+                    configurationLoader = configurationLoader,
+                    testDispatcher = testDispatcher,
+                    testScope = testScope,
+                )
+
+            val result =
+                sut.sendPOST(
+                    url = "sample-url",
+                    data = "{}",
+                    additionalHeaders = headers,
+                )
+            advanceUntilIdle()
+
+            assertEquals("{}", result)
+            coVerify {
+                braintreeHttpClient.post(
+                    path = any(),
+                    data = any(),
+                    configuration = any(),
+                    authorization = any(),
+                    additionalHeaders = headers,
+                )
+            }
+        }
+
+    @Test
+    fun `when authorization is invalid, sendPOST throws the auth error`() =
+        runTest(testDispatcher) {
+            val configurationLoader =
+                MockkConfigurationLoaderBuilder()
+                    .configurationError(expectedAuthException)
+                    .build()
+
+            val sut =
+                createBraintreeClient(
+                    auth = Authorization.fromString("invalid-auth-string"),
+                    configurationLoader = configurationLoader,
+                    testDispatcher = testDispatcher,
+                    testScope = testScope,
+                )
+
+            try {
+                sut.sendPOST("sample-url", "{}", emptyMap())
+                fail("Expected exception to be thrown")
+            } catch (e: BraintreeException) {
+                assertEquals(expectedAuthException.message, e.message)
+            }
+        }
+
+    @Test
+    fun `when getConfiguration succeeds, sendGraphQLPOST forwards the request to graphQLClient`() =
+        runTest(testDispatcher) {
+            val configuration = mockk<Configuration>(relaxed = true)
+            val configurationLoader =
+                MockkConfigurationLoaderBuilder()
+                    .configuration(configuration)
+                    .build()
+
+            val mockResponse = HttpResponse(body = "{}", timing = HttpResponseTiming(0, 0))
+            coEvery {
+                braintreeGraphQLClient.post(
+                    "{}",
+                    configuration,
+                    authorization,
+                )
+            } returns mockResponse
+
+            val sut =
+                createBraintreeClient(
+                    configurationLoader = configurationLoader,
+                    testDispatcher = testDispatcher,
+                    testScope = testScope,
+                )
+
+            val response = sut.sendGraphQLPOST(JSONObject())
+            advanceUntilIdle()
+
+            coVerify {
+                braintreeGraphQLClient.post(
+                    "{}",
+                    configuration,
+                    authorization,
+                )
+            }
+            assertEquals("{}", response)
+        }
+
+    @Test
+    fun `when getConfiguration fails, sendGraphQLPOST throws the configuration error`() =
+        runTest(testDispatcher) {
+            val exception = Exception("configuration error")
+            val configurationLoader =
+                MockkConfigurationLoaderBuilder()
+                    .configurationError(exception)
+                    .build()
+
+            val sut =
+                createBraintreeClient(
+                    configurationLoader = configurationLoader,
+                    testDispatcher = testDispatcher,
+                    testScope = testScope,
+                )
+
+            try {
+                sut.sendGraphQLPOST(JSONObject())
+                advanceUntilIdle()
+                fail("Must throw an exception")
+            } catch (e: Exception) {
+                assertEquals("configuration error", e.message)
+            }
+        }
+
+    @Test
+    fun `when authorization is invalid, sendGraphQLPOST throws the auth error`() =
+        runTest(testDispatcher) {
+            val configurationLoader =
+                MockkConfigurationLoaderBuilder()
+                    .configurationError(expectedAuthException)
+                    .build()
+
+            val sut =
+                createBraintreeClient(
+                    auth = Authorization.fromString("invalid-auth-string"),
+                    configurationLoader = configurationLoader,
+                    testDispatcher = testDispatcher,
+                    testScope = testScope,
+                )
+
+            try {
+                sut.sendGraphQLPOST(JSONObject())
+                fail("Must throw an exception")
+            } catch (e: BraintreeException) {
+                assertEquals(expectedAuthException.message, e.message)
+            }
+        }
 
     @Test
     @Throws(JSONException::class)
     fun `when sendAnalyticsEvent is called, event is sent to analyticsClient`() {
         val configuration = Configuration.fromJson(Fixtures.CONFIGURATION_WITH_ENVIRONMENT)
-        val configurationLoader = MockkConfigurationLoaderBuilder()
-            .configuration(configuration)
-            .build()
+        val configurationLoader =
+            MockkConfigurationLoaderBuilder()
+                .configuration(configuration)
+                .build()
 
         val sut = createBraintreeClient(configurationLoader)
         sut.sendAnalyticsEvent("event.started")
@@ -501,64 +547,71 @@ class BraintreeClientUnitTest {
     fun `when a returnUrlScheme is provided in constructor, getReturnUrlScheme returns it`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val returnUrlScheme = "custom-url-scheme"
-        val sut = BraintreeClient(
-            context = context,
-            authorization = authorization.toString(),
-            returnUrlScheme = returnUrlScheme
-        )
+        val sut =
+            BraintreeClient(
+                context = context,
+                authorization = authorization.toString(),
+                returnUrlScheme = returnUrlScheme,
+            )
         assertEquals("custom-url-scheme", sut.getReturnUrlScheme())
     }
 
     @Test
     @Throws(JSONException::class)
-    fun `when reportCrash is called, crash is reported via analyticsClient`() = runTest(testDispatcher) {
-        val configuration = Configuration.fromJson(Fixtures.CONFIGURATION_WITH_ENVIRONMENT)
-        val configurationLoader = MockkConfigurationLoaderBuilder()
-            .configuration(configuration)
-            .build()
+    fun `when reportCrash is called, crash is reported via analyticsClient`() =
+        runTest(testDispatcher) {
+            val configuration = Configuration.fromJson(Fixtures.CONFIGURATION_WITH_ENVIRONMENT)
+            val configurationLoader =
+                MockkConfigurationLoaderBuilder()
+                    .configuration(configuration)
+                    .build()
 
-        val sut = createBraintreeClient(
-            configurationLoader = configurationLoader,
-            testDispatcher = testDispatcher,
-            testScope = testScope
-        )
-        sut.reportCrash()
-        advanceUntilIdle()
+            val sut =
+                createBraintreeClient(
+                    configurationLoader = configurationLoader,
+                    testDispatcher = testDispatcher,
+                    testScope = testScope,
+                )
+            sut.reportCrash()
+            advanceUntilIdle()
 
-        coVerify {
-            configurationLoader.loadConfiguration()
+            coVerify {
+                configurationLoader.loadConfiguration()
+            }
+
+            verify { analyticsClient.reportCrash(any()) }
         }
-
-        verify { analyticsClient.reportCrash(any()) }
-    }
 
     @Test
     fun `when configuration loader throws CancellationException, reportCrash does not crash`() =
-    runTest(testDispatcher) {
-        val configuration = Configuration.fromJson(Fixtures.CONFIGURATION_WITH_ENVIRONMENT)
-        val configurationLoader = MockkConfigurationLoaderBuilder()
-            .configuration(configuration)
-            .build()
-        coEvery {
-            configurationLoader.loadConfiguration()
-        } throws kotlin.coroutines.cancellation.CancellationException("cancelled")
+        runTest(testDispatcher) {
+            val configuration = Configuration.fromJson(Fixtures.CONFIGURATION_WITH_ENVIRONMENT)
+            val configurationLoader =
+                MockkConfigurationLoaderBuilder()
+                    .configuration(configuration)
+                    .build()
+            coEvery {
+                configurationLoader.loadConfiguration()
+            } throws kotlin.coroutines.cancellation.CancellationException("cancelled")
 
-        val sut = createBraintreeClient(
-            configurationLoader = configurationLoader,
-            testDispatcher = testDispatcher,
-            testScope = testScope
-        )
+            val sut =
+                createBraintreeClient(
+                    configurationLoader = configurationLoader,
+                    testDispatcher = testDispatcher,
+                    testScope = testScope,
+                )
 
-        sut.reportCrash()
-        advanceUntilIdle()
-    }
+            sut.reportCrash()
+            advanceUntilIdle()
+        }
 
     @Test
     fun `when BraintreeClient is initialized, merchantRepository properties are set`() {
         val configuration = Configuration.fromJson(Fixtures.CONFIGURATION_WITH_ENVIRONMENT)
-        val configurationLoader = MockkConfigurationLoaderBuilder()
-            .configuration(configuration)
-            .build()
+        val configurationLoader =
+            MockkConfigurationLoaderBuilder()
+                .configuration(configuration)
+                .build()
 
         createBraintreeClient(configurationLoader = configurationLoader, merchantRepository = merchantRepository)
         verify { merchantRepository.returnUrlScheme = "sample-return-url-scheme" }
@@ -571,9 +624,10 @@ class BraintreeClientUnitTest {
     @Test
     fun `when BraintreeClient is initialized and appLinkReturnUri is null, appLinkReturnUri is not set on the MerchantRepository`() {
         val configuration = Configuration.fromJson(Fixtures.CONFIGURATION_WITH_ENVIRONMENT)
-        val configurationLoader = MockkConfigurationLoaderBuilder()
-            .configuration(configuration)
-            .build()
+        val configurationLoader =
+            MockkConfigurationLoaderBuilder()
+                .configuration(configuration)
+                .build()
 
         createBraintreeClient(configurationLoader, appLinkReturnUri = null, merchantRepository = merchantRepository)
         verify(exactly = 0) { merchantRepository.appLinkReturnUri = null }
@@ -585,7 +639,7 @@ class BraintreeClientUnitTest {
         merchantRepository: MerchantRepository = MerchantRepository.instance,
         testDispatcher: kotlinx.coroutines.CoroutineDispatcher? = null,
         testScope: kotlinx.coroutines.CoroutineScope? = null,
-        auth: Authorization? = null
+        auth: Authorization? = null,
     ) = BraintreeClient(
         applicationContext = applicationContext,
         integrationType = IntegrationType.CUSTOM,
@@ -599,6 +653,6 @@ class BraintreeClientUnitTest {
         configurationLoader = configurationLoader,
         merchantRepository = merchantRepository,
         dispatcher = testDispatcher ?: kotlinx.coroutines.Dispatchers.Main,
-        coroutineScope = testScope ?: kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main)
+        coroutineScope = testScope ?: kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main),
     )
 }

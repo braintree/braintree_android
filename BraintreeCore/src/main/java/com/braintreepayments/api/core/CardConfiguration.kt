@@ -10,12 +10,11 @@ import org.json.JSONObject
  */
 internal data class CardConfiguration(
     val supportedCardTypes: List<String>,
-    val isFraudDataCollectionEnabled: Boolean
+    val isFraudDataCollectionEnabled: Boolean,
 ) {
-
     constructor(json: JSONObject?) : this(
         parseSupportedCardTypes(json?.optJSONArray(SUPPORTED_CARD_TYPES_KEY)),
-        json?.optBoolean(COLLECT_DEVICE_DATA_KEY, false) ?: false
+        json?.optBoolean(COLLECT_DEVICE_DATA_KEY, false) ?: false,
     )
 
     companion object {

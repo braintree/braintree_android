@@ -21,7 +21,6 @@ import java.security.GeneralSecurityException
 
 @ExtendWith(RobolectricExtension::class)
 class AnalyticsClientUnitTest {
-
     private val analyticsApi: AnalyticsApi = mockk(relaxed = true)
     private val analyticsEventRepository: AnalyticsEventRepository = mockk(relaxed = true)
     private val analyticsParamRepository: AnalyticsParamRepository = mockk(relaxed = true)
@@ -40,44 +39,46 @@ class AnalyticsClientUnitTest {
 
     private lateinit var sut: AnalyticsClient
 
-    private val analyticsEventParams = AnalyticsEventParams(
-        contextId = "sample-paypal-context-id",
-        isVaultRequest = true,
-        startTime = 789,
-        endTime = 987,
-        endpoint = "fake-endpoint",
-        experiment = "fake-experiment",
-        appSwitchUrl = "app-switch-url",
-        shopperSessionId = "shopper-session-id",
-        buttonType = "button-type",
-        buttonOrder = "button-order",
-        pageType = "page-type",
-        uiType = "compose"
-    )
+    private val analyticsEventParams =
+        AnalyticsEventParams(
+            contextId = "sample-paypal-context-id",
+            isVaultRequest = true,
+            startTime = 789,
+            endTime = 987,
+            endpoint = "fake-endpoint",
+            experiment = "fake-experiment",
+            appSwitchUrl = "app-switch-url",
+            shopperSessionId = "shopper-session-id",
+            buttonType = "button-type",
+            buttonOrder = "button-order",
+            pageType = "page-type",
+            uiType = "compose",
+        )
 
-    private val expectedAnalyticsEvent = AnalyticsEvent(
-        name = eventName,
-        timestamp = timestamp,
-        contextId = analyticsEventParams.contextId,
-        linkType = linkType.stringValue,
-        isVaultRequest = analyticsEventParams.isVaultRequest,
-        recurringBillingPlanType = billingPlanType,
-        shouldRequestBillingAgreement = isBillingAgreement,
-        startTime = analyticsEventParams.startTime,
-        endTime = analyticsEventParams.endTime,
-        endpoint = analyticsEventParams.endpoint,
-        experiment = analyticsEventParams.experiment,
-        appSwitchUrl = analyticsEventParams.appSwitchUrl,
-        shopperSessionId = analyticsEventParams.shopperSessionId,
-        buttonType = analyticsEventParams.buttonType,
-        buttonOrder = analyticsEventParams.buttonOrder,
-        pageType = analyticsEventParams.pageType,
-        didEnablePayPalAppSwitch = true,
-        didPayPalServerAttemptAppSwitch = true,
-        didSdkAttemptAppSwitch = true,
-        fundingSource = fundingSource,
-        uiType = uiType
-    )
+    private val expectedAnalyticsEvent =
+        AnalyticsEvent(
+            name = eventName,
+            timestamp = timestamp,
+            contextId = analyticsEventParams.contextId,
+            linkType = linkType.stringValue,
+            isVaultRequest = analyticsEventParams.isVaultRequest,
+            recurringBillingPlanType = billingPlanType,
+            shouldRequestBillingAgreement = isBillingAgreement,
+            startTime = analyticsEventParams.startTime,
+            endTime = analyticsEventParams.endTime,
+            endpoint = analyticsEventParams.endpoint,
+            experiment = analyticsEventParams.experiment,
+            appSwitchUrl = analyticsEventParams.appSwitchUrl,
+            shopperSessionId = analyticsEventParams.shopperSessionId,
+            buttonType = analyticsEventParams.buttonType,
+            buttonOrder = analyticsEventParams.buttonOrder,
+            pageType = analyticsEventParams.pageType,
+            didEnablePayPalAppSwitch = true,
+            didPayPalServerAttemptAppSwitch = true,
+            didSdkAttemptAppSwitch = true,
+            fundingSource = fundingSource,
+            uiType = uiType,
+        )
 
     @BeforeEach
     @Throws(InvalidArgumentException::class, GeneralSecurityException::class, IOException::class)
@@ -91,17 +92,19 @@ class AnalyticsClientUnitTest {
         every { analyticsParamRepository.shouldRequestBillingAgreement } returns isBillingAgreement
         every { analyticsParamRepository.recurringBillingPlanType } returns billingPlanType
 
-        configurationLoader = MockkConfigurationLoaderBuilder()
-            .configuration(configuration)
-            .build()
+        configurationLoader =
+            MockkConfigurationLoaderBuilder()
+                .configuration(configuration)
+                .build()
 
-        sut = AnalyticsClient(
-            analyticsApi = analyticsApi,
-            analyticsParamRepository = analyticsParamRepository,
-            analyticsEventRepository = analyticsEventRepository,
-            time = time,
-            configurationLoader = configurationLoader,
-        )
+        sut =
+            AnalyticsClient(
+                analyticsApi = analyticsApi,
+                analyticsParamRepository = analyticsParamRepository,
+                analyticsEventRepository = analyticsEventRepository,
+                time = time,
+                configurationLoader = configurationLoader,
+            )
     }
 
     @Test
@@ -109,7 +112,7 @@ class AnalyticsClientUnitTest {
         sut.sendEvent(
             eventName = eventName,
             analyticsEventParams = analyticsEventParams,
-            sendImmediately = false
+            sendImmediately = false,
         )
 
         verify { analyticsEventRepository.addEvent(expectedAnalyticsEvent) }
@@ -117,30 +120,32 @@ class AnalyticsClientUnitTest {
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun `when sendEvent is called with sendImmediately as true, the events api is executed`() = runTest {
+    fun `when sendEvent is called with sendImmediately as true, the events api is executed`() =
+        runTest {
             val testDispatcher = StandardTestDispatcher(testScheduler)
             val testScope = TestScope(testDispatcher)
-            val sut = AnalyticsClient(
-                analyticsApi = analyticsApi,
-                analyticsParamRepository = analyticsParamRepository,
-                analyticsEventRepository = analyticsEventRepository,
-                time = time,
-                configurationLoader = configurationLoader,
-                dispatcher = testDispatcher,
-                coroutineScope = testScope
-            )
+            val sut =
+                AnalyticsClient(
+                    analyticsApi = analyticsApi,
+                    analyticsParamRepository = analyticsParamRepository,
+                    analyticsEventRepository = analyticsEventRepository,
+                    time = time,
+                    configurationLoader = configurationLoader,
+                    dispatcher = testDispatcher,
+                    coroutineScope = testScope,
+                )
 
             sut.sendEvent(
                 eventName = eventName,
                 analyticsEventParams = analyticsEventParams,
-                sendImmediately = true
+                sendImmediately = true,
             )
             advanceUntilIdle()
 
             verify {
                 analyticsApi.execute(
                     events = listOf(expectedAnalyticsEvent),
-                    configuration = configuration
+                    configuration = configuration,
                 )
             }
         }
@@ -148,52 +153,53 @@ class AnalyticsClientUnitTest {
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `when sendEvent is called with sendImmediately as true, all events in the analyticsEventRepository are sent`() =
-    runTest {
+        runTest {
+            every { analyticsEventRepository.flushAndReturnEvents() } returns listOf(expectedAnalyticsEvent)
 
-        every { analyticsEventRepository.flushAndReturnEvents() } returns listOf(expectedAnalyticsEvent)
+            val testDispatcher = StandardTestDispatcher(testScheduler)
+            val testScope = TestScope(testDispatcher)
+            val sut =
+                AnalyticsClient(
+                    analyticsApi = analyticsApi,
+                    analyticsParamRepository = analyticsParamRepository,
+                    analyticsEventRepository = analyticsEventRepository,
+                    time = time,
+                    configurationLoader = configurationLoader,
+                    dispatcher = testDispatcher,
+                    coroutineScope = testScope,
+                )
 
-        val testDispatcher = StandardTestDispatcher(testScheduler)
-        val testScope = TestScope(testDispatcher)
-        val sut = AnalyticsClient(
-            analyticsApi = analyticsApi,
-            analyticsParamRepository = analyticsParamRepository,
-            analyticsEventRepository = analyticsEventRepository,
-            time = time,
-            configurationLoader = configurationLoader,
-            dispatcher = testDispatcher,
-            coroutineScope = testScope
-        )
-
-        sut.sendEvent(
-            eventName = "initial-event",
-            analyticsEventParams = analyticsEventParams,
-            sendImmediately = true
-        )
-        advanceUntilIdle()
-
-        val initialEvent = expectedAnalyticsEvent.copy(name = "initial-event")
-
-        verify {
-            analyticsApi.execute(
-                events = listOf(expectedAnalyticsEvent, initialEvent),
-                configuration = configuration
+            sut.sendEvent(
+                eventName = "initial-event",
+                analyticsEventParams = analyticsEventParams,
+                sendImmediately = true,
             )
+            advanceUntilIdle()
+
+            val initialEvent = expectedAnalyticsEvent.copy(name = "initial-event")
+
+            verify {
+                analyticsApi.execute(
+                    events = listOf(expectedAnalyticsEvent, initialEvent),
+                    configuration = configuration,
+                )
+            }
         }
-    }
 
     @Test
     fun `when reportCrash is called, the events api is executed`() {
-        val expectedCrashEvent = AnalyticsEvent(
-            name = "crash",
-            timestamp = timestamp
-        )
+        val expectedCrashEvent =
+            AnalyticsEvent(
+                name = "crash",
+                timestamp = timestamp,
+            )
 
         sut.reportCrash(configuration)
 
         verify {
             analyticsApi.execute(
                 events = listOf(expectedCrashEvent),
-                configuration = configuration
+                configuration = configuration,
             )
         }
     }

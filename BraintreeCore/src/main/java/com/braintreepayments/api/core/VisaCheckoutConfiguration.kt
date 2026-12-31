@@ -15,21 +15,19 @@ import java.util.ArrayList
 internal data class VisaCheckoutConfiguration(
     val apiKey: String,
     val externalClientId: String,
-    val acceptedCardBrands: List<String>
+    val acceptedCardBrands: List<String>,
 ) {
-
     val isEnabled: Boolean = apiKey != ""
 
     constructor(json: JSONObject?) : this(
         Json.optString(json, API_KEY, ""),
         Json.optString(json, EXTERNAL_CLIENT_ID, ""),
         supportedCardTypesToAcceptedCardBrands(
-            CardConfiguration(json).supportedCardTypes
-        )
+            CardConfiguration(json).supportedCardTypes,
+        ),
     )
 
     companion object {
-
         private const val API_KEY = "apikey"
         private const val EXTERNAL_CLIENT_ID = "externalClientId"
 

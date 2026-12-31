@@ -22,18 +22,20 @@ import androidx.annotation.RestrictTo
  * @property errorDescription use this to provide more detail on a failure event.
  */
 @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
-data class AnalyticsEventParams @JvmOverloads constructor(
-    val contextId: String? = null,
-    val isVaultRequest: Boolean = false,
-    val startTime: Long? = null,
-    val endTime: Long? = null,
-    val endpoint: String? = null,
-    val experiment: String? = null,
-    val appSwitchUrl: String? = null,
-    val shopperSessionId: String? = null,
-    val buttonType: String? = null,
-    val buttonOrder: String? = null,
-    val pageType: String? = null,
-    val errorDescription: String? = null,
-    val uiType: String? = null
-)
+data class AnalyticsEventParams
+    @JvmOverloads
+    constructor(
+        val contextId: String? = null,
+        val isVaultRequest: Boolean = false,
+        val startTime: Long? = null,
+        val endTime: Long? = null,
+        val endpoint: String? = null,
+        val experiment: String? = null,
+        val appSwitchUrl: String? = null,
+        val shopperSessionId: String? = null,
+        val buttonType: String? = null,
+        val buttonOrder: String? = null,
+        val pageType: String? = null,
+        val errorDescription: String? = null,
+        val uiType: String? = null,
+    )

@@ -18,7 +18,6 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class GooglePayConfigurationTest {
-
     @Test(timeout = 1000)
     @Throws(JSONException::class)
     fun parsesGooglePayConfigurationFromToken() {
@@ -41,15 +40,16 @@ class GooglePayConfigurationTest {
     fun fromJson_parsesConfiguration() {
         Assume.assumeTrue("Not using a Google Play Services device", hasGooglePlayServices())
 
-        val json = JSONObject(Fixtures.CONFIGURATION_WITH_GOOGLE_PAY)
-            .getJSONObject("androidPay")
+        val json =
+            JSONObject(Fixtures.CONFIGURATION_WITH_GOOGLE_PAY)
+                .getJSONObject("androidPay")
 
         val googlePayConfiguration = GooglePayConfiguration(json)
 
         assertTrue(googlePayConfiguration.isEnabled)
         assertEquals(
             "google-auth-fingerprint",
-            googlePayConfiguration.googleAuthorizationFingerprint
+            googlePayConfiguration.googleAuthorizationFingerprint,
         )
         assertEquals("Google Pay Merchant", googlePayConfiguration.displayName)
         assertEquals("sandbox", googlePayConfiguration.environment)
@@ -82,10 +82,10 @@ class GooglePayConfigurationTest {
     }
 
     companion object {
-        private fun hasGooglePlayServices(): Boolean {
-            return GoogleApiAvailability.getInstance()
+        private fun hasGooglePlayServices(): Boolean =
+            GoogleApiAvailability
+                .getInstance()
                 .isGooglePlayServicesAvailable(ApplicationProvider.getApplicationContext()) ==
-                    ConnectionResult.SUCCESS
-        }
+                ConnectionResult.SUCCESS
     }
 }

@@ -19,36 +19,36 @@ class AnalyticsClient internal constructor(
     private val dispatcher: CoroutineDispatcher = Dispatchers.Main,
     private val coroutineScope: CoroutineScope = CoroutineScope(dispatcher),
 ) {
-
     fun sendEvent(
         eventName: String,
         analyticsEventParams: AnalyticsEventParams = AnalyticsEventParams(),
         sendImmediately: Boolean = true,
     ) {
-        val event = AnalyticsEvent(
-            name = eventName,
-            timestamp = time.currentTime,
-            contextId = analyticsEventParams.contextId,
-            linkType = analyticsParamRepository.linkType?.stringValue,
-            isVaultRequest = analyticsEventParams.isVaultRequest,
-            shouldRequestBillingAgreement = analyticsParamRepository.shouldRequestBillingAgreement,
-            recurringBillingPlanType = analyticsParamRepository.recurringBillingPlanType,
-            startTime = analyticsEventParams.startTime,
-            endTime = analyticsEventParams.endTime,
-            endpoint = analyticsEventParams.endpoint,
-            experiment = analyticsEventParams.experiment,
-            appSwitchUrl = analyticsEventParams.appSwitchUrl,
-            shopperSessionId = analyticsEventParams.shopperSessionId,
-            buttonType = analyticsEventParams.buttonType,
-            buttonOrder = analyticsEventParams.buttonOrder,
-            pageType = analyticsEventParams.pageType,
-            errorDescription = analyticsEventParams.errorDescription,
-            uiType = analyticsEventParams.uiType,
-            fundingSource = analyticsParamRepository.fundingSource,
-            didEnablePayPalAppSwitch = analyticsParamRepository.didEnablePayPalAppSwitch,
-            didPayPalServerAttemptAppSwitch = analyticsParamRepository.didPayPalServerAttemptAppSwitch,
-            didSdkAttemptAppSwitch = analyticsParamRepository.didSdkAttemptAppSwitch,
-        )
+        val event =
+            AnalyticsEvent(
+                name = eventName,
+                timestamp = time.currentTime,
+                contextId = analyticsEventParams.contextId,
+                linkType = analyticsParamRepository.linkType?.stringValue,
+                isVaultRequest = analyticsEventParams.isVaultRequest,
+                shouldRequestBillingAgreement = analyticsParamRepository.shouldRequestBillingAgreement,
+                recurringBillingPlanType = analyticsParamRepository.recurringBillingPlanType,
+                startTime = analyticsEventParams.startTime,
+                endTime = analyticsEventParams.endTime,
+                endpoint = analyticsEventParams.endpoint,
+                experiment = analyticsEventParams.experiment,
+                appSwitchUrl = analyticsEventParams.appSwitchUrl,
+                shopperSessionId = analyticsEventParams.shopperSessionId,
+                buttonType = analyticsEventParams.buttonType,
+                buttonOrder = analyticsEventParams.buttonOrder,
+                pageType = analyticsEventParams.pageType,
+                errorDescription = analyticsEventParams.errorDescription,
+                uiType = analyticsEventParams.uiType,
+                fundingSource = analyticsParamRepository.fundingSource,
+                didEnablePayPalAppSwitch = analyticsParamRepository.didEnablePayPalAppSwitch,
+                didPayPalServerAttemptAppSwitch = analyticsParamRepository.didPayPalServerAttemptAppSwitch,
+                didSdkAttemptAppSwitch = analyticsParamRepository.didSdkAttemptAppSwitch,
+            )
         if (sendImmediately) {
             coroutineScope.launch {
                 val configResult = configurationLoader.loadConfiguration()
@@ -62,13 +62,15 @@ class AnalyticsClient internal constructor(
     }
 
     fun reportCrash(configuration: Configuration?) {
-        val event = AnalyticsEvent(
-            name = "crash",
-            timestamp = time.currentTime
-        )
+        val event =
+            AnalyticsEvent(
+                name = "crash",
+                timestamp = time.currentTime,
+            )
         try {
             executeEventsApi(event, configuration)
-        } catch (e: JSONException) { /* ignored */
+        } catch (e: JSONException) {
+            // ignored
         }
     }
 

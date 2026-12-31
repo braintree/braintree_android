@@ -21,7 +21,6 @@ class BraintreeError internal constructor(
     val fieldErrors: MutableList<BraintreeError>? = null,
     val code: Int = UNKNOWN_CODE,
 ) : Parcelable {
-
     /**
      * Method to extract an error for an individual field, e.g. creditCard, customer, etc.
      *
@@ -40,9 +39,7 @@ class BraintreeError internal constructor(
         return null
     }
 
-    override fun toString(): String {
-        return "BraintreeError for $field: $message -> ${fieldErrors?.toString() ?: ""}"
-    }
+    override fun toString(): String = "BraintreeError for $field: $message -> ${fieldErrors?.toString() ?: ""}"
 
     companion object {
         private const val FIELD_KEY = "field"
@@ -91,31 +88,35 @@ class BraintreeError internal constructor(
             return errors
         }
 
-        internal fun fromJson(json: JSONObject) = BraintreeError(
-            field = Json.optString(json, FIELD_KEY, null),
-            message = Json.optString(json, MESSAGE_KEY, null),
-            code = json.optInt(CODE_KEY, UNKNOWN_CODE),
-            fieldErrors = fromJsonArray(json.optJSONArray(FIELD_ERRORS_KEY)),
-        )
+        internal fun fromJson(json: JSONObject) =
+            BraintreeError(
+                field = Json.optString(json, FIELD_KEY, null),
+                message = Json.optString(json, MESSAGE_KEY, null),
+                code = json.optInt(CODE_KEY, UNKNOWN_CODE),
+                fieldErrors = fromJsonArray(json.optJSONArray(FIELD_ERRORS_KEY)),
+            )
 
         @Throws(JSONException::class)
         private fun addGraphQLFieldError(
             inputPath: List<String>,
             errorJSON: JSONObject,
-            errors: MutableList<BraintreeError>?
+            errors: MutableList<BraintreeError>?,
         ) {
             val field = inputPath[0]
             if (inputPath.size == 1) {
-                val code = errorJSON.optJSONObject(GraphQLConstants.Keys.EXTENSIONS)
-                    ?.optInt(GraphQLConstants.Keys.LEGACY_CODE, UNKNOWN_CODE)
-                    ?: UNKNOWN_CODE
+                val code =
+                    errorJSON
+                        .optJSONObject(GraphQLConstants.Keys.EXTENSIONS)
+                        ?.optInt(GraphQLConstants.Keys.LEGACY_CODE, UNKNOWN_CODE)
+                        ?: UNKNOWN_CODE
 
-                val error = BraintreeError(
-                    field = field,
-                    message = errorJSON.getString(GraphQLConstants.Keys.MESSAGE),
-                    fieldErrors = ArrayList(),
-                    code = code
-                )
+                val error =
+                    BraintreeError(
+                        field = field,
+                        message = errorJSON.getString(GraphQLConstants.Keys.MESSAGE),
+                        fieldErrors = ArrayList(),
+                        code = code,
+                    )
 
                 errors?.add(error)
                 return
@@ -132,10 +133,11 @@ class BraintreeError internal constructor(
                 }
 
                 if (nestedError == null) {
-                    nestedError = BraintreeError(
-                        field = field,
-                        fieldErrors = ArrayList()
-                    )
+                    nestedError =
+                        BraintreeError(
+                            field = field,
+                            fieldErrors = ArrayList(),
+                        )
                     errors.add(nestedError)
                 }
             }

@@ -18,14 +18,13 @@ class DeviceInspector(
     private val appHelper: AppHelper = AppHelper(),
     private val signatureVerifier: SignatureVerifier = SignatureVerifier(),
 ) {
-
     internal fun getDeviceMetadata(
         context: Context?,
         configuration: Configuration?,
         sessionId: String?,
-        integration: IntegrationType?
-    ): DeviceMetadata {
-        return DeviceMetadata(
+        integration: IntegrationType?,
+    ): DeviceMetadata =
+        DeviceMetadata(
             appId = context?.packageName,
             appName = getAppName(context),
             clientSDKVersion = BuildConfig.VERSION_NAME,
@@ -41,54 +40,54 @@ class DeviceInspector(
             merchantAppVersion = getAppVersion(context),
             merchantId = configuration?.merchantId,
             platform = "Android",
-            sessionId = sessionId
+            sessionId = sessionId,
         )
-    }
 
     // Analytics payload no longer sends appInstalled info.
     // Leaving logic for upcoming PaymentReady API implementation.
+
     /**
      * @param context A context to access the installed packages.
      * @return boolean depending on if the Venmo app is installed, and has a valid signature.
      */
     fun isVenmoAppSwitchAvailable(context: Context): Boolean {
         val isVenmoIntentAvailable = appHelper.isIntentAvailable(context, venmoIntent)
-        val isVenmoSignatureValid = signatureVerifier.isSignatureValid(
-            context, VENMO_APP_PACKAGE, VENMO_BASE_64_ENCODED_SIGNATURE
-        )
+        val isVenmoSignatureValid =
+            signatureVerifier.isSignatureValid(
+                context,
+                VENMO_APP_PACKAGE,
+                VENMO_BASE_64_ENCODED_SIGNATURE,
+            )
         return isVenmoIntentAvailable && isVenmoSignatureValid
     }
 
-    fun isPayPalInstalled(): Boolean {
-        return appHelper.isAppInstalled(context, PAYPAL_APP_PACKAGE)
-    }
+    fun isPayPalInstalled(): Boolean = appHelper.isAppInstalled(context, PAYPAL_APP_PACKAGE)
 
-    fun isVenmoInstalled(context: Context): Boolean {
-        return appHelper.isAppInstalled(context, VENMO_APP_PACKAGE)
-    }
+    fun isVenmoInstalled(context: Context): Boolean = appHelper.isAppInstalled(context, VENMO_APP_PACKAGE)
 
     private val isDeviceEmulator: Boolean
-        get() = Build.BRAND.startsWith("generic") &&
-            Build.DEVICE.startsWith("generic") ||
-            Build.FINGERPRINT.startsWith("generic") ||
-            Build.FINGERPRINT.startsWith("unknown") ||
-            Build.HARDWARE.contains("goldfish") ||
-            Build.HARDWARE.contains("ranchu") ||
-            Build.MODEL.contains("google_sdk") ||
-            Build.MODEL.contains("Emulator") ||
-            Build.MODEL.contains("Android SDK built for x86") ||
-            Build.MANUFACTURER.contains("Genymotion") ||
-            Build.PRODUCT.contains("sdk_google") ||
-            Build.PRODUCT.contains("google_sdk") ||
-            Build.PRODUCT.contains("sdk") ||
-            Build.PRODUCT.contains("sdk_x86") ||
-            Build.PRODUCT.contains("vbox86p") ||
-            Build.PRODUCT.contains("emulator") ||
-            Build.PRODUCT.contains("simulator")
+        get() =
+            Build.BRAND.startsWith("generic") &&
+                Build.DEVICE.startsWith("generic") ||
+                Build.FINGERPRINT.startsWith("generic") ||
+                Build.FINGERPRINT.startsWith("unknown") ||
+                Build.HARDWARE.contains("goldfish") ||
+                Build.HARDWARE.contains("ranchu") ||
+                Build.MODEL.contains("google_sdk") ||
+                Build.MODEL.contains("Emulator") ||
+                Build.MODEL.contains("Android SDK built for x86") ||
+                Build.MANUFACTURER.contains("Genymotion") ||
+                Build.PRODUCT.contains("sdk_google") ||
+                Build.PRODUCT.contains("google_sdk") ||
+                Build.PRODUCT.contains("sdk") ||
+                Build.PRODUCT.contains("sdk_x86") ||
+                Build.PRODUCT.contains("vbox86p") ||
+                Build.PRODUCT.contains("emulator") ||
+                Build.PRODUCT.contains("simulator")
 
     private fun getAppName(context: Context?): String =
         getApplicationInfo(context)?.let { appInfo ->
-                context?.packageManager?.getApplicationLabel(appInfo).toString()
+            context?.packageManager?.getApplicationLabel(appInfo).toString()
         } ?: "ApplicationNameUnknown"
 
     @Suppress("SwallowedException")
@@ -106,7 +105,9 @@ class DeviceInspector(
             try {
                 val packageInfo = it.packageManager.getPackageInfo(it.packageName, 0)
                 packageInfo?.versionName
-            } catch (ignored: PackageManager.NameNotFoundException) { null }
+            } catch (ignored: PackageManager.NameNotFoundException) {
+                null
+            }
         }
 
     private fun getAPIVersion(): String {
@@ -130,12 +131,13 @@ class DeviceInspector(
 
         const val VENMO_BASE_64_ENCODED_SIGNATURE = "x34mMawEUcCG8l95riWCOK+kAJYejVmdt44l6tzcyUc=\n"
         private val venmoIntent: Intent
-            get() = Intent().setComponent(
-                ComponentName(
-                    VENMO_APP_PACKAGE,
-                    "$VENMO_APP_PACKAGE.$VENMO_APP_SWITCH_ACTIVITY"
+            get() =
+                Intent().setComponent(
+                    ComponentName(
+                        VENMO_APP_PACKAGE,
+                        "$VENMO_APP_PACKAGE.$VENMO_APP_SWITCH_ACTIVITY",
+                    ),
                 )
-            )
 
         internal fun getDropInVersion(): String? {
             try {

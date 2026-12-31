@@ -13,7 +13,6 @@ import kotlin.test.assertTrue
 
 @ExtendWith(RobolectricExtension::class)
 class GetReturnLinkUseCaseUnitTest {
-
     private val merchantRepository: MerchantRepository = mockk(relaxed = true)
     private val getReturnLinkTypeUseCase: GetReturnLinkTypeUseCase = mockk(relaxed = true)
     private val getDefaultAppUseCase: GetDefaultAppUseCase = mockk(relaxed = true)
@@ -28,12 +27,13 @@ class GetReturnLinkUseCaseUnitTest {
         every { merchantRepository.appLinkReturnUri } returns appLinkReturnUri
         every { merchantRepository.deepLinkFallbackUrlScheme } returns deepLinkFallbackUrlScheme
 
-        sut = GetReturnLinkUseCase(
-            merchantRepository,
-            getDefaultAppUseCase,
-            getAppLinksCompatibleBrowserUseCase,
-            getReturnLinkTypeUseCase
-        )
+        sut =
+            GetReturnLinkUseCase(
+                merchantRepository,
+                getDefaultAppUseCase,
+                getAppLinksCompatibleBrowserUseCase,
+                getReturnLinkTypeUseCase,
+            )
     }
 
     @Test
@@ -64,7 +64,7 @@ class GetReturnLinkUseCaseUnitTest {
         assertTrue(result is GetReturnLinkUseCase.ReturnLinkResult.Failure)
         assertEquals(
             "Deep Link fallback return url is null",
-            result.exception.message
+            result.exception.message,
         )
     }
 
@@ -78,7 +78,7 @@ class GetReturnLinkUseCaseUnitTest {
         assertTrue(result is GetReturnLinkUseCase.ReturnLinkResult.Failure)
         assertEquals(
             "App Link Return Uri is null",
-            result.exception.message
+            result.exception.message,
         )
     }
 }

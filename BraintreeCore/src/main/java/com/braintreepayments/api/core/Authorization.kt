@@ -11,17 +11,16 @@ import androidx.annotation.RestrictTo
  * @suppress
  */
 @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
-abstract class Authorization internal constructor(private val rawValue: String) {
-
+abstract class Authorization internal constructor(
+    private val rawValue: String,
+) {
     abstract val configUrl: String?
     abstract val bearer: String?
 
     /**
      * @return The original Client token or Tokenization Key string, which can be used for serialization
      */
-    override fun toString(): String {
-        return rawValue
-    }
+    override fun toString(): String = rawValue
 
     companion object {
         /**
@@ -41,25 +40,23 @@ abstract class Authorization internal constructor(private val rawValue: String) 
                 return InvalidAuthorization(authTrimmed ?: "null", errorMessage)
             }
             return try {
-                    if (isTokenizationKey(authTrimmed)) {
-                        TokenizationKey(authTrimmed)
-                    } else if (isClientToken(authTrimmed)) {
-                        ClientToken(authTrimmed)
-                    } else {
-                        val errorMessage = "Authorization provided is invalid: $authTrimmed"
-                        InvalidAuthorization(authTrimmed, errorMessage)
-                    }
-                } catch (error: InvalidArgumentException) {
-                    InvalidAuthorization(authTrimmed, error.message!!)
+                if (isTokenizationKey(authTrimmed)) {
+                    TokenizationKey(authTrimmed)
+                } else if (isClientToken(authTrimmed)) {
+                    ClientToken(authTrimmed)
+                } else {
+                    val errorMessage = "Authorization provided is invalid: $authTrimmed"
+                    InvalidAuthorization(authTrimmed, errorMessage)
                 }
+            } catch (error: InvalidArgumentException) {
+                InvalidAuthorization(authTrimmed, error.message!!)
+            }
         }
 
-        private fun isTokenizationKey(tokenizationKey: String): Boolean {
-            return tokenizationKey.matches(Regex(TokenizationKey.MATCHER))
-        }
+        private fun isTokenizationKey(tokenizationKey: String): Boolean =
+            tokenizationKey.matches(Regex(TokenizationKey.MATCHER))
 
-        private fun isClientToken(clientToken: String): Boolean {
-            return clientToken.matches(Regex(ClientToken.BASE_64_MATCHER))
-        }
+        private fun isClientToken(clientToken: String): Boolean =
+            clientToken.matches(Regex(ClientToken.BASE_64_MATCHER))
     }
 }

@@ -25,8 +25,8 @@ data class ErrorWithResponse internal constructor(
     var errorResponse: String?,
     var fieldErrors: List<BraintreeError>? = null,
     override var message: String? = null,
-) : Exception(), Parcelable {
-
+) : Exception(),
+    Parcelable {
     init {
         try {
             parseJson(errorResponse)
@@ -39,14 +39,15 @@ data class ErrorWithResponse internal constructor(
     @Throws(JSONException::class)
     private fun parseJson(jsonString: String?) {
         jsonString?.let { JSONObject(it) }?.let { json ->
-            message = json.getJSONObject(ERROR_KEY).run {
-                when {
-                    has(MESSAGE_KEY) -> getString(MESSAGE_KEY)
-                    has(ERROR_MESSAGE_KEY) -> getString(ERROR_MESSAGE_KEY)
-                    has(DEVELOPER_MESSAGE_KEY) -> getString(DEVELOPER_MESSAGE_KEY)
-                    else -> "Parsing error response failed"
+            message =
+                json.getJSONObject(ERROR_KEY).run {
+                    when {
+                        has(MESSAGE_KEY) -> getString(MESSAGE_KEY)
+                        has(ERROR_MESSAGE_KEY) -> getString(ERROR_MESSAGE_KEY)
+                        has(DEVELOPER_MESSAGE_KEY) -> getString(DEVELOPER_MESSAGE_KEY)
+                        else -> "Parsing error response failed"
+                    }
                 }
-            }
             fieldErrors = BraintreeError.fromJsonArray(json.optJSONArray(FIELD_ERRORS_KEY))
         }
     }
@@ -73,12 +74,11 @@ data class ErrorWithResponse internal constructor(
         return null
     }
 
-    override fun toString(): String {
-        return """
-            ErrorWithResponse ($statusCode): $message
-            $fieldErrors
+    override fun toString(): String =
+        """
+        ErrorWithResponse ($statusCode): $message
+        $fieldErrors
         """.trimIndent()
-    }
 
     companion object {
         private const val ERROR_KEY = "error"
@@ -93,28 +93,32 @@ data class ErrorWithResponse internal constructor(
          */
         @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
         @Throws(JSONException::class)
-        fun fromJson(json: String?) = ErrorWithResponse(errorResponse = json).apply {
-            parseJson(json)
-        }
+        fun fromJson(json: String?) =
+            ErrorWithResponse(errorResponse = json).apply {
+                parseJson(json)
+            }
 
         internal fun fromGraphQLJson(json: String?): ErrorWithResponse {
-            val errorWithResponse = ErrorWithResponse(
-                errorResponse = json,
-                statusCode = GRAPHQL_ERROR_CODE
-            )
+            val errorWithResponse =
+                ErrorWithResponse(
+                    errorResponse = json,
+                    statusCode = GRAPHQL_ERROR_CODE,
+                )
 
             try {
-                val errors = json
-                    ?.let { JSONObject(it) }
-                    ?.getJSONArray(GraphQLConstants.Keys.ERRORS)
+                val errors =
+                    json
+                        ?.let { JSONObject(it) }
+                        ?.getJSONArray(GraphQLConstants.Keys.ERRORS)
                 errorWithResponse.fieldErrors = BraintreeError.fromGraphQLJsonArray(errors)
 
                 val fieldErrorsEmpty = errorWithResponse.fieldErrors?.isEmpty() ?: true
-                errorWithResponse.message = if (fieldErrorsEmpty) {
-                    errors?.getJSONObject(0)?.getString(GraphQLConstants.Keys.MESSAGE)
-                } else {
-                    ErrorMessages.USER
-                }
+                errorWithResponse.message =
+                    if (fieldErrorsEmpty) {
+                        errors?.getJSONObject(0)?.getString(GraphQLConstants.Keys.MESSAGE)
+                    } else {
+                        ErrorMessages.USER
+                    }
             } catch (e: JSONException) {
                 errorWithResponse.apply {
                     message = "Parsing error response failed"

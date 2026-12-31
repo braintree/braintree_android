@@ -6,9 +6,8 @@ import java.io.StringWriter
 import java.lang.ref.WeakReference
 
 internal class CrashReporter(
-    private val braintreeClientRef: WeakReference<BraintreeClient>
+    private val braintreeClientRef: WeakReference<BraintreeClient>,
 ) : Thread.UncaughtExceptionHandler {
-
     @Retention(AnnotationRetention.SOURCE)
     @IntDef(CAUSE_UNKNOWN, CAUSE_RELATED_TO_PAYPAL, CAUSE_RELATED_TO_BRAINTREE)
     internal annotation class Cause
@@ -16,7 +15,7 @@ internal class CrashReporter(
     private var defaultExceptionHandler: Thread.UncaughtExceptionHandler? = null
 
     constructor(braintreeClient: BraintreeClient) :
-            this(WeakReference<BraintreeClient>(braintreeClient))
+        this(WeakReference<BraintreeClient>(braintreeClient))
 
     private fun registerExceptionHandler(handler: Thread.UncaughtExceptionHandler) {
         defaultExceptionHandler = Thread.getDefaultUncaughtExceptionHandler()
@@ -41,7 +40,10 @@ internal class CrashReporter(
         }
     }
 
-    private fun handleExceptionWithDefaultBehavior(thread: Thread, ex: Throwable) {
+    private fun handleExceptionWithDefaultBehavior(
+        thread: Thread,
+        ex: Throwable,
+    ) {
         defaultExceptionHandler?.uncaughtException(thread, ex)
     }
 
@@ -49,7 +51,10 @@ internal class CrashReporter(
         registerExceptionHandler(this)
     }
 
-    override fun uncaughtException(thread: Thread, exception: Throwable) {
+    override fun uncaughtException(
+        thread: Thread,
+        exception: Throwable,
+    ) {
         val braintreeClient = braintreeClientRef.get()
         if (braintreeClient == null) {
             handleExceptionWithDefaultBehavior(thread, exception)

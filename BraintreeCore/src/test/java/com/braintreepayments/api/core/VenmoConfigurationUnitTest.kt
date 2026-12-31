@@ -14,10 +14,11 @@ class VenmoConfigurationUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `when json contains all fields, VenmoConfiguration parses all values and isAccessTokenValid is true`() {
-        val input = JSONObject()
-            .put("accessToken", "sample-access-token")
-            .put("environment", "sample-environment")
-            .put("merchantId", "sample-merchant-id")
+        val input =
+            JSONObject()
+                .put("accessToken", "sample-access-token")
+                .put("environment", "sample-environment")
+                .put("merchantId", "sample-merchant-id")
         val sut = VenmoConfiguration(input)
         assertEquals("sample-access-token", sut.accessToken)
         assertEquals("sample-environment", sut.environment)

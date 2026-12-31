@@ -7,9 +7,8 @@ import androidx.annotation.RestrictTo
  */
 @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
 class TokenizationKey internal constructor(
-    tokenizationKey: String
+    tokenizationKey: String,
 ) : Authorization(tokenizationKey) {
-
     override val configUrl: String
     override val bearer: String = toString()
 
@@ -22,7 +21,7 @@ class TokenizationKey internal constructor(
         environment = tokenizationKeyParts[0]
         merchantId = tokenizationKeyParts[2]
         url = getUrl(environment) + "merchants/" +
-                merchantId + "/client_api/"
+            merchantId + "/client_api/"
         configUrl = url + CONFIG_V1
     }
 
@@ -34,11 +33,12 @@ class TokenizationKey internal constructor(
         private const val CONFIG_V1 = "v1/configuration"
 
         @Throws(InvalidArgumentException::class)
-        private fun getUrl(environment: String) = when (environment) {
-            "development" -> DEVELOPMENT_URL
-            "sandbox" -> SANDBOX_URL
-            "production" -> PRODUCTION_URL
-            else -> throw InvalidArgumentException("Tokenization Key contained invalid environment")
-        }
+        private fun getUrl(environment: String) =
+            when (environment) {
+                "development" -> DEVELOPMENT_URL
+                "sandbox" -> SANDBOX_URL
+                "production" -> PRODUCTION_URL
+                else -> throw InvalidArgumentException("Tokenization Key contained invalid environment")
+            }
     }
 }

@@ -15,7 +15,6 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class DeviceInspectorTest {
-
     private lateinit var context: Context
     private lateinit var sut: DeviceInspector
     private lateinit var configuration: Configuration

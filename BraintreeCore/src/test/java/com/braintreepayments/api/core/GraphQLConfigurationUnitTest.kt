@@ -13,12 +13,14 @@ import kotlin.test.assertTrue
 class GraphQLConfigurationUnitTest {
     @Test
     fun `when json contains url and features, GraphQLConfiguration is enabled with feature and url parsed`() {
-        val input = JSONObject()
-            .put("url", "https://example.com/graphql")
-            .put(
-                "features", JSONArray()
-                    .put("tokenize_credit_cards")
-            )
+        val input =
+            JSONObject()
+                .put("url", "https://example.com/graphql")
+                .put(
+                    "features",
+                    JSONArray()
+                        .put("tokenize_credit_cards"),
+                )
         val sut = GraphQLConfiguration(input)
         assertTrue(sut.isEnabled)
         assertTrue(sut.isFeatureEnabled(GraphQLConstants.Features.TOKENIZE_CREDIT_CARDS))

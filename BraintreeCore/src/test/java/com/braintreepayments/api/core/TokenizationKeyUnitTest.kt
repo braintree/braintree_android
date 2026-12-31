@@ -9,7 +9,6 @@ import kotlin.test.assertTrue
 
 @ExtendWith(RobolectricExtension::class)
 class TokenizationKeyUnitTest {
-
     companion object {
         private const val TOKENIZATION_KEY = "development_testing_integration_merchant_id"
     }
@@ -43,41 +42,43 @@ class TokenizationKeyUnitTest {
         val tokenizationKey = fromString(TOKENIZATION_KEY) as TokenizationKey
         assertEquals(
             BuildConfig.DEVELOPMENT_URL + "merchants/integration_merchant_id/client_api/",
-            tokenizationKey.url
+            tokenizationKey.url,
         )
         assertEquals(
             BuildConfig.DEVELOPMENT_URL + "merchants/integration_merchant_id/client_api/v1/configuration",
-            tokenizationKey.configUrl
+            tokenizationKey.configUrl,
         )
     }
 
     @Test
     fun `when environment is sandbox, fromString sets url and configUrl to sandbox endpoints`() {
-        val tokenizationKey = fromString(
-            "sandbox_fjajdkd_integration_merchant_id"
-        ) as TokenizationKey
+        val tokenizationKey =
+            fromString(
+                "sandbox_fjajdkd_integration_merchant_id",
+            ) as TokenizationKey
         assertEquals(
             "https://api.sandbox.braintreegateway.com/merchants/integration_merchant_id/client_api/",
-            tokenizationKey.url
+            tokenizationKey.url,
         )
         assertEquals(
             "https://api.sandbox.braintreegateway.com/merchants/integration_merchant_id/client_api/v1/configuration",
-            tokenizationKey.configUrl
+            tokenizationKey.configUrl,
         )
     }
 
     @Test
     fun `when environment is production, fromString sets url and configUrl to production endpoints`() {
-        val tokenizationKey = fromString(
-            "production_fjajdkd_integration_merchant_id"
-        ) as TokenizationKey
+        val tokenizationKey =
+            fromString(
+                "production_fjajdkd_integration_merchant_id",
+            ) as TokenizationKey
         assertEquals(
             "https://api.braintreegateway.com/merchants/integration_merchant_id/client_api/",
-            tokenizationKey.url
+            tokenizationKey.url,
         )
         assertEquals(
             "https://api.braintreegateway.com/merchants/integration_merchant_id/client_api/v1/configuration",
-            tokenizationKey.configUrl
+            tokenizationKey.configUrl,
         )
     }
 

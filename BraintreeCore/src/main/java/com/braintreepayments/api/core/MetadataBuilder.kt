@@ -9,7 +9,6 @@ import org.json.JSONObject
  */
 @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
 class MetadataBuilder {
-
     private val json = JSONObject()
 
     init {
@@ -51,13 +50,9 @@ class MetadataBuilder {
         return this
     }
 
-    fun build(): JSONObject {
-        return json
-    }
+    fun build(): JSONObject = json
 
-    override fun toString(): String {
-        return json.toString()
-    }
+    override fun toString(): String = json.toString()
 
     companion object {
         const val META_KEY = "_meta"

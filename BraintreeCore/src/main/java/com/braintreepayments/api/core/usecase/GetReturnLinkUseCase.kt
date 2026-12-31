@@ -22,23 +22,31 @@ class GetReturnLinkUseCase(
         GetDefaultAppUseCase(merchantRepository.applicationContext.packageManager),
     getAppLinksCompatibleBrowserUseCase: GetAppLinksCompatibleBrowserUseCase =
         GetAppLinksCompatibleBrowserUseCase(getDefaultAppUseCase),
-    private val getReturnLinkTypeUseCase: GetReturnLinkTypeUseCase = GetReturnLinkTypeUseCase(
-        merchantRepository,
-        getDefaultAppUseCase,
-        getAppLinksCompatibleBrowserUseCase
-    ),
+    private val getReturnLinkTypeUseCase: GetReturnLinkTypeUseCase =
+        GetReturnLinkTypeUseCase(
+            merchantRepository,
+            getDefaultAppUseCase,
+            getAppLinksCompatibleBrowserUseCase,
+        ),
 ) {
-
     sealed class ReturnLinkResult {
-        data class AppLink(val appLinkReturnUri: Uri) : ReturnLinkResult()
+        data class AppLink(
+            val appLinkReturnUri: Uri,
+        ) : ReturnLinkResult()
 
-        data class DeepLink(val deepLinkFallbackUrlScheme: String) : ReturnLinkResult()
+        data class DeepLink(
+            val deepLinkFallbackUrlScheme: String,
+        ) : ReturnLinkResult()
 
-        data class Failure(val exception: Exception) : ReturnLinkResult()
+        data class Failure(
+            val exception: Exception,
+        ) : ReturnLinkResult()
     }
 
-    operator fun invoke(@CheckoutUri uri: Uri = "https://www.paypal.com/checkout".toUri()): ReturnLinkResult {
-        return when (getReturnLinkTypeUseCase(uri)) {
+    operator fun invoke(
+        @CheckoutUri uri: Uri = "https://www.paypal.com/checkout".toUri(),
+    ): ReturnLinkResult =
+        when (getReturnLinkTypeUseCase(uri)) {
             GetReturnLinkTypeUseCase.ReturnLinkTypeResult.APP_LINK -> {
                 merchantRepository.appLinkReturnUri?.let { ReturnLinkResult.AppLink(it) }
                     ?: ReturnLinkResult.Failure(BraintreeException("App Link Return Uri is null"))
@@ -49,5 +57,4 @@ class GetReturnLinkUseCase(
                     ?: ReturnLinkResult.Failure(BraintreeException("Deep Link fallback return url is null"))
             }
         }
-    }
 }

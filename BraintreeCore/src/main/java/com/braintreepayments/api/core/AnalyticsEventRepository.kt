@@ -4,7 +4,6 @@ package com.braintreepayments.api.core
  * This class is responsible for holding analytic events in memory that will be batched with other events.
  */
 internal class AnalyticsEventRepository {
-
     private val events: MutableList<AnalyticsEvent> = mutableListOf()
 
     /**
@@ -31,7 +30,6 @@ internal class AnalyticsEventRepository {
     }
 
     companion object {
-
         /**
          * Singleton instance of the AnalyticsParamRepository.
          */

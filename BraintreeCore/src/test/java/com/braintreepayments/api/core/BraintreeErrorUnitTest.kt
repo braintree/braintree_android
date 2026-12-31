@@ -12,7 +12,6 @@ import kotlin.test.assertEquals
 
 @ExtendWith(RobolectricExtension::class)
 class BraintreeErrorUnitTest {
-
     @Test
     @Throws(JSONException::class)
     fun `when BraintreeError is parceled from a field error response, fields survive parceling`() {

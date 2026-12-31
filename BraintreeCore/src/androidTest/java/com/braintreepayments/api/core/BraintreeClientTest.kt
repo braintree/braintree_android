@@ -17,7 +17,6 @@ import java.util.concurrent.CountDownLatch
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class BraintreeClientTest {
-
     private lateinit var context: Context
     private lateinit var countDownLatch: CountDownLatch
     private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main

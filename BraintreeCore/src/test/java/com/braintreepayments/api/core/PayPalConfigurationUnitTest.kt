@@ -11,19 +11,19 @@ import kotlin.test.assertTrue
 
 @ExtendWith(RobolectricExtension::class)
 class PayPalConfigurationUnitTest {
-
     @Test
     @Throws(JSONException::class)
     fun `when json contains all fields, PayPalConfiguration parses all values`() {
-        val input = JSONObject()
-            .put("displayName", "sample display name")
-            .put("clientId", "sample-client-id")
-            .put("privacyUrl", "https://example.com/privacy_url")
-            .put("userAgreementUrl", "https://example.com/user_agreement_url")
-            .put("directBaseUrl", "https://example.com/direct_base_url")
-            .put("environment", "live")
-            .put("touchDisabled", true)
-            .put("currencyIsoCode", "USD")
+        val input =
+            JSONObject()
+                .put("displayName", "sample display name")
+                .put("clientId", "sample-client-id")
+                .put("privacyUrl", "https://example.com/privacy_url")
+                .put("userAgreementUrl", "https://example.com/user_agreement_url")
+                .put("directBaseUrl", "https://example.com/direct_base_url")
+                .put("environment", "live")
+                .put("touchDisabled", true)
+                .put("currencyIsoCode", "USD")
 
         val sut = PayPalConfiguration(input)
         assertEquals("sample display name", sut.displayName)

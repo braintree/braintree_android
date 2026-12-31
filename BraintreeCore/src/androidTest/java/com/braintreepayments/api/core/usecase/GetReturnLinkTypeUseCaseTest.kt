@@ -13,7 +13,6 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class GetReturnLinkTypeUseCaseTest {
-
     private lateinit var context: Context
     private lateinit var merchantRepository: MerchantRepository
     private lateinit var sut: GetReturnLinkTypeUseCase

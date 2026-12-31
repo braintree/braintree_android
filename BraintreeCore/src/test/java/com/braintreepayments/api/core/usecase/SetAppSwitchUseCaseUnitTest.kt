@@ -11,7 +11,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 class SetAppSwitchUseCaseUnitTest {
-
     private lateinit var appSwitchRepository: AppSwitchRepository
     private lateinit var deviceInspector: DeviceInspector
     private lateinit var setAppSwitchUseCase: SetAppSwitchUseCase
@@ -29,7 +28,7 @@ class SetAppSwitchUseCaseUnitTest {
 
         setAppSwitchUseCase.invoke(
             merchantEnabledAppSwitch = true,
-            appSwitchFlowFromPayPalResponse = true
+            appSwitchFlowFromPayPalResponse = true,
         )
 
         verify { appSwitchRepository.isAppSwitchFlow = true }
@@ -42,7 +41,7 @@ class SetAppSwitchUseCaseUnitTest {
 
         setAppSwitchUseCase.invoke(
             merchantEnabledAppSwitch = false,
-            appSwitchFlowFromPayPalResponse = true
+            appSwitchFlowFromPayPalResponse = true,
         )
 
         verify { appSwitchRepository.isAppSwitchFlow = false }
@@ -55,7 +54,7 @@ class SetAppSwitchUseCaseUnitTest {
 
         setAppSwitchUseCase.invoke(
             merchantEnabledAppSwitch = true,
-            appSwitchFlowFromPayPalResponse = true
+            appSwitchFlowFromPayPalResponse = true,
         )
 
         verify { appSwitchRepository.isAppSwitchFlow = false }
@@ -68,7 +67,7 @@ class SetAppSwitchUseCaseUnitTest {
 
         setAppSwitchUseCase.invoke(
             merchantEnabledAppSwitch = true,
-            appSwitchFlowFromPayPalResponse = false
+            appSwitchFlowFromPayPalResponse = false,
         )
 
         verify { appSwitchRepository.isAppSwitchFlow = false }

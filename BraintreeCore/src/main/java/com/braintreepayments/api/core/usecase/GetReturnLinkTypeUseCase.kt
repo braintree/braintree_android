@@ -17,22 +17,23 @@ import com.braintreepayments.api.core.MerchantRepository
 class GetReturnLinkTypeUseCase(
     private val merchantRepository: MerchantRepository,
     private val getDefaultAppUseCase: GetDefaultAppUseCase,
-    private val getAppLinksCompatibleBrowserUseCase: GetAppLinksCompatibleBrowserUseCase
+    private val getAppLinksCompatibleBrowserUseCase: GetAppLinksCompatibleBrowserUseCase,
 ) {
-
     enum class ReturnLinkTypeResult {
-        APP_LINK, DEEP_LINK
+        APP_LINK,
+        DEEP_LINK,
     }
 
-    operator fun invoke(@CheckoutUri uri: Uri = "https://www.paypal.com/checkout".toUri()): ReturnLinkTypeResult {
-        return if (checkReturnUriDefaultAppHandler() &&
+    operator fun invoke(
+        @CheckoutUri uri: Uri = "https://www.paypal.com/checkout".toUri(),
+    ): ReturnLinkTypeResult =
+        if (checkReturnUriDefaultAppHandler() &&
             (canFirstPartyAppHandleAppLink(uri) || getAppLinksCompatibleBrowserUseCase(uri))
         ) {
             ReturnLinkTypeResult.APP_LINK
         } else {
             ReturnLinkTypeResult.DEEP_LINK
         }
-    }
 
     /**
      * Checks if merchant app is able to handle return uri by default.
@@ -46,11 +47,12 @@ class GetReturnLinkTypeUseCase(
      * Checks if the PayPal app can handle the checkout uri. Returns true if the PayPal app can properly handle the
      * checkout uri, false otherwise.
      */
-    private fun canFirstPartyAppHandleAppLink(@CheckoutUri uri: Uri): Boolean {
-        return FIRST_PARTY_PACKAGE_NAMES.any { it ->
+    private fun canFirstPartyAppHandleAppLink(
+        @CheckoutUri uri: Uri,
+    ): Boolean =
+        FIRST_PARTY_PACKAGE_NAMES.any { it ->
             getDefaultAppUseCase(uri)?.contains(it) == true
         }
-    }
 
     private companion object {
         private const val PAYPAL_APP_PACKAGE_NAME = "com.paypal.android.p2pmobile"

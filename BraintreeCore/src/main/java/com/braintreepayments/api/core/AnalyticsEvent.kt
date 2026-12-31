@@ -27,5 +27,5 @@ internal data class AnalyticsEvent(
     val didPayPalServerAttemptAppSwitch: Boolean? = null,
     val didSdkAttemptAppSwitch: Boolean? = null,
     val fundingSource: String? = null,
-    val uiType: String? = null
+    val uiType: String? = null,
 )
