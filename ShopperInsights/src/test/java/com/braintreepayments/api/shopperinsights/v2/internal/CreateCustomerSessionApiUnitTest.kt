@@ -25,44 +25,59 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalBetaApi::class)
 class CreateCustomerSessionApiUnitTest {
-
-    private val customerSessionRequest = CustomerSessionRequest(
-        hashedEmail = "hashedEmail",
-        hashedPhoneNumber = "hashedPhoneNumber",
-        payPalAppInstalled = true,
-        venmoAppInstalled = false,
-        purchaseUnits = null
-    )
-
-    private val customerSessionRequestWithPurchaseUnits = customerSessionRequest.copy(
-        purchaseUnits = listOf(
-            PurchaseUnit(amount = "100.00", currencyCode = "USD"),
-            PurchaseUnit(amount = "200.00", currencyCode = "EUR")
+    private val customerSessionRequest =
+        CustomerSessionRequest(
+            hashedEmail = "hashedEmail",
+            hashedPhoneNumber = "hashedPhoneNumber",
+            payPalAppInstalled = true,
+            venmoAppInstalled = false,
+            purchaseUnits = null,
         )
-    )
 
-    private val expectedJsonRequestObjects = CustomerSessionRequestBuilder.JsonRequestObjects(
-        customer = JSONObject().apply {
-            put("hashedEmail", "hashedEmail")
-            put("hashedPhoneNumber", "hashedPhoneNumber")
-            put("paypalAppInstalled", true)
-            put("venmoAppInstalled", false)
-        },
-        purchaseUnits = JSONArray().apply {
-            put(JSONObject().apply {
-                put("amount", JSONObject().apply {
-                    put("value", "100.00")
-                    put("currencyCode", "USD")
-                })
-            })
-            put(JSONObject().apply {
-                put("amount", JSONObject().apply {
-                    put("value", "200.00")
-                    put("currencyCode", "EUR")
-                })
-            })
-        }
-    )
+    private val customerSessionRequestWithPurchaseUnits =
+        customerSessionRequest.copy(
+            purchaseUnits =
+                listOf(
+                    PurchaseUnit(amount = "100.00", currencyCode = "USD"),
+                    PurchaseUnit(amount = "200.00", currencyCode = "EUR"),
+                ),
+        )
+
+    private val expectedJsonRequestObjects =
+        CustomerSessionRequestBuilder.JsonRequestObjects(
+            customer =
+                JSONObject().apply {
+                    put("hashedEmail", "hashedEmail")
+                    put("hashedPhoneNumber", "hashedPhoneNumber")
+                    put("paypalAppInstalled", true)
+                    put("venmoAppInstalled", false)
+                },
+            purchaseUnits =
+                JSONArray().apply {
+                    put(
+                        JSONObject().apply {
+                            put(
+                                "amount",
+                                JSONObject().apply {
+                                    put("value", "100.00")
+                                    put("currencyCode", "USD")
+                                },
+                            )
+                        },
+                    )
+                    put(
+                        JSONObject().apply {
+                            put(
+                                "amount",
+                                JSONObject().apply {
+                                    put("value", "200.00")
+                                    put("currencyCode", "EUR")
+                                },
+                            )
+                        },
+                    )
+                },
+        )
 
     private val testDispatcher = StandardTestDispatcher()
     private lateinit var testScope: TestScope
@@ -77,189 +92,231 @@ class CreateCustomerSessionApiUnitTest {
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `when execute is called and a responseBody is returned, callback with Success is invoked`() =
-    runTest(testDispatcher) {
-        val sessionId = "test-session-id"
-        val responseBody = """
-            {
-                "data": {
-                    "createCustomerSession": {
-                        "sessionId": "$sessionId"
+        runTest(testDispatcher) {
+            val sessionId = "test-session-id"
+            val responseBody =
+                """
+                {
+                    "data": {
+                        "createCustomerSession": {
+                            "sessionId": "$sessionId"
+                        }
                     }
                 }
-            }
-        """.trimIndent()
+                """.trimIndent()
 
-        val braintreeClient = MockkBraintreeClientBuilder()
-            .sendGraphQLPostSuccessfulResponse(responseBody)
-            .build()
+            val braintreeClient =
+                MockkBraintreeClientBuilder()
+                    .sendGraphQLPostSuccessfulResponse(responseBody)
+                    .build()
 
-        val customerSessionRequestBuilder = mockk<CustomerSessionRequestBuilder>(relaxed = true)
-        val responseParser = mockk<ShopperInsightsResponseParser> {
-            every { parseSessionId(responseBody, "createCustomerSession") } returns sessionId
+            val customerSessionRequestBuilder = mockk<CustomerSessionRequestBuilder>(relaxed = true)
+            val responseParser =
+                mockk<ShopperInsightsResponseParser> {
+                    every { parseSessionId(responseBody, "createCustomerSession") } returns sessionId
+                }
+
+            val createCustomerSessionApi =
+                CreateCustomerSessionApi(
+                    braintreeClient = braintreeClient,
+                    customerSessionRequestBuilder = customerSessionRequestBuilder,
+                    responseParser = responseParser,
+                )
+
+            val result = createCustomerSessionApi.execute(customerSessionRequest)
+            advanceUntilIdle()
+
+            assert(result is CreateCustomerSessionResult.Success)
+            assertEquals(sessionId, (result as CreateCustomerSessionResult.Success).sessionId)
         }
-
-        val createCustomerSessionApi = CreateCustomerSessionApi(
-            braintreeClient = braintreeClient,
-            customerSessionRequestBuilder = customerSessionRequestBuilder,
-            responseParser = responseParser
-        )
-
-        val result = createCustomerSessionApi.execute(customerSessionRequest)
-        advanceUntilIdle()
-
-        assert(result is CreateCustomerSessionResult.Success)
-        assertEquals(sessionId, (result as CreateCustomerSessionResult.Success).sessionId)
-    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `when execute is called and an error is returned, callback with Error is invoked`() =
-    runTest(testDispatcher) {
-        val error = IOException("Network error")
+        runTest(testDispatcher) {
+            val error = IOException("Network error")
 
-        val braintreeClient = MockkBraintreeClientBuilder()
-            .sendGraphQLPostErrorResponse(error)
-            .build()
+            val braintreeClient =
+                MockkBraintreeClientBuilder()
+                    .sendGraphQLPostErrorResponse(error)
+                    .build()
 
-        val customerSessionRequestBuilder = mockk<CustomerSessionRequestBuilder>(relaxed = true)
-        val responseParser = mockk<ShopperInsightsResponseParser>(relaxed = true)
+            val customerSessionRequestBuilder = mockk<CustomerSessionRequestBuilder>(relaxed = true)
+            val responseParser = mockk<ShopperInsightsResponseParser>(relaxed = true)
 
-        val createCustomerSessionApi = CreateCustomerSessionApi(
-            braintreeClient = braintreeClient,
-            customerSessionRequestBuilder = customerSessionRequestBuilder,
-            responseParser = responseParser
-        )
+            val createCustomerSessionApi =
+                CreateCustomerSessionApi(
+                    braintreeClient = braintreeClient,
+                    customerSessionRequestBuilder = customerSessionRequestBuilder,
+                    responseParser = responseParser,
+                )
 
-        val result = createCustomerSessionApi.execute(customerSessionRequest)
-        advanceUntilIdle()
+            val result = createCustomerSessionApi.execute(customerSessionRequest)
+            advanceUntilIdle()
 
-        assert(result is CreateCustomerSessionResult.Error)
-        assertEquals(error, (result as CreateCustomerSessionResult.Error).error)
-    }
+            assert(result is CreateCustomerSessionResult.Error)
+            assertEquals(error, (result as CreateCustomerSessionResult.Error).error)
+        }
 
     @Test
     fun `when execute is called and a JSONException is thrown, callback with Error is invoked`() =
-    runTest(testDispatcher) {
-        val exception = JSONException("Test exception")
-        val customerSessionRequestBuilder = mockk<CustomerSessionRequestBuilder> {
-            every { createRequestObjects(any()) } throws exception
+        runTest(testDispatcher) {
+            val exception = JSONException("Test exception")
+            val customerSessionRequestBuilder =
+                mockk<CustomerSessionRequestBuilder> {
+                    every { createRequestObjects(any()) } throws exception
+                }
+            val responseParser = mockk<ShopperInsightsResponseParser>(relaxed = true)
+
+            val createCustomerSessionApi =
+                CreateCustomerSessionApi(
+                    braintreeClient = braintreeClient,
+                    customerSessionRequestBuilder = customerSessionRequestBuilder,
+                    responseParser = responseParser,
+                )
+
+            val result = createCustomerSessionApi.execute(customerSessionRequest)
+
+            assert(result is CreateCustomerSessionResult.Error)
+            assertEquals(exception, (result as CreateCustomerSessionResult.Error).error)
         }
-        val responseParser = mockk<ShopperInsightsResponseParser>(relaxed = true)
-
-        val createCustomerSessionApi = CreateCustomerSessionApi(
-            braintreeClient = braintreeClient,
-            customerSessionRequestBuilder = customerSessionRequestBuilder,
-            responseParser = responseParser
-        )
-
-        val result = createCustomerSessionApi.execute(customerSessionRequest)
-
-        assert(result is CreateCustomerSessionResult.Error)
-        assertEquals(exception, (result as CreateCustomerSessionResult.Error).error)
-    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @SuppressWarnings("LongMethod")
     @Test
-    fun `when execute is called, the correct GraphQL request body is sent`() = runTest(testDispatcher) {
-        val customerSessionRequestBuilder = mockk<CustomerSessionRequestBuilder> {
-            every { createRequestObjects(customerSessionRequestWithPurchaseUnits) } returns expectedJsonRequestObjects
-        }
-
-        val expectedRequestBody = JSONObject().apply {
-            put(
-                "query",
-                """
-                mutation CreateCustomerSession(${'$'}input: CreateCustomerSessionInput!) {
-                    createCustomerSession(input: ${'$'}input) {
-                        sessionId
-                    }
+    fun `when execute is called, the correct GraphQL request body is sent`() =
+        runTest(testDispatcher) {
+            val customerSessionRequestBuilder =
+                mockk<CustomerSessionRequestBuilder> {
+                    every { createRequestObjects(customerSessionRequestWithPurchaseUnits) } returns
+                        expectedJsonRequestObjects
                 }
-                """.trimIndent()
-            )
-            put(
-                "variables",
+
+            val expectedRequestBody =
                 JSONObject().apply {
-                    put("input", JSONObject().apply {
-                        put("customer", JSONObject().apply {
-                            put("hashedEmail", "hashedEmail")
-                            put("hashedPhoneNumber", "hashedPhoneNumber")
-                            put("paypalAppInstalled", true)
-                            put("venmoAppInstalled", false)
-                        })
-                        put("purchaseUnits", JSONArray().apply {
-                            put(JSONObject().apply {
-                                put("amount", JSONObject().apply {
-                                    put("value", "100.00")
-                                    put("currencyCode", "USD")
-                                })
-                            })
-                            put(JSONObject().apply {
-                                put("amount", JSONObject().apply {
-                                    put("value", "200.00")
-                                    put("currencyCode", "EUR")
-                                })
-                            })
-                        })
-                    })
+                    put(
+                        "query",
+                        """
+                        mutation CreateCustomerSession(${'$'}input: CreateCustomerSessionInput!) {
+                            createCustomerSession(input: ${'$'}input) {
+                                sessionId
+                            }
+                        }
+                        """.trimIndent(),
+                    )
+                    put(
+                        "variables",
+                        JSONObject().apply {
+                            put(
+                                "input",
+                                JSONObject().apply {
+                                    put(
+                                        "customer",
+                                        JSONObject().apply {
+                                            put("hashedEmail", "hashedEmail")
+                                            put("hashedPhoneNumber", "hashedPhoneNumber")
+                                            put("paypalAppInstalled", true)
+                                            put("venmoAppInstalled", false)
+                                        },
+                                    )
+                                    put(
+                                        "purchaseUnits",
+                                        JSONArray().apply {
+                                            put(
+                                                JSONObject().apply {
+                                                    put(
+                                                        "amount",
+                                                        JSONObject().apply {
+                                                            put("value", "100.00")
+                                                            put("currencyCode", "USD")
+                                                        },
+                                                    )
+                                                },
+                                            )
+                                            put(
+                                                JSONObject().apply {
+                                                    put(
+                                                        "amount",
+                                                        JSONObject().apply {
+                                                            put("value", "200.00")
+                                                            put("currencyCode", "EUR")
+                                                        },
+                                                    )
+                                                },
+                                            )
+                                        },
+                                    )
+                                },
+                            )
+                        },
+                    )
                 }
-            )
+
+            val createCustomerSessionApi =
+                CreateCustomerSessionApi(
+                    braintreeClient = braintreeClient,
+                    customerSessionRequestBuilder = customerSessionRequestBuilder,
+                    responseParser = mockk<ShopperInsightsResponseParser>(relaxed = true),
+                )
+
+            createCustomerSessionApi.execute(customerSessionRequestWithPurchaseUnits)
+            advanceUntilIdle()
+
+            coVerify {
+                braintreeClient.sendGraphQLPOST(
+                    withArg { actualRequestBody ->
+                        JSONAssert.assertEquals(expectedRequestBody, actualRequestBody, false)
+                    },
+                )
+            }
         }
-
-        val createCustomerSessionApi = CreateCustomerSessionApi(
-            braintreeClient = braintreeClient,
-            customerSessionRequestBuilder = customerSessionRequestBuilder,
-            responseParser = mockk<ShopperInsightsResponseParser>(relaxed = true)
-        )
-
-        createCustomerSessionApi.execute(customerSessionRequestWithPurchaseUnits)
-        advanceUntilIdle()
-
-        coVerify {
-            braintreeClient.sendGraphQLPOST(withArg { actualRequestBody ->
-                JSONAssert.assertEquals(expectedRequestBody, actualRequestBody, false)
-            })
-        }
-    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `when execute is called with campaigns, GraphQL variables include paypalCampaigns`() =
-    runTest(testDispatcher) {
-        val jsonRequestObjectsWithCampaigns = CustomerSessionRequestBuilder.JsonRequestObjects(
-            customer = JSONObject(),
-            purchaseUnits = null,
-            campaigns = JSONArray().apply {
-                put(JSONObject().put("id", "campaign-1"))
-                put(JSONObject().put("id", "campaign-2"))
+        runTest(testDispatcher) {
+            val jsonRequestObjectsWithCampaigns =
+                CustomerSessionRequestBuilder.JsonRequestObjects(
+                    customer = JSONObject(),
+                    purchaseUnits = null,
+                    campaigns =
+                        JSONArray().apply {
+                            put(JSONObject().put("id", "campaign-1"))
+                            put(JSONObject().put("id", "campaign-2"))
+                        },
+                )
+            val customerSessionRequestBuilder =
+                mockk<CustomerSessionRequestBuilder> {
+                    every { createRequestObjects(customerSessionRequest) } returns jsonRequestObjectsWithCampaigns
+                }
+
+            val expectedCampaigns =
+                JSONArray().apply {
+                    put(JSONObject().put("id", "campaign-1"))
+                    put(JSONObject().put("id", "campaign-2"))
+                }
+
+            val createCustomerSessionApi =
+                CreateCustomerSessionApi(
+                    braintreeClient = braintreeClient,
+                    customerSessionRequestBuilder = customerSessionRequestBuilder,
+                    responseParser = mockk<ShopperInsightsResponseParser>(relaxed = true),
+                )
+
+            createCustomerSessionApi.execute(customerSessionRequest)
+            advanceUntilIdle()
+
+            coVerify {
+                braintreeClient.sendGraphQLPOST(
+                    withArg { actualRequestBody ->
+                        val actualCampaigns =
+                            actualRequestBody
+                                .getJSONObject("variables")
+                                .getJSONObject("input")
+                                .getJSONArray("paypalCampaigns")
+                        JSONAssert.assertEquals(expectedCampaigns, actualCampaigns, true)
+                    },
+                )
             }
-        )
-        val customerSessionRequestBuilder = mockk<CustomerSessionRequestBuilder> {
-            every { createRequestObjects(customerSessionRequest) } returns jsonRequestObjectsWithCampaigns
         }
-
-        val expectedCampaigns = JSONArray().apply {
-            put(JSONObject().put("id", "campaign-1"))
-            put(JSONObject().put("id", "campaign-2"))
-        }
-
-        val createCustomerSessionApi = CreateCustomerSessionApi(
-            braintreeClient = braintreeClient,
-            customerSessionRequestBuilder = customerSessionRequestBuilder,
-            responseParser = mockk<ShopperInsightsResponseParser>(relaxed = true)
-        )
-
-        createCustomerSessionApi.execute(customerSessionRequest)
-        advanceUntilIdle()
-
-        coVerify {
-            braintreeClient.sendGraphQLPOST(withArg { actualRequestBody ->
-                val actualCampaigns = actualRequestBody
-                    .getJSONObject("variables")
-                    .getJSONObject("input")
-                    .getJSONArray("paypalCampaigns")
-                JSONAssert.assertEquals(expectedCampaigns, actualCampaigns, true)
-            })
-        }
-    }
 }

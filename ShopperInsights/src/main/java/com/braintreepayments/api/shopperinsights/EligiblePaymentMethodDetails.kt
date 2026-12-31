@@ -14,16 +14,15 @@ internal data class EligiblePaymentMethodDetails(
     val canBeVaulted: Boolean,
     val eligibleInPayPalNetwork: Boolean,
     val recommended: Boolean,
-    val recommendedPriority: Int
+    val recommendedPriority: Int,
 ) {
     companion object {
-        fun fromJson(jsonObject: JSONObject): EligiblePaymentMethodDetails {
-            return EligiblePaymentMethodDetails(
+        fun fromJson(jsonObject: JSONObject): EligiblePaymentMethodDetails =
+            EligiblePaymentMethodDetails(
                 canBeVaulted = jsonObject.optBoolean("can_be_vaulted"),
                 eligibleInPayPalNetwork = jsonObject.optBoolean("eligible_in_paypal_network"),
                 recommended = jsonObject.optBoolean("recommended"),
-                recommendedPriority = jsonObject.optInt("recommended_priority")
+                recommendedPriority = jsonObject.optInt("recommended_priority"),
             )
-        }
     }
 }

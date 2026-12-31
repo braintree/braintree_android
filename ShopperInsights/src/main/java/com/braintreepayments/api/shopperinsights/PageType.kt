@@ -3,7 +3,9 @@ package com.braintreepayments.api.shopperinsights
 /**
  * The page or view that a button is displayed on.
  */
-enum class PageType(internal val stringValue: String) {
+enum class PageType(
+    internal val stringValue: String,
+) {
     /**
      * The homepage
      */
@@ -67,5 +69,5 @@ enum class PageType(internal val stringValue: String) {
     /**
      * Some other page
      */
-    OTHER("other")
+    OTHER("other"),
 }

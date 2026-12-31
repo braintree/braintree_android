@@ -10,7 +10,6 @@ import org.json.JSONObject
  */
 @ExperimentalBetaApi
 class CustomerSessionRequestBuilder {
-
     internal data class JsonRequestObjects(
         val customer: JSONObject,
         val purchaseUnits: JSONArray?,
@@ -18,40 +17,43 @@ class CustomerSessionRequestBuilder {
     )
 
     internal fun createRequestObjects(customerSessionRequest: CustomerSessionRequest): JsonRequestObjects {
-        val customer = JSONObject().apply {
-            putOpt(HASHED_EMAIL, customerSessionRequest.hashedEmail)
-            putOpt(HASHED_PHONE_NUMBER, customerSessionRequest.hashedPhoneNumber)
-            putOpt(PAYPAL_APP_INSTALLED, customerSessionRequest.payPalAppInstalled)
-            putOpt(VENMO_APP_INSTALLED, customerSessionRequest.venmoAppInstalled)
-        }
+        val customer =
+            JSONObject().apply {
+                putOpt(HASHED_EMAIL, customerSessionRequest.hashedEmail)
+                putOpt(HASHED_PHONE_NUMBER, customerSessionRequest.hashedPhoneNumber)
+                putOpt(PAYPAL_APP_INSTALLED, customerSessionRequest.payPalAppInstalled)
+                putOpt(VENMO_APP_INSTALLED, customerSessionRequest.venmoAppInstalled)
+            }
 
-        val purchaseUnits = customerSessionRequest.purchaseUnits
-            ?.takeIf { it.isNotEmpty() }
-            ?.let { purchaseUnits ->
-                JSONArray().apply {
-                    purchaseUnits.forEach { purchaseUnit ->
-                        put(
-                            JSONObject().put(
-                                AMOUNT,
-                                JSONObject().apply {
-                                    put(VALUE, purchaseUnit.amount)
-                                    put(CURRENCY_CODE, purchaseUnit.currencyCode)
-                                }
+        val purchaseUnits =
+            customerSessionRequest.purchaseUnits
+                ?.takeIf { it.isNotEmpty() }
+                ?.let { purchaseUnits ->
+                    JSONArray().apply {
+                        purchaseUnits.forEach { purchaseUnit ->
+                            put(
+                                JSONObject().put(
+                                    AMOUNT,
+                                    JSONObject().apply {
+                                        put(VALUE, purchaseUnit.amount)
+                                        put(CURRENCY_CODE, purchaseUnit.currencyCode)
+                                    },
+                                ),
                             )
-                        )
+                        }
                     }
                 }
-            }
 
-        val campaigns = customerSessionRequest.payPalCampaigns
-            ?.takeIf { it.isNotEmpty() }
-            ?.let { campaigns ->
-                JSONArray().apply {
-                    campaigns.forEach { campaign ->
-                        put(JSONObject().put(CAMPAIGN_ID, campaign.id))
+        val campaigns =
+            customerSessionRequest.payPalCampaigns
+                ?.takeIf { it.isNotEmpty() }
+                ?.let { campaigns ->
+                    JSONArray().apply {
+                        campaigns.forEach { campaign ->
+                            put(JSONObject().put(CAMPAIGN_ID, campaign.id))
+                        }
                     }
                 }
-            }
 
         return JsonRequestObjects(customer, purchaseUnits, campaigns)
     }

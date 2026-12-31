@@ -13,7 +13,7 @@ sealed class CustomerRecommendationsResult {
      * @property customerRecommendations The customer recommendations generated.
      */
     class Success internal constructor(
-        val customerRecommendations: CustomerRecommendations
+        val customerRecommendations: CustomerRecommendations,
     ) : CustomerRecommendationsResult()
 
     /**
@@ -21,5 +21,7 @@ sealed class CustomerRecommendationsResult {
      *
      * @property error The exception that caused the failure.
      */
-    class Failure internal constructor(val error: Exception) : CustomerRecommendationsResult()
+    class Failure internal constructor(
+        val error: Exception,
+    ) : CustomerRecommendationsResult()
 }

@@ -36,7 +36,6 @@ import kotlin.test.assertTrue
 @ExtendWith(RobolectricExtension::class)
 @OptIn(ExperimentalBetaApi::class)
 class ShopperInsightsClientUnitTest {
-
     private lateinit var sut: ShopperInsightsClient
     private lateinit var api: ShopperInsightsApi
     private lateinit var braintreeClient: BraintreeClient
@@ -58,14 +57,15 @@ class ShopperInsightsClientUnitTest {
 
         every { merchantRepository.authorization } returns clientToken
 
-        sut = ShopperInsightsClient(
-            braintreeClient,
-            analyticsParamRepository,
-            api,
-            merchantRepository,
-            deviceInspector,
-            shopperSessionId = shopperSessionId
-        )
+        sut =
+            ShopperInsightsClient(
+                braintreeClient,
+                analyticsParamRepository,
+                api,
+                merchantRepository,
+                deviceInspector,
+                shopperSessionId = shopperSessionId,
+            )
         context = ApplicationProvider.getApplicationContext()
     }
 
@@ -81,9 +81,12 @@ class ShopperInsightsClientUnitTest {
         val experiment = "some_experiment"
         sut.getRecommendedPaymentMethods(mockk(relaxed = true), experiment, mockk(relaxed = true))
 
-        verifyStartedAnalyticsEvent(AnalyticsEventParams(
-            experiment = experiment,
-            shopperSessionId = shopperSessionId))
+        verifyStartedAnalyticsEvent(
+            AnalyticsEventParams(
+                experiment = experiment,
+                shopperSessionId = shopperSessionId,
+            ),
+        )
     }
 
     @Test
@@ -104,20 +107,21 @@ class ShopperInsightsClientUnitTest {
             request = request,
             result = null,
             error = null,
-            callback = callback
+            callback = callback,
         )
 
         verify {
             api.findEligiblePayments(
-                request = EligiblePaymentsApiRequest(
-                    request,
-                    currencyCode = "USD",
-                    countryCode = "US",
-                    accountDetails = true,
-                    constraintType = "INCLUDE",
-                    paymentSources = listOf("PAYPAL", "VENMO")
-                ),
-                callback = any()
+                request =
+                    EligiblePaymentsApiRequest(
+                        request,
+                        currencyCode = "USD",
+                        countryCode = "US",
+                        accountDetails = true,
+                        constraintType = "INCLUDE",
+                        paymentSources = listOf("PAYPAL", "VENMO"),
+                    ),
+                callback = any(),
             )
         }
     }
@@ -130,7 +134,7 @@ class ShopperInsightsClientUnitTest {
         executeTestForFindEligiblePaymentsApi(
             result = null,
             error = expectedError,
-            callback = callback
+            callback = callback,
         )
 
         verify {
@@ -138,7 +142,7 @@ class ShopperInsightsClientUnitTest {
                 withArg { result ->
                     assertTrue(result is ShopperInsightsResult.Failure)
                     assertEquals(result.error, expectedError)
-                }
+                },
             )
         }
     }
@@ -150,7 +154,7 @@ class ShopperInsightsClientUnitTest {
         executeTestForFindEligiblePaymentsApi(
             result = null,
             error = null,
-            callback = callback
+            callback = callback,
         )
 
         verify {
@@ -158,13 +162,13 @@ class ShopperInsightsClientUnitTest {
                 withArg { result ->
                     assertTrue(result is ShopperInsightsResult.Failure)
                     assertTrue(
-                        result.error is BraintreeException
+                        result.error is BraintreeException,
                     )
                     assertEquals(
                         "Required fields missing from API response body",
-                        result.error.message
+                        result.error.message,
                     )
-                }
+                },
             )
         }
     }
@@ -176,7 +180,7 @@ class ShopperInsightsClientUnitTest {
         executeTestForFindEligiblePaymentsApi(
             result = EligiblePaymentsApiResult(EligiblePaymentMethods(paypal = null, venmo = null)),
             error = null,
-            callback = callback
+            callback = callback,
         )
 
         verify {
@@ -184,13 +188,13 @@ class ShopperInsightsClientUnitTest {
                 withArg { result ->
                     assertTrue(result is ShopperInsightsResult.Failure)
                     assertTrue(
-                        result.error is BraintreeException
+                        result.error is BraintreeException,
                     )
                     assertEquals(
                         "Required fields missing from API response body",
-                        result.error.message
+                        result.error.message,
                     )
-                }
+                },
             )
         }
     }
@@ -198,22 +202,24 @@ class ShopperInsightsClientUnitTest {
     @Test
     fun `testGetRecommendedPaymentMethods - both paypal and venmo recommended`() {
         val callback = mockk<ShopperInsightsCallback>(relaxed = true)
-        val eligiblePaymentMethodDetails = EligiblePaymentMethodDetails(
-            canBeVaulted = true,
-            eligibleInPayPalNetwork = true,
-            recommended = true,
-            recommendedPriority = 1
-        )
+        val eligiblePaymentMethodDetails =
+            EligiblePaymentMethodDetails(
+                canBeVaulted = true,
+                eligibleInPayPalNetwork = true,
+                recommended = true,
+                recommendedPriority = 1,
+            )
 
         executeTestForFindEligiblePaymentsApi(
-            result = EligiblePaymentsApiResult(
-                EligiblePaymentMethods(
-                    paypal = eligiblePaymentMethodDetails,
-                    venmo = eligiblePaymentMethodDetails
-                )
-            ),
+            result =
+                EligiblePaymentsApiResult(
+                    EligiblePaymentMethods(
+                        paypal = eligiblePaymentMethodDetails,
+                        venmo = eligiblePaymentMethodDetails,
+                    ),
+                ),
             error = null,
-            callback = callback
+            callback = callback,
         )
 
         verify {
@@ -222,7 +228,7 @@ class ShopperInsightsClientUnitTest {
                     assertTrue(result is ShopperInsightsResult.Success)
                     assertEquals(true, result.response.isPayPalRecommended)
                     assertEquals(true, result.response.isVenmoRecommended)
-                }
+                },
             )
         }
     }
@@ -232,19 +238,21 @@ class ShopperInsightsClientUnitTest {
         val callback = mockk<ShopperInsightsCallback>(relaxed = true)
 
         executeTestForFindEligiblePaymentsApi(
-            result = EligiblePaymentsApiResult(
-                EligiblePaymentMethods(
-                    paypal = null,
-                    venmo = EligiblePaymentMethodDetails(
-                        canBeVaulted = true,
-                        eligibleInPayPalNetwork = true,
-                        recommended = true,
-                        recommendedPriority = 1
-                    )
-                )
-            ),
+            result =
+                EligiblePaymentsApiResult(
+                    EligiblePaymentMethods(
+                        paypal = null,
+                        venmo =
+                            EligiblePaymentMethodDetails(
+                                canBeVaulted = true,
+                                eligibleInPayPalNetwork = true,
+                                recommended = true,
+                                recommendedPriority = 1,
+                            ),
+                    ),
+                ),
             error = null,
-            callback = callback
+            callback = callback,
         )
 
         verify {
@@ -252,7 +260,7 @@ class ShopperInsightsClientUnitTest {
                 withArg { result ->
                     assertTrue(result is ShopperInsightsResult.Success)
                     assertEquals(false, result.response.isPayPalRecommended)
-                }
+                },
             )
         }
     }
@@ -262,19 +270,21 @@ class ShopperInsightsClientUnitTest {
         val callback = mockk<ShopperInsightsCallback>(relaxed = true)
 
         executeTestForFindEligiblePaymentsApi(
-            result = EligiblePaymentsApiResult(
-                EligiblePaymentMethods(
-                    paypal = EligiblePaymentMethodDetails(
-                        canBeVaulted = true,
-                        eligibleInPayPalNetwork = true,
-                        recommended = false,
-                        recommendedPriority = 1
+            result =
+                EligiblePaymentsApiResult(
+                    EligiblePaymentMethods(
+                        paypal =
+                            EligiblePaymentMethodDetails(
+                                canBeVaulted = true,
+                                eligibleInPayPalNetwork = true,
+                                recommended = false,
+                                recommendedPriority = 1,
+                            ),
+                        venmo = null,
                     ),
-                    venmo = null
-                )
-            ),
+                ),
             error = null,
-            callback = callback
+            callback = callback,
         )
 
         verify {
@@ -282,7 +292,7 @@ class ShopperInsightsClientUnitTest {
                 withArg { result ->
                     assertTrue(result is ShopperInsightsResult.Success)
                     assertEquals(false, result.response.isPayPalRecommended)
-                }
+                },
             )
         }
     }
@@ -292,19 +302,21 @@ class ShopperInsightsClientUnitTest {
         val callback = mockk<ShopperInsightsCallback>(relaxed = true)
 
         executeTestForFindEligiblePaymentsApi(
-            result = EligiblePaymentsApiResult(
-                EligiblePaymentMethods(
-                    paypal = EligiblePaymentMethodDetails(
-                        canBeVaulted = true,
-                        eligibleInPayPalNetwork = true,
-                        recommended = false,
-                        recommendedPriority = 1
+            result =
+                EligiblePaymentsApiResult(
+                    EligiblePaymentMethods(
+                        paypal =
+                            EligiblePaymentMethodDetails(
+                                canBeVaulted = true,
+                                eligibleInPayPalNetwork = true,
+                                recommended = false,
+                                recommendedPriority = 1,
+                            ),
+                        venmo = null,
                     ),
-                    venmo = null
-                )
-            ),
+                ),
             error = null,
-            callback = callback
+            callback = callback,
         )
 
         verify {
@@ -312,7 +324,7 @@ class ShopperInsightsClientUnitTest {
                 withArg { result ->
                     assertTrue(result is ShopperInsightsResult.Success)
                     assertTrue(result.response.isEligibleInPayPalNetwork)
-                }
+                },
             )
         }
     }
@@ -322,19 +334,21 @@ class ShopperInsightsClientUnitTest {
         val callback = mockk<ShopperInsightsCallback>(relaxed = true)
 
         executeTestForFindEligiblePaymentsApi(
-            result = EligiblePaymentsApiResult(
-                EligiblePaymentMethods(
-                    paypal = null,
-                    venmo = EligiblePaymentMethodDetails(
-                        canBeVaulted = true,
-                        eligibleInPayPalNetwork = true,
-                        recommended = false,
-                        recommendedPriority = 1
-                    )
-                )
-            ),
+            result =
+                EligiblePaymentsApiResult(
+                    EligiblePaymentMethods(
+                        paypal = null,
+                        venmo =
+                            EligiblePaymentMethodDetails(
+                                canBeVaulted = true,
+                                eligibleInPayPalNetwork = true,
+                                recommended = false,
+                                recommendedPriority = 1,
+                            ),
+                    ),
+                ),
             error = null,
-            callback = callback
+            callback = callback,
         )
 
         verify {
@@ -342,7 +356,7 @@ class ShopperInsightsClientUnitTest {
                 withArg { result ->
                     assertTrue(result is ShopperInsightsResult.Success)
                     assertTrue(result.response.isEligibleInPayPalNetwork)
-                }
+                },
             )
         }
     }
@@ -352,24 +366,27 @@ class ShopperInsightsClientUnitTest {
         val callback = mockk<ShopperInsightsCallback>(relaxed = true)
 
         executeTestForFindEligiblePaymentsApi(
-            result = EligiblePaymentsApiResult(
-                EligiblePaymentMethods(
-                    paypal = EligiblePaymentMethodDetails(
-                        canBeVaulted = true,
-                        eligibleInPayPalNetwork = false,
-                        recommended = false,
-                        recommendedPriority = 1
+            result =
+                EligiblePaymentsApiResult(
+                    EligiblePaymentMethods(
+                        paypal =
+                            EligiblePaymentMethodDetails(
+                                canBeVaulted = true,
+                                eligibleInPayPalNetwork = false,
+                                recommended = false,
+                                recommendedPriority = 1,
+                            ),
+                        venmo =
+                            EligiblePaymentMethodDetails(
+                                canBeVaulted = true,
+                                eligibleInPayPalNetwork = false,
+                                recommended = false,
+                                recommendedPriority = 1,
+                            ),
                     ),
-                    venmo = EligiblePaymentMethodDetails(
-                        canBeVaulted = true,
-                        eligibleInPayPalNetwork = false,
-                        recommended = false,
-                        recommendedPriority = 1
-                    )
-                )
-            ),
+                ),
             error = null,
-            callback = callback
+            callback = callback,
         )
 
         verify {
@@ -377,29 +394,31 @@ class ShopperInsightsClientUnitTest {
                 withArg { result ->
                     assertTrue(result is ShopperInsightsResult.Success)
                     assertFalse(result.response.isEligibleInPayPalNetwork)
-                }
+                },
             )
         }
     }
 
     @Test
     fun `when getRecommendedPaymentMethods is called with null request, succeeded event is sent`() {
-        val result = EligiblePaymentsApiResult(
-            EligiblePaymentMethods(
-                paypal = EligiblePaymentMethodDetails(
-                    canBeVaulted = true,
-                    eligibleInPayPalNetwork = true,
-                    recommended = false,
-                    recommendedPriority = 1
+        val result =
+            EligiblePaymentsApiResult(
+                EligiblePaymentMethods(
+                    paypal =
+                        EligiblePaymentMethodDetails(
+                            canBeVaulted = true,
+                            eligibleInPayPalNetwork = true,
+                            recommended = false,
+                            recommendedPriority = 1,
+                        ),
+                    venmo = null,
                 ),
-                venmo = null
             )
-        )
 
         executeTestForFindEligiblePaymentsApi(
             callback = mockk<ShopperInsightsCallback>(relaxed = true),
             result = result,
-            error = null
+            error = null,
         )
 
         verifySuccessAnalyticsEvent()
@@ -410,23 +429,24 @@ class ShopperInsightsClientUnitTest {
         every { merchantRepository.authorization } returns mockk<TokenizationKey>()
         val braintreeClient = MockkBraintreeClientBuilder().build()
 
-        sut = ShopperInsightsClient(
-            braintreeClient,
-            analyticsParamRepository,
-            api,
-            merchantRepository,
-            deviceInspector
-        )
+        sut =
+            ShopperInsightsClient(
+                braintreeClient,
+                analyticsParamRepository,
+                api,
+                merchantRepository,
+                deviceInspector,
+            )
 
         val request = ShopperInsightsRequest("some-email", null)
         sut.getRecommendedPaymentMethods(request) { result ->
             assertTrue(result is ShopperInsightsResult.Failure)
             assertTrue(
-                result.error is BraintreeException
+                result.error is BraintreeException,
             )
             assertEquals(
                 "Invalid authorization. This feature can only be used with a client token.",
-                result.error.message
+                result.error.message,
             )
         }
     }
@@ -434,124 +454,157 @@ class ShopperInsightsClientUnitTest {
     @Test
     fun `test paypal button presented analytics event`() {
         // A Test type, with a button in the first position displayed in the mini cart.
-        val presentmentDetails = PresentmentDetails(
-            ExperimentType.TEST,
-            ButtonOrder.FIRST,
-            PageType.MINI_CART
-        )
+        val presentmentDetails =
+            PresentmentDetails(
+                ExperimentType.TEST,
+                ButtonOrder.FIRST,
+                PageType.MINI_CART,
+            )
 
-        val params = AnalyticsEventParams(
-            experiment = presentmentDetails.type.formattedExperiment(),
-            shopperSessionId = shopperSessionId,
-            buttonType = ButtonType.PAYPAL.stringValue,
-            buttonOrder = presentmentDetails.buttonOrder.stringValue,
-            pageType = presentmentDetails.pageType.stringValue
-        )
+        val params =
+            AnalyticsEventParams(
+                experiment = presentmentDetails.type.formattedExperiment(),
+                shopperSessionId = shopperSessionId,
+                buttonType = ButtonType.PAYPAL.stringValue,
+                buttonOrder = presentmentDetails.buttonOrder.stringValue,
+                pageType = presentmentDetails.pageType.stringValue,
+            )
         sut.sendPresentedEvent(
             ButtonType.PAYPAL,
             PresentmentDetails(
                 ExperimentType.TEST,
                 ButtonOrder.FIRST,
-                PageType.MINI_CART
-            )
+                PageType.MINI_CART,
+            ),
         )
-        verify { braintreeClient.sendAnalyticsEvent("shopper-insights:button-presented",
-            params) }
+        verify {
+            braintreeClient.sendAnalyticsEvent(
+                "shopper-insights:button-presented",
+                params,
+            )
+        }
     }
 
     @Test
     fun `test venmo button presented analytics event`() {
         // A Control type, with a button in the second position displayed on the homepage.
-        val presentmentDetails = PresentmentDetails(
-            ExperimentType.CONTROL,
-            ButtonOrder.SECOND,
-            PageType.HOMEPAGE
-        )
+        val presentmentDetails =
+            PresentmentDetails(
+                ExperimentType.CONTROL,
+                ButtonOrder.SECOND,
+                PageType.HOMEPAGE,
+            )
 
-        val params = AnalyticsEventParams(
-            experiment = presentmentDetails.type.formattedExperiment(),
-            shopperSessionId = shopperSessionId,
-            buttonType = ButtonType.VENMO.stringValue,
-            buttonOrder = presentmentDetails.buttonOrder.stringValue,
-            pageType = presentmentDetails.pageType.stringValue
-        )
+        val params =
+            AnalyticsEventParams(
+                experiment = presentmentDetails.type.formattedExperiment(),
+                shopperSessionId = shopperSessionId,
+                buttonType = ButtonType.VENMO.stringValue,
+                buttonOrder = presentmentDetails.buttonOrder.stringValue,
+                pageType = presentmentDetails.pageType.stringValue,
+            )
         sut.sendPresentedEvent(
             ButtonType.VENMO,
             PresentmentDetails(
                 ExperimentType.CONTROL,
                 ButtonOrder.SECOND,
-                PageType.HOMEPAGE
-            )
+                PageType.HOMEPAGE,
+            ),
         )
 
-        verify { braintreeClient.sendAnalyticsEvent("shopper-insights:button-presented",
-            params) }
+        verify {
+            braintreeClient.sendAnalyticsEvent(
+                "shopper-insights:button-presented",
+                params,
+            )
+        }
     }
 
     @Test
     fun `test paypal selected analytics event`() {
-        val params = AnalyticsEventParams(
-            shopperSessionId = shopperSessionId,
-            buttonType = ButtonType.PAYPAL.stringValue
-        )
+        val params =
+            AnalyticsEventParams(
+                shopperSessionId = shopperSessionId,
+                buttonType = ButtonType.PAYPAL.stringValue,
+            )
         sut.sendSelectedEvent(
-            ButtonType.PAYPAL
+            ButtonType.PAYPAL,
         )
-        verify { braintreeClient.sendAnalyticsEvent("shopper-insights:button-selected",
-            params) }
+        verify {
+            braintreeClient.sendAnalyticsEvent(
+                "shopper-insights:button-selected",
+                params,
+            )
+        }
     }
 
     @Test
     fun `test venmo selected analytics event`() {
-        val params = AnalyticsEventParams(
-            shopperSessionId = shopperSessionId,
-            buttonType = ButtonType.VENMO.stringValue,
-        )
+        val params =
+            AnalyticsEventParams(
+                shopperSessionId = shopperSessionId,
+                buttonType = ButtonType.VENMO.stringValue,
+            )
         sut.sendSelectedEvent(
             ButtonType.VENMO,
         )
-        verify { braintreeClient.sendAnalyticsEvent("shopper-insights:button-selected",
-            params) }
+        verify {
+            braintreeClient.sendAnalyticsEvent(
+                "shopper-insights:button-selected",
+                params,
+            )
+        }
     }
 
     @Test
     fun `test paypal pay later button presented analytics event`() {
-        val presentmentDetails = PresentmentDetails(
-            ExperimentType.TEST,
-            ButtonOrder.FIRST,
-            PageType.MINI_CART
-        )
+        val presentmentDetails =
+            PresentmentDetails(
+                ExperimentType.TEST,
+                ButtonOrder.FIRST,
+                PageType.MINI_CART,
+            )
 
-        val params = AnalyticsEventParams(
-            experiment = presentmentDetails.type.formattedExperiment(),
-            shopperSessionId = shopperSessionId,
-            buttonType = ButtonType.PAYPAL_PAY_LATER.stringValue,
-            buttonOrder = presentmentDetails.buttonOrder.stringValue,
-            pageType = presentmentDetails.pageType.stringValue
-        )
+        val params =
+            AnalyticsEventParams(
+                experiment = presentmentDetails.type.formattedExperiment(),
+                shopperSessionId = shopperSessionId,
+                buttonType = ButtonType.PAYPAL_PAY_LATER.stringValue,
+                buttonOrder = presentmentDetails.buttonOrder.stringValue,
+                pageType = presentmentDetails.pageType.stringValue,
+            )
         sut.sendPresentedEvent(
             ButtonType.PAYPAL_PAY_LATER,
             PresentmentDetails(
                 ExperimentType.TEST,
                 ButtonOrder.FIRST,
-                PageType.MINI_CART
-            )
+                PageType.MINI_CART,
+            ),
         )
-        verify { braintreeClient.sendAnalyticsEvent("shopper-insights:button-presented",
-            params) }
+        verify {
+            braintreeClient.sendAnalyticsEvent(
+                "shopper-insights:button-presented",
+                params,
+            )
+        }
     }
 
     @Test
     fun `test paypal pay later selected analytics event`() {
-        val params = AnalyticsEventParams(
-            shopperSessionId = shopperSessionId,
-            buttonType = ButtonType.PAYPAL_PAY_LATER.stringValue,
-        )
+        val params =
+            AnalyticsEventParams(
+                shopperSessionId = shopperSessionId,
+                buttonType = ButtonType.PAYPAL_PAY_LATER.stringValue,
+            )
         sut.sendSelectedEvent(
             ButtonType.PAYPAL_PAY_LATER,
         )
-        verify { braintreeClient.sendAnalyticsEvent("shopper-insights:button-selected",
-            params) }
+        verify {
+            braintreeClient.sendAnalyticsEvent(
+                "shopper-insights:button-selected",
+                params,
+            )
+        }
     }
 
     @Test
@@ -582,7 +635,7 @@ class ShopperInsightsClientUnitTest {
         callback: ShopperInsightsCallback,
         request: ShopperInsightsRequest = ShopperInsightsRequest("some-email", null),
         result: EligiblePaymentsApiResult?,
-        error: Exception?
+        error: Exception?,
     ) {
         val apiCallbackSlot = slot<EligiblePaymentsCallback>()
         every { api.findEligiblePayments(any(), capture(apiCallbackSlot)) } just runs
@@ -602,20 +655,24 @@ class ShopperInsightsClientUnitTest {
     private fun verifySuccessAnalyticsEvent() {
         verify {
             braintreeClient
-                .sendAnalyticsEvent("shopper-insights:get-recommended-payments:succeeded",
-                    AnalyticsEventParams(shopperSessionId = shopperSessionId))
+                .sendAnalyticsEvent(
+                    "shopper-insights:get-recommended-payments:succeeded",
+                    AnalyticsEventParams(shopperSessionId = shopperSessionId),
+                )
         }
     }
 
     private fun verifyFailedAnalyticsEvent() {
         verify {
             braintreeClient
-                .sendAnalyticsEvent("shopper-insights:get-recommended-payments:failed",
+                .sendAnalyticsEvent(
+                    "shopper-insights:get-recommended-payments:failed",
                     AnalyticsEventParams(
                         shopperSessionId = shopperSessionId,
-                        errorDescription = "One of ShopperInsightsRequest.email or " +
-                            "ShopperInsightsRequest.phone must be non-null."
-                    )
+                        errorDescription =
+                            "One of ShopperInsightsRequest.email or " +
+                                "ShopperInsightsRequest.phone must be non-null.",
+                    ),
                 )
         }
     }

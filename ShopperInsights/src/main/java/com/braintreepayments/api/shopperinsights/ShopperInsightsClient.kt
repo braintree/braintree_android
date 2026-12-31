@@ -29,14 +29,14 @@ import com.braintreepayments.api.shopperinsights.ShopperInsightsAnalytics.GET_RE
 class ShopperInsightsClient internal constructor(
     private val braintreeClient: BraintreeClient,
     private val analyticsParamRepository: AnalyticsParamRepository = AnalyticsParamRepository.instance,
-    private val api: ShopperInsightsApi = ShopperInsightsApi(
-        EligiblePaymentsApi(braintreeClient, analyticsParamRepository)
-    ),
+    private val api: ShopperInsightsApi =
+        ShopperInsightsApi(
+            EligiblePaymentsApi(braintreeClient, analyticsParamRepository),
+        ),
     private val merchantRepository: MerchantRepository = MerchantRepository.instance,
     private val deviceInspector: DeviceInspector = DeviceInspectorProvider().deviceInspector,
-    private val shopperSessionId: String? = null
+    private val shopperSessionId: String? = null,
 ) {
-
     /**
      * @param context: an Android context
      * @param authorization: a Tokenization Key or Client Token used to authenticate
@@ -44,7 +44,7 @@ class ShopperInsightsClient internal constructor(
      */
     constructor(context: Context, authorization: String, shopperSessionId: String? = null) : this(
         BraintreeClient(context, authorization),
-        shopperSessionId = shopperSessionId
+        shopperSessionId = shopperSessionId,
     )
 
     /**
@@ -60,24 +60,25 @@ class ShopperInsightsClient internal constructor(
     fun getRecommendedPaymentMethods(
         request: ShopperInsightsRequest,
         experiment: String? = null,
-        callback: ShopperInsightsCallback
+        callback: ShopperInsightsCallback,
     ) {
         analyticsParamRepository.reset()
         braintreeClient.sendAnalyticsEvent(
             GET_RECOMMENDED_PAYMENTS_STARTED,
             AnalyticsEventParams(
                 experiment = experiment,
-                shopperSessionId = shopperSessionId
-            )
+                shopperSessionId = shopperSessionId,
+            ),
         )
 
         if (request.email == null && request.phone == null) {
             callbackFailure(
                 callback = callback,
-                error = IllegalArgumentException(
-                    "One of ShopperInsightsRequest.email or ShopperInsightsRequest.phone must be " +
-                        "non-null."
-                )
+                error =
+                    IllegalArgumentException(
+                        "One of ShopperInsightsRequest.email or ShopperInsightsRequest.phone must be " +
+                            "non-null.",
+                    ),
             )
             return
         }
@@ -85,9 +86,10 @@ class ShopperInsightsClient internal constructor(
         if (merchantRepository.authorization is TokenizationKey) {
             callbackFailure(
                 callback = callback,
-                error = BraintreeException(
-                    "Invalid authorization. This feature can only be used with a client token."
-                )
+                error =
+                    BraintreeException(
+                        "Invalid authorization. This feature can only be used with a client token.",
+                    ),
             )
             return
         }
@@ -95,26 +97,26 @@ class ShopperInsightsClient internal constructor(
         api.findEligiblePayments(
             EligiblePaymentsApiRequest(
                 request,
-                currencyCode = currencyCode,
-                countryCode = countryCode,
-                accountDetails = includeAccountDetails,
-                constraintType = constraintType,
-                paymentSources = paymentSources
+                currencyCode = CURRENCY_CODE,
+                countryCode = COUNTRY_CODE,
+                accountDetails = INCLUDE_ACCOUNT_DETAILS,
+                constraintType = CONSTRAINT_TYPE,
+                paymentSources = paymentSources,
             ),
             callback = { result, error ->
                 handleFindEligiblePaymentsResult(
                     result,
                     error,
-                    callback
+                    callback,
                 )
-            }
+            },
         )
     }
 
     private fun handleFindEligiblePaymentsResult(
         result: EligiblePaymentsApiResult?,
         error: Exception?,
-        callback: ShopperInsightsCallback
+        callback: ShopperInsightsCallback,
     ) {
         val paypalPaymentMethod = result?.eligibleMethods?.paypal
         val venmoPaymentMethod = result?.eligibleMethods?.venmo
@@ -124,17 +126,18 @@ class ShopperInsightsClient internal constructor(
             paypalPaymentMethod == null && venmoPaymentMethod == null -> {
                 callbackFailure(
                     callback = callback,
-                    error = BraintreeException("Required fields missing from API response body")
+                    error = BraintreeException("Required fields missing from API response body"),
                 )
             }
 
             else -> {
                 callbackSuccess(
                     callback = callback,
-                    isEligibleInPayPalNetwork = paypalPaymentMethod?.eligibleInPayPalNetwork == true ||
-                        venmoPaymentMethod?.eligibleInPayPalNetwork == true,
+                    isEligibleInPayPalNetwork =
+                        paypalPaymentMethod?.eligibleInPayPalNetwork == true ||
+                            venmoPaymentMethod?.eligibleInPayPalNetwork == true,
                     isPayPalRecommended = paypalPaymentMethod?.recommended == true,
-                    isVenmoRecommended = venmoPaymentMethod?.recommended == true
+                    isVenmoRecommended = venmoPaymentMethod?.recommended == true,
                 )
             }
         }
@@ -142,11 +145,11 @@ class ShopperInsightsClient internal constructor(
 
     private fun callbackFailure(
         callback: ShopperInsightsCallback,
-        error: Exception
+        error: Exception,
     ) {
         braintreeClient.sendAnalyticsEvent(
             GET_RECOMMENDED_PAYMENTS_FAILED,
-            analyticsParams.copy(errorDescription = error.message)
+            analyticsParams.copy(errorDescription = error.message),
         )
         callback.onResult(ShopperInsightsResult.Failure(error))
     }
@@ -163,9 +166,9 @@ class ShopperInsightsClient internal constructor(
                 ShopperInsightsInfo(
                     isEligibleInPayPalNetwork,
                     isPayPalRecommended,
-                    isVenmoRecommended
-                )
-            )
+                    isVenmoRecommended,
+                ),
+            ),
         )
     }
 
@@ -179,15 +182,16 @@ class ShopperInsightsClient internal constructor(
      */
     fun sendPresentedEvent(
         buttonType: ButtonType,
-        presentmentDetails: PresentmentDetails
+        presentmentDetails: PresentmentDetails,
     ) {
-        val params = AnalyticsEventParams(
-            experiment = presentmentDetails.type.formattedExperiment(),
-            shopperSessionId = shopperSessionId,
-            buttonType = buttonType.stringValue,
-            buttonOrder = presentmentDetails.buttonOrder.stringValue,
-            pageType = presentmentDetails.pageType.stringValue
-        )
+        val params =
+            AnalyticsEventParams(
+                experiment = presentmentDetails.type.formattedExperiment(),
+                shopperSessionId = shopperSessionId,
+                buttonType = buttonType.stringValue,
+                buttonOrder = presentmentDetails.buttonOrder.stringValue,
+                pageType = presentmentDetails.pageType.stringValue,
+            )
 
         braintreeClient.sendAnalyticsEvent(BUTTON_PRESENTED, params)
     }
@@ -197,13 +201,12 @@ class ShopperInsightsClient internal constructor(
      * This method sends analytics to help improve the Shopper Insights feature experience.
      * @param buttonType Type of button presented - PayPal, Venmo, or Other.
      */
-    fun sendSelectedEvent(
-        buttonType: ButtonType,
-    ) {
-        val params = AnalyticsEventParams(
-            shopperSessionId = shopperSessionId,
-            buttonType = buttonType.stringValue,
-        )
+    fun sendSelectedEvent(buttonType: ButtonType) {
+        val params =
+            AnalyticsEventParams(
+                shopperSessionId = shopperSessionId,
+                buttonType = buttonType.stringValue,
+            )
 
         braintreeClient.sendAnalyticsEvent(BUTTON_SELECTED, params)
     }
@@ -211,16 +214,12 @@ class ShopperInsightsClient internal constructor(
     /**
      * Indicates whether the PayPal App is installed.
      */
-    fun isPayPalAppInstalled(context: Context): Boolean {
-        return deviceInspector.isPayPalInstalled()
-    }
+    fun isPayPalAppInstalled(context: Context): Boolean = deviceInspector.isPayPalInstalled()
 
     /**
      * Indicates whether the Venmo App is installed.
      */
-    fun isVenmoAppInstalled(context: Context): Boolean {
-        return deviceInspector.isVenmoInstalled(context)
-    }
+    fun isVenmoAppInstalled(context: Context): Boolean = deviceInspector.isVenmoInstalled(context)
 
     private val analyticsParams: AnalyticsEventParams
         get() {
@@ -229,10 +228,10 @@ class ShopperInsightsClient internal constructor(
 
     companion object {
         // Default values
-        private const val countryCode = "US"
-        private const val currencyCode = "USD"
-        private const val constraintType = "INCLUDE"
+        private const val COUNTRY_CODE = "US"
+        private const val CURRENCY_CODE = "USD"
+        private const val CONSTRAINT_TYPE = "INCLUDE"
         private val paymentSources = listOf("PAYPAL", "VENMO")
-        private const val includeAccountDetails = true
+        private const val INCLUDE_ACCOUNT_DETAILS = true
     }
 }

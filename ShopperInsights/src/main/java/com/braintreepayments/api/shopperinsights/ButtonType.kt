@@ -3,7 +3,9 @@ package com.braintreepayments.api.shopperinsights
 /**
  * The button type to be displayed or presented.
  */
-enum class ButtonType(internal val stringValue: String) {
+enum class ButtonType(
+    internal val stringValue: String,
+) {
     /**
      * PayPal button
      */
@@ -22,5 +24,5 @@ enum class ButtonType(internal val stringValue: String) {
     /**
      * Other button
      */
-    OTHER("Other")
+    OTHER("Other"),
 }

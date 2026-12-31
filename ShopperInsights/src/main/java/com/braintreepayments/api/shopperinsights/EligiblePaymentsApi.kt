@@ -14,30 +14,35 @@ internal class EligiblePaymentsApi(
     private val braintreeClient: BraintreeClient,
     private val analyticsParamRepository: AnalyticsParamRepository,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Main,
-    private val coroutineScope: CoroutineScope = CoroutineScope(dispatcher)
+    private val coroutineScope: CoroutineScope = CoroutineScope(dispatcher),
 ) {
     @Suppress("TooGenericExceptionCaught")
-    fun execute(request: EligiblePaymentsApiRequest, callback: EligiblePaymentsCallback) {
+    fun execute(
+        request: EligiblePaymentsApiRequest,
+        callback: EligiblePaymentsCallback,
+    ) {
         val jsonBody = request.toJson()
         coroutineScope.launch {
             try {
                 val configuration = braintreeClient.getConfiguration()
                 // TODO: Move url to PaypalHttpClient class when it is created
-                val baseUrl = when (configuration.environment) {
-                    "production" -> "https://api.paypal.com"
-                    else -> "https://api.sandbox.paypal.com"
-                }
+                val baseUrl =
+                    when (configuration.environment) {
+                        "production" -> "https://api.paypal.com"
+                        else -> "https://api.sandbox.paypal.com"
+                    }
                 val url = "$baseUrl/v2/payments/find-eligible-methods"
                 val additionalHeaders = mapOf(PAYPAL_CLIENT_METADATA_ID to analyticsParamRepository.sessionId)
-                val responseBody = braintreeClient.sendPOST(
-                    url = url,
-                    data = jsonBody,
-                    additionalHeaders = additionalHeaders
-                )
+                val responseBody =
+                    braintreeClient.sendPOST(
+                        url = url,
+                        data = jsonBody,
+                        additionalHeaders = additionalHeaders,
+                    )
                 try {
                     callback.onResult(
                         result = EligiblePaymentsApiResult.fromJson(responseBody),
-                        error = null
+                        error = null,
                     )
                 } catch (e: JSONException) {
                     callback.onResult(null, e)

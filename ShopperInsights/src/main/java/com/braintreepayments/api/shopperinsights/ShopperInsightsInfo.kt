@@ -22,5 +22,5 @@ import com.braintreepayments.api.core.ExperimentalBetaApi
 data class ShopperInsightsInfo internal constructor(
     val isEligibleInPayPalNetwork: Boolean,
     val isPayPalRecommended: Boolean,
-    val isVenmoRecommended: Boolean
+    val isVenmoRecommended: Boolean,
 )

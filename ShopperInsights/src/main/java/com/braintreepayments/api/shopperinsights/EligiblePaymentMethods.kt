@@ -10,16 +10,18 @@ import org.json.JSONObject
  */
 internal data class EligiblePaymentMethods(
     val paypal: EligiblePaymentMethodDetails?,
-    val venmo: EligiblePaymentMethodDetails?
+    val venmo: EligiblePaymentMethodDetails?,
 ) {
     companion object {
         fun fromJson(jsonObject: JSONObject): EligiblePaymentMethods {
-            val paypal = jsonObject.optJSONObject("paypal")?.let {
-                EligiblePaymentMethodDetails.fromJson(it)
-            }
-            val venmo = jsonObject.optJSONObject("venmo")?.let {
-                EligiblePaymentMethodDetails.fromJson(it)
-            }
+            val paypal =
+                jsonObject.optJSONObject("paypal")?.let {
+                    EligiblePaymentMethodDetails.fromJson(it)
+                }
+            val venmo =
+                jsonObject.optJSONObject("venmo")?.let {
+                    EligiblePaymentMethodDetails.fromJson(it)
+                }
             return EligiblePaymentMethods(paypal, venmo)
         }
     }

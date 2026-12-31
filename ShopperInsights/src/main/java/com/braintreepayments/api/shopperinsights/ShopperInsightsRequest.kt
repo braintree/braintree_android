@@ -15,5 +15,5 @@ import com.braintreepayments.api.core.ExperimentalBetaApi
 @ExperimentalBetaApi
 data class ShopperInsightsRequest(
     var email: String?,
-    var phone: ShopperInsightsBuyerPhone?
+    var phone: ShopperInsightsBuyerPhone?,
 )

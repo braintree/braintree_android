@@ -23,7 +23,7 @@ internal data class EligiblePaymentsApiRequest(
     val countryCode: String,
     val accountDetails: Boolean,
     val constraintType: String,
-    val paymentSources: List<String>
+    val paymentSources: List<String>,
 ) {
     companion object {
         fun EligiblePaymentsApiRequest.toJson(): String {
@@ -31,32 +31,53 @@ internal data class EligiblePaymentsApiRequest(
             for (source in paymentSources) {
                 jsonPaymentSources.put(source)
             }
-            return JSONObject().apply {
-                put(KEY_CUSTOMER, JSONObject().apply {
-                    putOpt(KEY_EMAIL, request.email)
-                    put(KEY_COUNTRY_CODE, countryCode)
-                    request.phone?.let {
-                        put(KEY_PHONE, JSONObject().apply {
-                            put(KEY_COUNTRY_CODE, it.countryCode)
-                            put(KEY_NATIONAL_NUMBER, it.nationalNumber)
-                        })
-                    }
-                })
-                put(KEY_PURCHASE_UNITS, JSONArray().apply {
-                    put(JSONObject().apply {
-                        put(KEY_AMOUNT, JSONObject().apply {
-                            put(KEY_CURRENCY_CODE, currencyCode)
-                        })
-                    })
-                })
-                put(KEY_PREFERENCES, JSONObject().apply {
-                    put(KEY_INCLUDE_ACCOUNT_DETAILS, accountDetails)
-                    put(KEY_PAYMENT_SOURCE_CONSTRAINT, JSONObject().apply {
-                        put(KEY_CONSTRAINT_TYPE, constraintType)
-                        put(KEY_PAYMENT_SOURCES, jsonPaymentSources)
-                    })
-                })
-            }.toString()
+            return JSONObject()
+                .apply {
+                    put(
+                        KEY_CUSTOMER,
+                        JSONObject().apply {
+                            putOpt(KEY_EMAIL, request.email)
+                            put(KEY_COUNTRY_CODE, countryCode)
+                            request.phone?.let {
+                                put(
+                                    KEY_PHONE,
+                                    JSONObject().apply {
+                                        put(KEY_COUNTRY_CODE, it.countryCode)
+                                        put(KEY_NATIONAL_NUMBER, it.nationalNumber)
+                                    },
+                                )
+                            }
+                        },
+                    )
+                    put(
+                        KEY_PURCHASE_UNITS,
+                        JSONArray().apply {
+                            put(
+                                JSONObject().apply {
+                                    put(
+                                        KEY_AMOUNT,
+                                        JSONObject().apply {
+                                            put(KEY_CURRENCY_CODE, currencyCode)
+                                        },
+                                    )
+                                },
+                            )
+                        },
+                    )
+                    put(
+                        KEY_PREFERENCES,
+                        JSONObject().apply {
+                            put(KEY_INCLUDE_ACCOUNT_DETAILS, accountDetails)
+                            put(
+                                KEY_PAYMENT_SOURCE_CONSTRAINT,
+                                JSONObject().apply {
+                                    put(KEY_CONSTRAINT_TYPE, constraintType)
+                                    put(KEY_PAYMENT_SOURCES, jsonPaymentSources)
+                                },
+                            )
+                        },
+                    )
+                }.toString()
         }
 
         private const val KEY_COUNTRY_CODE = "country_code"

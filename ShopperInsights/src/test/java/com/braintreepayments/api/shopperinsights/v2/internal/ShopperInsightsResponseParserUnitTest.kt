@@ -1,18 +1,18 @@
 package com.braintreepayments.api.shopperinsights.v2.internal
 
-import kotlin.test.assertFailsWith
 import com.braintreepayments.api.core.BraintreeException
 import org.json.JSONException
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class ShopperInsightsResponseParserUnitTest {
-
     private val responseParser = ShopperInsightsResponseParser()
 
     @Test
     fun `parseSessionId returns sessionId when response is valid`() {
-        val responseBody = """
+        val responseBody =
+            """
             {
                 "data": {
                     "createCustomerSession": {
@@ -20,7 +20,7 @@ class ShopperInsightsResponseParserUnitTest {
                     }
                 }
             }
-        """.trimIndent()
+            """.trimIndent()
 
         val sessionId = responseParser.parseSessionId(responseBody, "createCustomerSession")
         assertEquals("test-session-id", sessionId)
@@ -28,13 +28,14 @@ class ShopperInsightsResponseParserUnitTest {
 
     @Test
     fun `parseSessionId throws JSONException when response is missing sessionId`() {
-        val responseBody = """
+        val responseBody =
+            """
             {
                 "data": {
                     "createCustomerSession": {}
                 }
             }
-        """.trimIndent()
+            """.trimIndent()
 
         assertFailsWith<JSONException> {
             responseParser.parseSessionId(responseBody, "createCustomerSession")
@@ -43,11 +44,12 @@ class ShopperInsightsResponseParserUnitTest {
 
     @Test
     fun `parseSessionId throws JSONException when response is missing data`() {
-        val responseBody = """
+        val responseBody =
+            """
             {
                 "invalidKey": {}
             }
-        """.trimIndent()
+            """.trimIndent()
 
         assertFailsWith<JSONException> {
             responseParser.parseSessionId(responseBody, "createCustomerSession")
@@ -65,7 +67,8 @@ class ShopperInsightsResponseParserUnitTest {
 
     @Test
     fun `parseSessionId throws BraintreeException with GQL error message when response contains errors`() {
-        val responseBody = """
+        val responseBody =
+            """
             {
                 "errors": [
                     {
@@ -73,17 +76,19 @@ class ShopperInsightsResponseParserUnitTest {
                     }
                 ]
             }
-        """.trimIndent()
+            """.trimIndent()
 
-        val exception = assertFailsWith<BraintreeException> {
-            responseParser.parseSessionId(responseBody, "createCustomerSession")
-        }
+        val exception =
+            assertFailsWith<BraintreeException> {
+                responseParser.parseSessionId(responseBody, "createCustomerSession")
+            }
         assertEquals("Unauthorized", exception.message)
     }
 
     @Test
     fun `parseSessionId throws BraintreeException when errors array is present with no data`() {
-        val responseBody = """
+        val responseBody =
+            """
             {
                 "data": null,
                 "errors": [
@@ -92,17 +97,19 @@ class ShopperInsightsResponseParserUnitTest {
                     }
                 ]
             }
-        """.trimIndent()
+            """.trimIndent()
 
-        val exception = assertFailsWith<BraintreeException> {
-            responseParser.parseSessionId(responseBody, "createCustomerSession")
-        }
+        val exception =
+            assertFailsWith<BraintreeException> {
+                responseParser.parseSessionId(responseBody, "createCustomerSession")
+            }
         assertEquals("Unauthorized", exception.message)
     }
 
     @Test
     fun `parseSessionId throws BraintreeException with first error message when errors array has multiple errors`() {
-        val responseBody = """
+        val responseBody =
+            """
             {
                 "errors": [
                     {
@@ -113,11 +120,12 @@ class ShopperInsightsResponseParserUnitTest {
                     }
                 ]
             }
-        """.trimIndent()
+            """.trimIndent()
 
-        val exception = assertFailsWith<BraintreeException> {
-            responseParser.parseSessionId(responseBody, "createCustomerSession")
-        }
+        val exception =
+            assertFailsWith<BraintreeException> {
+                responseParser.parseSessionId(responseBody, "createCustomerSession")
+            }
         assertEquals("Unauthorized", exception.message)
     }
 }

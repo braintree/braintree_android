@@ -22,7 +22,6 @@ import java.util.concurrent.TimeUnit
 @OptIn(ExperimentalBetaApi::class)
 @Suppress("DEPRECATION")
 class ShopperInsightsClientTest {
-
     private lateinit var context: Context
 
     @Before
@@ -38,7 +37,7 @@ class ShopperInsightsClientTest {
         var result: ShopperInsightsResult? = null
 
         sut.getRecommendedPaymentMethods(
-            ShopperInsightsRequest(email = null, phone = null)
+            ShopperInsightsRequest(email = null, phone = null),
         ) { shopperResult ->
             result = shopperResult
             latch.countDown()
@@ -60,7 +59,7 @@ class ShopperInsightsClientTest {
         var result: ShopperInsightsResult? = null
 
         sut.getRecommendedPaymentMethods(
-            ShopperInsightsRequest(email = "test@example.com", phone = null)
+            ShopperInsightsRequest(email = "test@example.com", phone = null),
         ) { shopperResult ->
             result = shopperResult
             latch.countDown()
@@ -82,11 +81,12 @@ class ShopperInsightsClientTest {
         sut.getRecommendedPaymentMethods(
             ShopperInsightsRequest(
                 email = null,
-                phone = ShopperInsightsBuyerPhone(
-                    countryCode = "1",
-                    nationalNumber = "5551234567"
-                )
-            )
+                phone =
+                    ShopperInsightsBuyerPhone(
+                        countryCode = "1",
+                        nationalNumber = "5551234567",
+                    ),
+            ),
         ) { shopperResult ->
             result = shopperResult
             latch.countDown()
@@ -95,7 +95,7 @@ class ShopperInsightsClientTest {
         latch.await(20, TimeUnit.SECONDS)
         assertTrue(
             "Expected Failure but got ${result?.javaClass?.simpleName}",
-            result is ShopperInsightsResult.Failure
+            result is ShopperInsightsResult.Failure,
         )
     }
 
@@ -107,7 +107,7 @@ class ShopperInsightsClientTest {
         var result: ShopperInsightsResult? = null
 
         sut.getRecommendedPaymentMethods(
-            ShopperInsightsRequest(email = "test@example.com", phone = null)
+            ShopperInsightsRequest(email = "test@example.com", phone = null),
         ) { shopperResult ->
             result = shopperResult
             latch.countDown()
@@ -116,7 +116,7 @@ class ShopperInsightsClientTest {
         latch.await(20, TimeUnit.SECONDS)
         assertTrue(
             "Expected Failure but got ${result?.javaClass?.simpleName}",
-            result is ShopperInsightsResult.Failure
+            result is ShopperInsightsResult.Failure,
         )
     }
 
@@ -130,7 +130,7 @@ class ShopperInsightsClientTest {
         var result: ShopperInsightsResult? = null
 
         sut.getRecommendedPaymentMethods(
-            ShopperInsightsRequest(email = "test@example.com", phone = null)
+            ShopperInsightsRequest(email = "test@example.com", phone = null),
         ) { shopperResult ->
             result = shopperResult
             latch.countDown()
@@ -140,7 +140,7 @@ class ShopperInsightsClientTest {
         assertNotNull("Expected a non-null result", result)
         assertTrue(
             "Expected Success or Failure",
-            result is ShopperInsightsResult.Success || result is ShopperInsightsResult.Failure
+            result is ShopperInsightsResult.Success || result is ShopperInsightsResult.Failure,
         )
     }
 
@@ -156,11 +156,12 @@ class ShopperInsightsClientTest {
         sut.getRecommendedPaymentMethods(
             ShopperInsightsRequest(
                 email = null,
-                phone = ShopperInsightsBuyerPhone(
-                    countryCode = "1",
-                    nationalNumber = "5551234567"
-                )
-            )
+                phone =
+                    ShopperInsightsBuyerPhone(
+                        countryCode = "1",
+                        nationalNumber = "5551234567",
+                    ),
+            ),
         ) { shopperResult ->
             result = shopperResult
             latch.countDown()
@@ -172,14 +173,16 @@ class ShopperInsightsClientTest {
 
     @Test(timeout = 1000)
     fun shopperInsightsRequest_constructsWithAllFields() {
-        val phone = ShopperInsightsBuyerPhone(
-            countryCode = "1",
-            nationalNumber = "5551234567"
-        )
-        val request = ShopperInsightsRequest(
-            email = "test@example.com",
-            phone = phone
-        )
+        val phone =
+            ShopperInsightsBuyerPhone(
+                countryCode = "1",
+                nationalNumber = "5551234567",
+            )
+        val request =
+            ShopperInsightsRequest(
+                email = "test@example.com",
+                phone = phone,
+            )
 
         assertEquals("test@example.com", request.email)
         assertEquals("1", request.phone?.countryCode)
@@ -196,10 +199,11 @@ class ShopperInsightsClientTest {
 
     @Test(timeout = 1000)
     fun shopperInsightsRequest_withPhoneOnly_hasNullEmail() {
-        val request = ShopperInsightsRequest(
-            email = null,
-            phone = ShopperInsightsBuyerPhone(countryCode = "1", nationalNumber = "5551234567")
-        )
+        val request =
+            ShopperInsightsRequest(
+                email = null,
+                phone = ShopperInsightsBuyerPhone(countryCode = "1", nationalNumber = "5551234567"),
+            )
 
         assertNull(request.email)
         assertEquals("1", request.phone?.countryCode)
@@ -274,11 +278,12 @@ class ShopperInsightsClientTest {
 
     @Test(timeout = 1000)
     fun presentmentDetails_constructsWithExpectedFields() {
-        val details = PresentmentDetails(
-            type = ExperimentType.TEST,
-            buttonOrder = ButtonOrder.FIRST,
-            pageType = PageType.CHECKOUT
-        )
+        val details =
+            PresentmentDetails(
+                type = ExperimentType.TEST,
+                buttonOrder = ButtonOrder.FIRST,
+                pageType = PageType.CHECKOUT,
+            )
 
         assertEquals(ExperimentType.TEST, details.type)
         assertEquals(ButtonOrder.FIRST, details.buttonOrder)
