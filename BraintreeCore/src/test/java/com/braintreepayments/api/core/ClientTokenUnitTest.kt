@@ -45,8 +45,8 @@ class ClientTokenUnitTest {
         val clientToken =
             fromString(
                 FixturesHelper.base64Encode(
-                    Fixtures.CLIENT_TOKEN_WITH_AUTHORIZATION_FINGERPRINT_OPTIONS
-                )
+                    Fixtures.CLIENT_TOKEN_WITH_AUTHORIZATION_FINGERPRINT_OPTIONS,
+                ),
             ) as ClientToken
         assertNull(clientToken.customerId)
     }
@@ -56,8 +56,8 @@ class ClientTokenUnitTest {
         val clientToken =
             fromString(
                 FixturesHelper.base64Encode(
-                    Fixtures.CLIENT_TOKEN_WITH_CUSTOMER_ID_IN_AUTHORIZATION_FINGERPRINT
-                )
+                    Fixtures.CLIENT_TOKEN_WITH_CUSTOMER_ID_IN_AUTHORIZATION_FINGERPRINT,
+                ),
             ) as ClientToken
         assertEquals("fake-customer-123", clientToken.customerId)
     }

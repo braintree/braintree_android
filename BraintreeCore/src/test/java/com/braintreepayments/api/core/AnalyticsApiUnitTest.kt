@@ -17,7 +17,6 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AnalyticsApiUnitTest {
-
     private val httpClient = mockk<BraintreeHttpClient>(relaxed = true)
     private val deviceInspector = mockk<DeviceInspector>(relaxed = true)
     private val analyticsParamRepository = mockk<AnalyticsParamRepository>(relaxed = true)
@@ -30,72 +29,75 @@ class AnalyticsApiUnitTest {
     private val clientToken = mockk<ClientToken>(relaxed = true)
 
     private val integrationType = IntegrationType.CUSTOM
-    private val deviceMetadata = DeviceMetadata(
-        appId = "app-id",
-        appName = "app-name",
-        clientSDKVersion = "client-sdk-version",
-        clientOs = "client-os",
-        component = "component",
-        deviceManufacturer = "device-manufacturer",
-        deviceModel = "device-model",
-        dropInSDKVersion = "drop-in-sdk-version",
-        environment = "environment",
-        eventSource = "event-source",
-        integrationType = integrationType,
-        isSimulator = false,
-        merchantAppVersion = "merchant-app-version",
-        merchantId = "merchant-id",
-        platform = "platform",
-        sessionId = "session-id"
-    )
+    private val deviceMetadata =
+        DeviceMetadata(
+            appId = "app-id",
+            appName = "app-name",
+            clientSDKVersion = "client-sdk-version",
+            clientOs = "client-os",
+            component = "component",
+            deviceManufacturer = "device-manufacturer",
+            deviceModel = "device-model",
+            dropInSDKVersion = "drop-in-sdk-version",
+            environment = "environment",
+            eventSource = "event-source",
+            integrationType = integrationType,
+            isSimulator = false,
+            merchantAppVersion = "merchant-app-version",
+            merchantId = "merchant-id",
+            platform = "platform",
+            sessionId = "session-id",
+        )
 
-    private val clientTokenEvent = AnalyticsEvent(
-        name = "event-name",
-        timestamp = 123L,
-        contextId = "context-id",
-        linkType = "link-type",
-        isVaultRequest = true,
-        shouldRequestBillingAgreement = true,
-        recurringBillingPlanType = "billing_plan_type",
-        startTime = 123,
-        endTime = 234,
-        endpoint = "endpoint",
-        experiment = "experiment",
-        appSwitchUrl = "app-switch-url",
-        shopperSessionId = "shopper-session-id",
-        buttonType = "button-type",
-        buttonOrder = "button-order",
-        pageType = "page-type",
-        didEnablePayPalAppSwitch = true,
-        didPayPalServerAttemptAppSwitch = true,
-        didSdkAttemptAppSwitch = true,
-        errorDescription = "error-description",
-        fundingSource = "funding-source"
-    )
+    private val clientTokenEvent =
+        AnalyticsEvent(
+            name = "event-name",
+            timestamp = 123L,
+            contextId = "context-id",
+            linkType = "link-type",
+            isVaultRequest = true,
+            shouldRequestBillingAgreement = true,
+            recurringBillingPlanType = "billing_plan_type",
+            startTime = 123,
+            endTime = 234,
+            endpoint = "endpoint",
+            experiment = "experiment",
+            appSwitchUrl = "app-switch-url",
+            shopperSessionId = "shopper-session-id",
+            buttonType = "button-type",
+            buttonOrder = "button-order",
+            pageType = "page-type",
+            didEnablePayPalAppSwitch = true,
+            didPayPalServerAttemptAppSwitch = true,
+            didSdkAttemptAppSwitch = true,
+            errorDescription = "error-description",
+            fundingSource = "funding-source",
+        )
 
-    private val tokenizationKeyEvent = AnalyticsEvent(
-        name = "event-name",
-        timestamp = 123L,
-        contextId = "context-id",
-        linkType = "link-type",
-        isVaultRequest = false,
-        shouldRequestBillingAgreement = true,
-        recurringBillingPlanType = "billing_plan_type",
-        startTime = 123,
-        endTime = 234,
-        endpoint = "endpoint",
-        experiment = "experiment",
-        appSwitchUrl = "app-switch-url",
-        shopperSessionId = "shopper-session-id",
-        buttonType = "button-type",
-        buttonOrder = "button-order",
-        pageType = "page-type",
-        didEnablePayPalAppSwitch = true,
-        didPayPalServerAttemptAppSwitch = true,
-        didSdkAttemptAppSwitch = true,
-        errorDescription = "error-description",
-        fundingSource = "funding-source"
-    )
+    private val tokenizationKeyEvent =
+        AnalyticsEvent(
+            name = "event-name",
+            timestamp = 123L,
+            contextId = "context-id",
+            linkType = "link-type",
+            isVaultRequest = false,
+            shouldRequestBillingAgreement = true,
+            recurringBillingPlanType = "billing_plan_type",
+            startTime = 123,
+            endTime = 234,
+            endpoint = "endpoint",
+            experiment = "experiment",
+            appSwitchUrl = "app-switch-url",
+            shopperSessionId = "shopper-session-id",
+            buttonType = "button-type",
+            buttonOrder = "button-order",
+            pageType = "page-type",
+            didEnablePayPalAppSwitch = true,
+            didPayPalServerAttemptAppSwitch = true,
+            didSdkAttemptAppSwitch = true,
+            errorDescription = "error-description",
+            fundingSource = "funding-source",
+        )
 
     @BeforeEach
     fun setUp() {
@@ -104,7 +106,7 @@ class AnalyticsApiUnitTest {
                 context = merchantRepository.applicationContext,
                 configuration = configuration,
                 sessionId = analyticsParamRepository.sessionId,
-                integration = integrationType
+                integration = integrationType,
             )
         } returns deviceMetadata
         every { deviceInspector.isVenmoInstalled(merchantRepository.applicationContext) } returns false
@@ -114,103 +116,109 @@ class AnalyticsApiUnitTest {
 
     private fun createAnalyticsApi(
         testDispatcher: kotlinx.coroutines.CoroutineDispatcher? = null,
-        testScope: kotlinx.coroutines.CoroutineScope? = null
+        testScope: kotlinx.coroutines.CoroutineScope? = null,
     ) = AnalyticsApi(
         httpClient = httpClient,
         deviceInspector = deviceInspector,
         analyticsParamRepository = analyticsParamRepository,
         merchantRepository = merchantRepository,
         dispatcher = testDispatcher ?: kotlinx.coroutines.Dispatchers.Main,
-        coroutineScope = testScope ?: kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main)
+        coroutineScope = testScope ?: kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main),
     )
 
     @Test
-    fun `when execute is called with client token, httpClient post is invoked`() = runTest {
-        val authFingerprint = "auth-fingerprint"
-        every { merchantRepository.authorization } returns clientToken
-        every { clientToken.bearer } returns authFingerprint
+    fun `when execute is called with client token, httpClient post is invoked`() =
+        runTest {
+            val authFingerprint = "auth-fingerprint"
+            every { merchantRepository.authorization } returns clientToken
+            every { clientToken.bearer } returns authFingerprint
 
-        val expectedJson = getExpectedJson(clientToken)
+            val expectedJson = getExpectedJson(clientToken)
 
-        val testDispatcher = StandardTestDispatcher(testScheduler)
-        val testScope = TestScope(testDispatcher)
-        sut = createAnalyticsApi(testDispatcher, testScope)
+            val testDispatcher = StandardTestDispatcher(testScheduler)
+            val testScope = TestScope(testDispatcher)
+            sut = createAnalyticsApi(testDispatcher, testScope)
 
-        sut.execute(listOf(clientTokenEvent), configuration)
-        advanceUntilIdle()
+            sut.execute(listOf(clientTokenEvent), configuration)
+            advanceUntilIdle()
 
-        coVerify {
-            httpClient.post(
-                path = "https://api-m.paypal.com/v1/tracking/batch/events",
-                data = withArg {
-                    assertEquals(JSONObject(expectedJson).toString(), JSONObject(it).toString())
-                },
-                configuration = null,
-                authorization = clientToken
-            )
+            coVerify {
+                httpClient.post(
+                    path = "https://api-m.paypal.com/v1/tracking/batch/events",
+                    data =
+                        withArg {
+                            assertEquals(JSONObject(expectedJson).toString(), JSONObject(it).toString())
+                        },
+                    configuration = null,
+                    authorization = clientToken,
+                )
+            }
         }
-    }
 
     @Test
-    fun `when execute is called with tokenization key, httpClient post is invoked`() = runTest {
-        val tokenizationKeyBearer = "tokenization-key-bearer"
-        every { merchantRepository.authorization } returns tokenizationKey
-        every { tokenizationKey.bearer } returns tokenizationKeyBearer
+    fun `when execute is called with tokenization key, httpClient post is invoked`() =
+        runTest {
+            val tokenizationKeyBearer = "tokenization-key-bearer"
+            every { merchantRepository.authorization } returns tokenizationKey
+            every { tokenizationKey.bearer } returns tokenizationKeyBearer
 
-        val expectedJson = getExpectedJson(tokenizationKey)
+            val expectedJson = getExpectedJson(tokenizationKey)
 
-        val testDispatcher = StandardTestDispatcher(testScheduler)
-        val testScope = TestScope(testDispatcher)
-        sut = createAnalyticsApi(testDispatcher, testScope)
+            val testDispatcher = StandardTestDispatcher(testScheduler)
+            val testScope = TestScope(testDispatcher)
+            sut = createAnalyticsApi(testDispatcher, testScope)
 
-        sut.execute(listOf(tokenizationKeyEvent), configuration)
-        advanceUntilIdle()
+            sut.execute(listOf(tokenizationKeyEvent), configuration)
+            advanceUntilIdle()
 
-        coVerify {
-            httpClient.post(
-                path = "https://api-m.paypal.com/v1/tracking/batch/events",
-                data = withArg {
-                    assertEquals(JSONObject(expectedJson).toString(), JSONObject(it).toString())
-                },
-                configuration = null,
-                authorization = tokenizationKey
-            )
+            coVerify {
+                httpClient.post(
+                    path = "https://api-m.paypal.com/v1/tracking/batch/events",
+                    data =
+                        withArg {
+                            assertEquals(JSONObject(expectedJson).toString(), JSONObject(it).toString())
+                        },
+                    configuration = null,
+                    authorization = tokenizationKey,
+                )
+            }
         }
-    }
 
     @Test
-    fun `when httpClient post throws UnknownHostException, execute does not crash`() = runTest {
-        every { merchantRepository.authorization } returns tokenizationKey
-        coEvery {
-            httpClient.post(any(), any(), any(), any())
-        } throws UnknownHostException("Unable to resolve host \"api-m.paypal.com\"")
+    fun `when httpClient post throws UnknownHostException, execute does not crash`() =
+        runTest {
+            every { merchantRepository.authorization } returns tokenizationKey
+            coEvery {
+                httpClient.post(any(), any(), any(), any())
+            } throws UnknownHostException("Unable to resolve host \"api-m.paypal.com\"")
 
-        val testDispatcher = StandardTestDispatcher(testScheduler)
-        val testScope = TestScope(testDispatcher)
-        sut = createAnalyticsApi(testDispatcher, testScope)
+            val testDispatcher = StandardTestDispatcher(testScheduler)
+            val testScope = TestScope(testDispatcher)
+            sut = createAnalyticsApi(testDispatcher, testScope)
 
-        sut.execute(listOf(tokenizationKeyEvent), configuration)
-        advanceUntilIdle()
-    }
+            sut.execute(listOf(tokenizationKeyEvent), configuration)
+            advanceUntilIdle()
+        }
 
     @Test
-    fun `when httpClient post throws CancellationException, execute does not crash`() = runTest {
-        every { merchantRepository.authorization } returns tokenizationKey
-        coEvery {
-            httpClient.post(any(), any(), any(), any())
-        } throws kotlin.coroutines.cancellation.CancellationException("cancelled")
+    fun `when httpClient post throws CancellationException, execute does not crash`() =
+        runTest {
+            every { merchantRepository.authorization } returns tokenizationKey
+            coEvery {
+                httpClient.post(any(), any(), any(), any())
+            } throws kotlin.coroutines.cancellation.CancellationException("cancelled")
 
-        val testDispatcher = StandardTestDispatcher(testScheduler)
-        val testScope = TestScope(testDispatcher)
-        sut = createAnalyticsApi(testDispatcher, testScope)
+            val testDispatcher = StandardTestDispatcher(testScheduler)
+            val testScope = TestScope(testDispatcher)
+            sut = createAnalyticsApi(testDispatcher, testScope)
 
-        sut.execute(listOf(tokenizationKeyEvent), configuration)
-        advanceUntilIdle()
-    }
+            sut.execute(listOf(tokenizationKeyEvent), configuration)
+            advanceUntilIdle()
+        }
 
     @Suppress("LongMethod")
-    private fun getExpectedJson(authorization: Authorization): String {
-        return when (authorization) {
+    private fun getExpectedJson(authorization: Authorization): String =
+        when (authorization) {
             is TokenizationKey -> {
                 """
                 {
@@ -335,5 +343,4 @@ class AnalyticsApiUnitTest {
 
             else -> throw IllegalArgumentException("invalid Authorization")
         }
-    }
 }

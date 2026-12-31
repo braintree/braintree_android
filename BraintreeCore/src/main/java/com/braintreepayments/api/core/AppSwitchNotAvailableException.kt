@@ -5,6 +5,8 @@ import androidx.annotation.RestrictTo
 /**
  * Error class thrown when app switch to the corresponding wallet is not possible
  */
-class AppSwitchNotAvailableException @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP) constructor(
-    message: String?
-) : BraintreeException(message)
+class AppSwitchNotAvailableException
+    @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
+    constructor(
+        message: String?,
+    ) : BraintreeException(message)

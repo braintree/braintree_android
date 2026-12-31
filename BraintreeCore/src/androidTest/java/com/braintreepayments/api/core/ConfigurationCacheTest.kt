@@ -16,7 +16,6 @@ import java.util.concurrent.TimeUnit
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class ConfigurationCacheTest {
-
     private lateinit var context: Context
     private lateinit var sut: ConfigurationCache
     private lateinit var sharedPreferences: BraintreeSharedPreferences

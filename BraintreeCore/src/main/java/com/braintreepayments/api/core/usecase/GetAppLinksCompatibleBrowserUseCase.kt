@@ -12,17 +12,18 @@ import com.braintreepayments.api.core.CheckoutUri
 class GetAppLinksCompatibleBrowserUseCase(
     private val getDefaultAppUseCase: GetDefaultAppUseCase,
 ) {
-
-    operator fun invoke(@CheckoutUri browserUri: Uri?): Boolean =
-        appLinkCompatibleBrowsers.any { getDefaultAppUseCase(browserUri)?.contains(it) == true }
+    operator fun invoke(
+        @CheckoutUri browserUri: Uri?,
+    ): Boolean = appLinkCompatibleBrowsers.any { getDefaultAppUseCase(browserUri)?.contains(it) == true }
 
     companion object {
-        private val appLinkCompatibleBrowsers = listOf(
-            "com.android.chrome",
-            "com.brave.browser",
-            "com.sec.android.app.sbrowser",
-            "org.mozilla.firefox",
-            "com.microsoft.emmx"
-        )
+        private val appLinkCompatibleBrowsers =
+            listOf(
+                "com.android.chrome",
+                "com.brave.browser",
+                "com.sec.android.app.sbrowser",
+                "org.mozilla.firefox",
+                "com.microsoft.emmx",
+            )
     }
 }

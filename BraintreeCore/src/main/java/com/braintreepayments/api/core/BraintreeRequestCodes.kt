@@ -7,7 +7,9 @@ import androidx.annotation.RestrictTo
  */
 @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
 @Suppress("MagicNumber")
-enum class BraintreeRequestCodes(val code: Int) {
+enum class BraintreeRequestCodes(
+    val code: Int,
+) {
     THREE_D_SECURE(13487),
     VENMO(13488),
     PAYPAL(13591),

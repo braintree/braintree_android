@@ -7,7 +7,6 @@ import androidx.annotation.RestrictTo
  */
 @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
 object GraphQLConstants {
-
     object Keys {
         const val QUERY = "query"
         const val INPUT = "input"

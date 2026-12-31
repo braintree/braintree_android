@@ -13,7 +13,6 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class GetReturnLinkUseCaseTest {
-
     private lateinit var context: Context
     private lateinit var merchantRepository: MerchantRepository
 
@@ -34,7 +33,7 @@ class GetReturnLinkUseCaseTest {
         assertTrue(result is ReturnLinkResult.DeepLink)
         assertEquals(
             "com.example.app.braintree",
-            (result as ReturnLinkResult.DeepLink).deepLinkFallbackUrlScheme
+            (result as ReturnLinkResult.DeepLink).deepLinkFallbackUrlScheme,
         )
     }
 

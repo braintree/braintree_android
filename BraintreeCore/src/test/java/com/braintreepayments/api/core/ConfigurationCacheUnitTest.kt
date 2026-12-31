@@ -3,7 +3,9 @@ package com.braintreepayments.api.core
 import com.braintreepayments.api.core.Configuration.Companion.fromJson
 import com.braintreepayments.api.sharedutils.BraintreeSharedPreferences
 import com.braintreepayments.api.testutils.Fixtures
-import io.mockk.*
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.robolectric.junit.jupiter.RobolectricExtension
@@ -13,7 +15,6 @@ import kotlin.test.assertNull
 
 @ExtendWith(RobolectricExtension::class)
 class ConfigurationCacheUnitTest {
-
     private var braintreeSharedPreferences: BraintreeSharedPreferences = mockk(relaxed = true)
 
     @Test
@@ -26,7 +27,7 @@ class ConfigurationCacheUnitTest {
                 "cacheKey",
                 configuration.toJson(),
                 "cacheKey_timestamp",
-                123L
+                123L,
             )
         }
     }
@@ -43,7 +44,7 @@ class ConfigurationCacheUnitTest {
 
         assertEquals(
             configuration.toJson(),
-            sut.getConfiguration("cacheKey", TimeUnit.MINUTES.toMillis(5) - 1)
+            sut.getConfiguration("cacheKey", TimeUnit.MINUTES.toMillis(5) - 1),
         )
     }
 

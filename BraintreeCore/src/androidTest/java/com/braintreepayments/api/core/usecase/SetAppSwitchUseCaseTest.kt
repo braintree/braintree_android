@@ -13,7 +13,6 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class SetAppSwitchUseCaseTest {
-
     private lateinit var context: Context
     private lateinit var appSwitchRepository: AppSwitchRepository
     private lateinit var sut: SetAppSwitchUseCase

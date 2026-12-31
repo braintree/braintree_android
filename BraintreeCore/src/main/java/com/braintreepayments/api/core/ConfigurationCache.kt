@@ -5,14 +5,14 @@ import com.braintreepayments.api.sharedutils.BraintreeSharedPreferences
 import java.util.concurrent.TimeUnit
 
 internal class ConfigurationCache(
-    private val sharedPreferences: BraintreeSharedPreferences
+    private val sharedPreferences: BraintreeSharedPreferences,
 ) {
+    fun getConfiguration(cacheKey: String): String? = getConfiguration(cacheKey, System.currentTimeMillis())
 
-    fun getConfiguration(cacheKey: String): String? {
-        return getConfiguration(cacheKey, System.currentTimeMillis())
-    }
-
-    fun getConfiguration(cacheKey: String, currentTimeMillis: Long): String? {
+    fun getConfiguration(
+        cacheKey: String,
+        currentTimeMillis: Long,
+    ): String? {
         val timestampKey = "${cacheKey}_timestamp"
         if (sharedPreferences.containsKey(timestampKey)) {
             val timeInCache = currentTimeMillis - sharedPreferences.getLong(timestampKey)
@@ -23,21 +23,24 @@ internal class ConfigurationCache(
         return null
     }
 
-    fun saveConfiguration(configuration: Configuration, cacheKey: String) {
+    fun saveConfiguration(
+        configuration: Configuration,
+        cacheKey: String,
+    ) {
         saveConfiguration(configuration, cacheKey, System.currentTimeMillis())
     }
 
     fun saveConfiguration(
         configuration: Configuration,
         cacheKey: String,
-        currentTimeMillis: Long
+        currentTimeMillis: Long,
     ) {
         val timestampKey = "${cacheKey}_timestamp"
         sharedPreferences.putStringAndLong(
             cacheKey,
             configuration.toJson(),
             timestampKey,
-            currentTimeMillis
+            currentTimeMillis,
         )
     }
 
@@ -45,12 +48,13 @@ internal class ConfigurationCache(
         private val TIME_TO_LIVE = TimeUnit.MINUTES.toMillis(5)
 
         @Volatile
-        private var INSTANCE: ConfigurationCache? = null
+        private var instance: ConfigurationCache? = null
+
         fun getInstance(context: Context): ConfigurationCache =
-            INSTANCE ?: synchronized(this) {
-                INSTANCE ?: ConfigurationCache(
-                    BraintreeSharedPreferences.getInstance(context)
-                ).also { INSTANCE = it }
+            instance ?: synchronized(this) {
+                instance ?: ConfigurationCache(
+                    BraintreeSharedPreferences.getInstance(context),
+                ).also { instance = it }
             }
     }
 }

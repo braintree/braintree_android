@@ -14,12 +14,13 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class ErrorWithResponseTest {
-
     @Test(timeout = 1000)
     fun fromJson_parsesMessageFromErrorKey() {
-        val json = JSONObject().apply {
-            put("error", JSONObject().put("message", "Credit card is invalid"))
-        }.toString()
+        val json =
+            JSONObject()
+                .apply {
+                    put("error", JSONObject().put("message", "Credit card is invalid"))
+                }.toString()
 
         val error = ErrorWithResponse.fromJson(json)
 
@@ -28,9 +29,11 @@ class ErrorWithResponseTest {
 
     @Test(timeout = 1000)
     fun fromJson_parsesErrorMessageKey() {
-        val json = JSONObject().apply {
-            put("error", JSONObject().put("errorMessage", "Something went wrong"))
-        }.toString()
+        val json =
+            JSONObject()
+                .apply {
+                    put("error", JSONObject().put("errorMessage", "Something went wrong"))
+                }.toString()
 
         val error = ErrorWithResponse.fromJson(json)
 
@@ -39,9 +42,11 @@ class ErrorWithResponseTest {
 
     @Test(timeout = 1000)
     fun fromJson_parsesDeveloperMessageKey() {
-        val json = JSONObject().apply {
-            put("error", JSONObject().put("developer_message", "Invalid params"))
-        }.toString()
+        val json =
+            JSONObject()
+                .apply {
+                    put("error", JSONObject().put("developer_message", "Invalid params"))
+                }.toString()
 
         val error = ErrorWithResponse.fromJson(json)
 
@@ -50,22 +55,30 @@ class ErrorWithResponseTest {
 
     @Test(timeout = 1000)
     fun fromJson_parsesFieldErrors() {
-        val json = JSONObject().apply {
-            put("error", JSONObject().put("message", "Validation failed"))
-            put("fieldErrors", JSONArray().put(
-                JSONObject().apply {
-                    put("field", "creditCard")
-                    put("message", "Credit card is invalid")
-                    put("fieldErrors", JSONArray().put(
-                        JSONObject().apply {
-                            put("field", "number")
-                            put("message", "Number is required")
-                            put("code", 81714)
-                        }
-                    ))
-                }
-            ))
-        }.toString()
+        val json =
+            JSONObject()
+                .apply {
+                    put("error", JSONObject().put("message", "Validation failed"))
+                    put(
+                        "fieldErrors",
+                        JSONArray().put(
+                            JSONObject().apply {
+                                put("field", "creditCard")
+                                put("message", "Credit card is invalid")
+                                put(
+                                    "fieldErrors",
+                                    JSONArray().put(
+                                        JSONObject().apply {
+                                            put("field", "number")
+                                            put("message", "Number is required")
+                                            put("code", 81714)
+                                        },
+                                    ),
+                                )
+                            },
+                        ),
+                    )
+                }.toString()
 
         val error = ErrorWithResponse.fromJson(json)
 
@@ -87,21 +100,32 @@ class ErrorWithResponseTest {
 
     @Test(timeout = 1000)
     fun fromGraphQLJson_parsesUserErrors() {
-        val json = JSONObject().apply {
-            put("errors", JSONArray().put(
-                JSONObject().apply {
-                    put("message", "Number is invalid")
-                    put("extensions", JSONObject().apply {
-                        put("errorType", "user_error")
-                        put("legacyCode", 81724)
-                        put("inputPath", JSONArray().apply {
-                            put("input")
-                            put("creditCardNumber")
-                        })
-                    })
-                }
-            ))
-        }.toString()
+        val json =
+            JSONObject()
+                .apply {
+                    put(
+                        "errors",
+                        JSONArray().put(
+                            JSONObject().apply {
+                                put("message", "Number is invalid")
+                                put(
+                                    "extensions",
+                                    JSONObject().apply {
+                                        put("errorType", "user_error")
+                                        put("legacyCode", 81724)
+                                        put(
+                                            "inputPath",
+                                            JSONArray().apply {
+                                                put("input")
+                                                put("creditCardNumber")
+                                            },
+                                        )
+                                    },
+                                )
+                            },
+                        ),
+                    )
+                }.toString()
 
         val error = ErrorWithResponse.fromGraphQLJson(json)
 
@@ -114,20 +138,31 @@ class ErrorWithResponseTest {
 
     @Test(timeout = 1000)
     fun fromGraphQLJson_withNonUserError_usesErrorMessage() {
-        val json = JSONObject().apply {
-            put("errors", JSONArray().put(
-                JSONObject().apply {
-                    put("message", "Some server error")
-                    put("extensions", JSONObject().apply {
-                        put("errorType", "developer_error")
-                        put("inputPath", JSONArray().apply {
-                            put("input")
-                            put("field")
-                        })
-                    })
-                }
-            ))
-        }.toString()
+        val json =
+            JSONObject()
+                .apply {
+                    put(
+                        "errors",
+                        JSONArray().put(
+                            JSONObject().apply {
+                                put("message", "Some server error")
+                                put(
+                                    "extensions",
+                                    JSONObject().apply {
+                                        put("errorType", "developer_error")
+                                        put(
+                                            "inputPath",
+                                            JSONArray().apply {
+                                                put("input")
+                                                put("field")
+                                            },
+                                        )
+                                    },
+                                )
+                            },
+                        ),
+                    )
+                }.toString()
 
         val error = ErrorWithResponse.fromGraphQLJson(json)
 
@@ -154,15 +189,20 @@ class ErrorWithResponseTest {
 
     @Test(timeout = 1000)
     fun errorFor_findsDirectFieldError() {
-        val json = JSONObject().apply {
-            put("error", JSONObject().put("message", "Validation failed"))
-            put("fieldErrors", JSONArray().put(
-                JSONObject().apply {
-                    put("field", "creditCard")
-                    put("message", "Credit card is invalid")
-                }
-            ))
-        }.toString()
+        val json =
+            JSONObject()
+                .apply {
+                    put("error", JSONObject().put("message", "Validation failed"))
+                    put(
+                        "fieldErrors",
+                        JSONArray().put(
+                            JSONObject().apply {
+                                put("field", "creditCard")
+                                put("message", "Credit card is invalid")
+                            },
+                        ),
+                    )
+                }.toString()
 
         val error = ErrorWithResponse.fromJson(json)
         val creditCardError = error.errorFor("creditCard")
@@ -173,20 +213,28 @@ class ErrorWithResponseTest {
 
     @Test(timeout = 1000)
     fun errorFor_findsNestedFieldError() {
-        val json = JSONObject().apply {
-            put("error", JSONObject().put("message", "Validation failed"))
-            put("fieldErrors", JSONArray().put(
-                JSONObject().apply {
-                    put("field", "creditCard")
-                    put("fieldErrors", JSONArray().put(
-                        JSONObject().apply {
-                            put("field", "number")
-                            put("message", "Number is required")
-                        }
-                    ))
-                }
-            ))
-        }.toString()
+        val json =
+            JSONObject()
+                .apply {
+                    put("error", JSONObject().put("message", "Validation failed"))
+                    put(
+                        "fieldErrors",
+                        JSONArray().put(
+                            JSONObject().apply {
+                                put("field", "creditCard")
+                                put(
+                                    "fieldErrors",
+                                    JSONArray().put(
+                                        JSONObject().apply {
+                                            put("field", "number")
+                                            put("message", "Number is required")
+                                        },
+                                    ),
+                                )
+                            },
+                        ),
+                    )
+                }.toString()
 
         val error = ErrorWithResponse.fromJson(json)
         val numberError = error.errorFor("number")
@@ -197,15 +245,20 @@ class ErrorWithResponseTest {
 
     @Test(timeout = 1000)
     fun errorFor_returnsNullWhenNotFound() {
-        val json = JSONObject().apply {
-            put("error", JSONObject().put("message", "Validation failed"))
-            put("fieldErrors", JSONArray().put(
-                JSONObject().apply {
-                    put("field", "creditCard")
-                    put("message", "Credit card is invalid")
-                }
-            ))
-        }.toString()
+        val json =
+            JSONObject()
+                .apply {
+                    put("error", JSONObject().put("message", "Validation failed"))
+                    put(
+                        "fieldErrors",
+                        JSONArray().put(
+                            JSONObject().apply {
+                                put("field", "creditCard")
+                                put("message", "Credit card is invalid")
+                            },
+                        ),
+                    )
+                }.toString()
 
         val error = ErrorWithResponse.fromJson(json)
         assertNull(error.errorFor("customer"))
@@ -219,16 +272,21 @@ class ErrorWithResponseTest {
 
     @Test(timeout = 1000)
     fun parceling_preservesAllFields() {
-        val json = JSONObject().apply {
-            put("error", JSONObject().put("message", "Validation failed"))
-            put("fieldErrors", JSONArray().put(
-                JSONObject().apply {
-                    put("field", "creditCard")
-                    put("message", "Credit card is invalid")
-                    put("code", 81724)
-                }
-            ))
-        }.toString()
+        val json =
+            JSONObject()
+                .apply {
+                    put("error", JSONObject().put("message", "Validation failed"))
+                    put(
+                        "fieldErrors",
+                        JSONArray().put(
+                            JSONObject().apply {
+                                put("field", "creditCard")
+                                put("message", "Credit card is invalid")
+                                put("code", 81724)
+                            },
+                        ),
+                    )
+                }.toString()
 
         val original = ErrorWithResponse.fromJson(json)
         original.statusCode = 422
@@ -251,9 +309,11 @@ class ErrorWithResponseTest {
 
     @Test(timeout = 1000)
     fun toString_includesStatusCodeAndMessage() {
-        val json = JSONObject().apply {
-            put("error", JSONObject().put("message", "Validation failed"))
-        }.toString()
+        val json =
+            JSONObject()
+                .apply {
+                    put("error", JSONObject().put("message", "Validation failed"))
+                }.toString()
 
         val error = ErrorWithResponse.fromJson(json)
         error.statusCode = 422
@@ -265,9 +325,11 @@ class ErrorWithResponseTest {
 
     @Test(timeout = 1000)
     fun errorResponse_preservesOriginalJson() {
-        val json = JSONObject().apply {
-            put("error", JSONObject().put("message", "Test error"))
-        }.toString()
+        val json =
+            JSONObject()
+                .apply {
+                    put("error", JSONObject().put("message", "Test error"))
+                }.toString()
 
         val error = ErrorWithResponse.fromJson(json)
 

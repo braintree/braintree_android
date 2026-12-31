@@ -15,9 +15,8 @@ internal class VenmoConfiguration(
     val accessToken: String,
     val environment: String,
     val merchantId: String,
-    val enrichedCustomerDataEnabled: Boolean
+    val enrichedCustomerDataEnabled: Boolean,
 ) {
-
     constructor(json: JSONObject?) : this(
         Json.optString(json, ACCESS_TOKEN_KEY, ""),
         Json.optString(json, ENVIRONMENT_KEY, ""),

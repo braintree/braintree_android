@@ -9,7 +9,6 @@ import androidx.annotation.RestrictTo
  */
 @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
 class MerchantRepository {
-
     lateinit var applicationContext: Context
     lateinit var integrationType: IntegrationType
     lateinit var authorization: Authorization
@@ -19,7 +18,6 @@ class MerchantRepository {
     var deepLinkFallbackUrlScheme: String? = null
 
     companion object {
-
         /**
          * Singleton instance of the MerchantRepository.
          */

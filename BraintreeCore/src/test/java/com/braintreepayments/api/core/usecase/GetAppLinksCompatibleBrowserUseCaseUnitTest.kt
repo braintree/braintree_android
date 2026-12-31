@@ -11,7 +11,6 @@ import kotlin.test.assertEquals
 
 @ExtendWith(RobolectricExtension::class)
 class GetAppLinksCompatibleBrowserUseCaseUnitTest {
-
     private val getDefaultAppUseCase: GetDefaultAppUseCase = mockk(relaxed = true)
 
     internal lateinit var sut: GetAppLinksCompatibleBrowserUseCase

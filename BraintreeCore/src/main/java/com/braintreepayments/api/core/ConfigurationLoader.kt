@@ -9,14 +9,14 @@ internal class ConfigurationLoader(
     private val httpClient: BraintreeHttpClient = BraintreeHttpClient(),
     private val merchantRepository: MerchantRepository = MerchantRepository.instance,
     private val configurationCache: ConfigurationCache = ConfigurationCacheProvider().configurationCache,
-
     /**
      * TODO: AnalyticsClient must be lazy due to the circular dependency between ConfigurationLoader and AnalyticsClient
      * This should be refactored to remove the circular dependency.
      */
-    lazyAnalyticsClient: Lazy<AnalyticsClient> = lazy {
-        AnalyticsClient()
-    },
+    lazyAnalyticsClient: Lazy<AnalyticsClient> =
+        lazy {
+            AnalyticsClient()
+        },
 ) {
     private val analyticsClient: AnalyticsClient by lazyAnalyticsClient
 
@@ -24,22 +24,20 @@ internal class ConfigurationLoader(
      * Loads configuration using the authorization from [MerchantRepository].
      * Sends analytics on successful API fetch.
      */
-    suspend fun loadConfiguration(): ConfigurationLoaderResult {
-        return loadConfiguration(merchantRepository.authorization, sendAnalytics = true)
-    }
+    suspend fun loadConfiguration(): ConfigurationLoaderResult =
+        loadConfiguration(merchantRepository.authorization, sendAnalytics = true)
 
     /**
      * Loads configuration for a standalone [authorization], without sending analytics.
      * Used by [Configuration.fetch] to support merchant-facing configuration queries
      * outside the normal SDK lifecycle.
      */
-    suspend fun loadConfiguration(authorization: Authorization): ConfigurationLoaderResult {
-        return loadConfiguration(authorization, sendAnalytics = false)
-    }
+    suspend fun loadConfiguration(authorization: Authorization): ConfigurationLoaderResult =
+        loadConfiguration(authorization, sendAnalytics = false)
 
     private suspend fun loadConfiguration(
         authorization: Authorization,
-        sendAnalytics: Boolean
+        sendAnalytics: Boolean,
     ): ConfigurationLoaderResult {
         if (authorization is InvalidAuthorization) {
             val clientSDKSetupURL =
@@ -48,11 +46,13 @@ internal class ConfigurationLoader(
 
             return ConfigurationLoaderResult.Failure(BraintreeException(message))
         }
-        val configUrl = Uri.parse(authorization.configUrl)
-            .buildUpon()
-            .appendQueryParameter("configVersion", "3")
-            .build()
-            .toString()
+        val configUrl =
+            Uri
+                .parse(authorization.configUrl)
+                .buildUpon()
+                .appendQueryParameter("configVersion", "3")
+                .build()
+                .toString()
 
         val cachedConfig = getCachedConfiguration(authorization, configUrl)
         if (cachedConfig != null) {
@@ -65,20 +65,22 @@ internal class ConfigurationLoader(
     private suspend fun executeConfigurationApi(
         configUrl: String,
         authorization: Authorization,
-        sendAnalytics: Boolean
+        sendAnalytics: Boolean,
     ): ConfigurationLoaderResult {
         try {
-            val response = httpClient.get(
-                path = configUrl,
-                configuration = null,
-                authorization = authorization
-            )
-
-            val responseBody = response.body ?: run {
-                return ConfigurationLoaderResult.Failure(
-                    ConfigurationException("Configuration responseBody is null")
+            val response =
+                httpClient.get(
+                    path = configUrl,
+                    configuration = null,
+                    authorization = authorization,
                 )
-            }
+
+            val responseBody =
+                response.body ?: run {
+                    return ConfigurationLoaderResult.Failure(
+                        ConfigurationException("Configuration responseBody is null"),
+                    )
+                }
 
             val timing = response.timing
             try {
@@ -87,12 +89,13 @@ internal class ConfigurationLoader(
                 if (sendAnalytics) {
                     analyticsClient.sendEvent(
                         eventName = CoreAnalytics.API_REQUEST_LATENCY,
-                        analyticsEventParams = AnalyticsEventParams(
-                            startTime = timing.startTime,
-                            endTime = timing.endTime,
-                            endpoint = "/v1/configuration"
-                        ),
-                        sendImmediately = false
+                        analyticsEventParams =
+                            AnalyticsEventParams(
+                                startTime = timing.startTime,
+                                endTime = timing.endTime,
+                                endpoint = "/v1/configuration",
+                            ),
+                        sendImmediately = false,
                     )
                 }
                 return ConfigurationLoaderResult.Success(configuration, timing)
@@ -110,7 +113,7 @@ internal class ConfigurationLoader(
     private fun saveConfigurationToCache(
         configuration: Configuration,
         authorization: Authorization,
-        configUrl: String
+        configUrl: String,
     ) {
         val cacheKey = createCacheKey(authorization, configUrl)
         configurationCache.saveConfiguration(configuration, cacheKey)
@@ -118,7 +121,7 @@ internal class ConfigurationLoader(
 
     private fun getCachedConfiguration(
         authorization: Authorization,
-        configUrl: String
+        configUrl: String,
     ): Configuration? {
         val cacheKey = createCacheKey(authorization, configUrl)
         val cachedConfigResponse = configurationCache.getConfiguration(cacheKey) ?: return null
@@ -130,9 +133,10 @@ internal class ConfigurationLoader(
     }
 
     companion object {
-        private fun createCacheKey(authorization: Authorization, configUrl: String): String {
-            return Base64.encodeToString("$configUrl${authorization.bearer}".toByteArray(), 0)
-        }
+        private fun createCacheKey(
+            authorization: Authorization,
+            configUrl: String,
+        ): String = Base64.encodeToString("$configUrl${authorization.bearer}".toByteArray(), 0)
 
         /**
          * Singleton instance of the ConfigurationLoader.

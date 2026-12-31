@@ -23,9 +23,8 @@ internal class PayPalConfiguration(
     val userAgreementUrl: String?,
     val environment: String?,
     val isTouchDisabled: Boolean,
-    val currencyIsoCode: String?
+    val currencyIsoCode: String?,
 ) {
-
     constructor(jsonObject: JSONObject?) : this(
         parseBaseUrl(Json.optString(jsonObject, DIRECT_BASE_URL_KEY, null)),
         Json.optString(jsonObject, DISPLAY_NAME_KEY, null),
@@ -34,7 +33,7 @@ internal class PayPalConfiguration(
         Json.optString(jsonObject, USER_AGREEMENT_URL_KEY, null),
         Json.optString(jsonObject, ENVIRONMENT_KEY, null),
         jsonObject?.optBoolean(TOUCH_DISABLED_KEY, true) ?: true,
-        Json.optString(jsonObject, CURRENCY_ISO_CODE_KEY, null)
+        Json.optString(jsonObject, CURRENCY_ISO_CODE_KEY, null),
     )
 
     companion object {
@@ -47,8 +46,6 @@ internal class PayPalConfiguration(
         private const val TOUCH_DISABLED_KEY = "touchDisabled"
         private const val CURRENCY_ISO_CODE_KEY = "currencyIsoCode"
 
-        private fun parseBaseUrl(url: String?): String? {
-            return if (TextUtils.isEmpty(url)) null else "$url/v1/"
-        }
+        private fun parseBaseUrl(url: String?): String? = if (TextUtils.isEmpty(url)) null else "$url/v1/"
     }
 }

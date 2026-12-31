@@ -19,20 +19,20 @@ internal class AnalyticsApi(
     private val analyticsParamRepository: AnalyticsParamRepository = AnalyticsParamRepository.instance,
     private val merchantRepository: MerchantRepository = MerchantRepository.instance,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Main,
-    private val coroutineScope: CoroutineScope = CoroutineScope(dispatcher)
+    private val coroutineScope: CoroutineScope = CoroutineScope(dispatcher),
 ) {
-
     fun execute(
         events: List<AnalyticsEvent>,
-        configuration: Configuration?
+        configuration: Configuration?,
     ) {
         val jsonEvents = events.map { mapAnalyticsEventToFPTIEventJSON(it) }
-        val metadata = deviceInspector.getDeviceMetadata(
-            context = merchantRepository.applicationContext,
-            configuration = configuration,
-            sessionId = analyticsParamRepository.sessionId,
-            integration = merchantRepository.integrationType
-        )
+        val metadata =
+            deviceInspector.getDeviceMetadata(
+                context = merchantRepository.applicationContext,
+                configuration = configuration,
+                sessionId = analyticsParamRepository.sessionId,
+                integration = merchantRepository.integrationType,
+            )
         val analyticsRequest =
             createFPTIPayload(merchantRepository.authorization, jsonEvents, metadata)
         coroutineScope.launch {
@@ -53,7 +53,7 @@ internal class AnalyticsApi(
     private fun createFPTIPayload(
         authorization: Authorization?,
         events: List<JSONObject>,
-        metadata: DeviceMetadata
+        metadata: DeviceMetadata,
     ): JSONObject {
         val batchParamsJSON = mapDeviceMetadataToFPTIBatchParamsJSON(metadata)
         batchParamsJSON.put(FPTI_BATCH_KEY_SPACE_KEY, "SKDUYK")
@@ -81,8 +81,8 @@ internal class AnalyticsApi(
         return JSONObject().put(FPTI_KEY_EVENTS, eventsArray)
     }
 
-    private fun mapAnalyticsEventToFPTIEventJSON(event: AnalyticsEvent): JSONObject {
-        return JSONObject()
+    private fun mapAnalyticsEventToFPTIEventJSON(event: AnalyticsEvent): JSONObject =
+        JSONObject()
             .put(FPTI_KEY_EVENT_NAME, event.name)
             .put(FPTI_KEY_TIMESTAMP, event.timestamp)
             .put(FPTI_KEY_IS_VAULT, event.isVaultRequest)
@@ -107,7 +107,6 @@ internal class AnalyticsApi(
             .putOpt(FPTI_KEY_UI_INTEGRATION_TYPE, event.uiType)
             .putOpt(FPTI_KEY_IS_BILLING_AGREEMENT, event.shouldRequestBillingAgreement)
             .putOpt(FPTI_KEY_BILLING_PLAN_TYPE, event.recurringBillingPlanType)
-    }
 
     @Throws(JSONException::class)
     private fun mapDeviceMetadataToFPTIBatchParamsJSON(metadata: DeviceMetadata): JSONObject {

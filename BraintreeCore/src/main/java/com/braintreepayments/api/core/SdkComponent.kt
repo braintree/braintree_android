@@ -19,18 +19,15 @@ internal class SdkComponent(
         /**
          * Creates and returns a new instance of [SdkComponent], or returns the existing instance.
          */
-        fun create(applicationContext: Context): SdkComponent {
-            return instance ?: SdkComponent(applicationContext).also { sdkComponent ->
+        fun create(applicationContext: Context): SdkComponent =
+            instance ?: SdkComponent(applicationContext).also { sdkComponent ->
                 instance = sdkComponent
             }
-        }
 
         /**
          * Returns the instance of [SdkComponent]
          */
-        fun getInstance(): SdkComponent {
-            return checkNotNull(instance)
-        }
+        fun getInstance(): SdkComponent = checkNotNull(instance)
     }
 }
 

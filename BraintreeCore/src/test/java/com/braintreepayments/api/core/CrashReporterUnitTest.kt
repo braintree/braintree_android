@@ -10,9 +10,8 @@ import java.lang.ref.WeakReference
 import kotlin.test.assertSame
 
 @ExtendWith(RobolectricExtension::class)
-@Suppress("MaxLineLength")
+@Suppress("MaxLineLength", "ktlint:standard:max-line-length")
 class CrashReporterUnitTest {
-
     private lateinit var braintreeClient: BraintreeClient
     private lateinit var defaultExceptionHandler: Thread.UncaughtExceptionHandler
 
@@ -56,10 +55,14 @@ class CrashReporterUnitTest {
         val thread = mockk<Thread>()
         val exception = Exception()
         exception.stackTrace =
-            arrayOf(StackTraceElement("test",
-                "test",
-                "test",
-                1))
+            arrayOf(
+                StackTraceElement(
+                    "test",
+                    "test",
+                    "test",
+                    1,
+                ),
+            )
         val sut = CrashReporter(braintreeClient)
         sut.start()
         sut.uncaughtException(thread, exception)
@@ -72,12 +75,15 @@ class CrashReporterUnitTest {
         Thread.setDefaultUncaughtExceptionHandler(defaultExceptionHandler)
         val thread = mockk<Thread>()
         val exception = Exception()
-        exception.stackTrace = arrayOf(
-            StackTraceElement("com.braintreepayments.api.CrashReporting",
-                "test",
-                "test",
-                1)
-        )
+        exception.stackTrace =
+            arrayOf(
+                StackTraceElement(
+                    "com.braintreepayments.api.CrashReporting",
+                    "test",
+                    "test",
+                    1,
+                ),
+            )
         val sut = CrashReporter(braintreeClient)
         sut.start()
         sut.uncaughtException(thread, exception)
@@ -91,12 +97,15 @@ class CrashReporterUnitTest {
         Thread.setDefaultUncaughtExceptionHandler(defaultExceptionHandler)
         val thread = mockk<Thread>()
         val exception = Exception()
-        exception.stackTrace = arrayOf(
-            StackTraceElement("com.paypal.CrashReporting",
-                "test",
-                "test",
-                1)
-        )
+        exception.stackTrace =
+            arrayOf(
+                StackTraceElement(
+                    "com.paypal.CrashReporting",
+                    "test",
+                    "test",
+                    1,
+                ),
+            )
         val sut = CrashReporter(braintreeClient)
         sut.start()
         sut.uncaughtException(thread, exception)

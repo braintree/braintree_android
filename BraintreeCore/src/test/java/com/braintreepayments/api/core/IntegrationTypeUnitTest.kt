@@ -5,7 +5,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class IntegrationTypeUnitTest {
-
     @Test
     fun `fromString returns null when string value is not found`() {
         assertNull(IntegrationType.fromString("unknownValue"))

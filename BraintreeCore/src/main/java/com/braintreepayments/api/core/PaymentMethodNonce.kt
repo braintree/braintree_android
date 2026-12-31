@@ -13,8 +13,8 @@ import androidx.annotation.RestrictTo
  * @property isDefault `true` if this payment method is the default for the current customer, `false` otherwise
  */
 abstract class PaymentMethodNonce
-@RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
-constructor(
-    open val string: String,
-    open val isDefault: Boolean
-) : Parcelable
+    @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
+    constructor(
+        open val string: String,
+        open val isDefault: Boolean,
+    ) : Parcelable

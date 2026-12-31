@@ -8,7 +8,9 @@ import androidx.annotation.RestrictTo
  * It is not covered by Semantic Versioning and may change or be removed at any time.
  */
 @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
-enum class LinkType(val stringValue: String) {
+enum class LinkType(
+    val stringValue: String,
+) {
     APP_LINK("applink"),
-    DEEP_LINK("deeplink")
+    DEEP_LINK("deeplink"),
 }

@@ -11,10 +11,9 @@ import org.robolectric.junit.jupiter.RobolectricExtension
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-@Suppress("MaxLineLength")
+@Suppress("MaxLineLength", "ktlint:standard:max-line-length")
 @ExtendWith(RobolectricExtension::class)
 class GetReturnLinkTypeUseCaseUnitTest {
-
     lateinit var sut: GetReturnLinkTypeUseCase
     private val getAppLinksCompatibleBrowserUseCase = mockk<GetAppLinksCompatibleBrowserUseCase>()
     private val merchantRepository = mockk<MerchantRepository>()
@@ -55,7 +54,6 @@ class GetReturnLinkTypeUseCaseUnitTest {
 
     @Test
     fun `when invoke is called and merchant app is unable to handle return uri by default, DEEP_LINK is returned`() {
-
         every { getDefaultAppUseCase(appLinkReturnUri) } returns "some.other.package"
         every { getAppLinksCompatibleBrowserUseCase(someUri) } returns true
 

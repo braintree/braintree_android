@@ -11,7 +11,6 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class PostalAddressParserTest {
-
     @Test(timeout = 1000)
     fun fromJson_withNullInput_returnsEmptyPostalAddress() {
         val result = PostalAddressParser.fromJson(null)
@@ -21,15 +20,16 @@ class PostalAddressParserTest {
 
     @Test(timeout = 1000)
     fun fromJson_withStandardKeys_parsesAllFields() {
-        val json = JSONObject().apply {
-            put("recipientName", "John Doe")
-            put("street1", "123 Main St")
-            put("street2", "Apt 4")
-            put("city", "San Jose")
-            put("state", "CA")
-            put("postalCode", "95131")
-            put("country", "US")
-        }
+        val json =
+            JSONObject().apply {
+                put("recipientName", "John Doe")
+                put("street1", "123 Main St")
+                put("street2", "Apt 4")
+                put("city", "San Jose")
+                put("state", "CA")
+                put("postalCode", "95131")
+                put("country", "US")
+            }
 
         val result = PostalAddressParser.fromJson(json)
 
@@ -44,14 +44,15 @@ class PostalAddressParserTest {
 
     @Test(timeout = 1000)
     fun fromJson_withAlternateKeys_parsesCorrectly() {
-        val json = JSONObject().apply {
-            put("line1", "456 Oak Ave")
-            put("line2", "Suite 200")
-            put("city", "Austin")
-            put("state", "TX")
-            put("postalCode", "78701")
-            put("countryCode", "US")
-        }
+        val json =
+            JSONObject().apply {
+                put("line1", "456 Oak Ave")
+                put("line2", "Suite 200")
+                put("city", "Austin")
+                put("state", "TX")
+                put("postalCode", "78701")
+                put("countryCode", "US")
+            }
 
         val result = PostalAddressParser.fromJson(json)
 
@@ -65,15 +66,16 @@ class PostalAddressParserTest {
 
     @Test(timeout = 1000)
     fun fromJson_withVenmoGqlKeys_parsesCorrectly() {
-        val json = JSONObject().apply {
-            put("fullName", "Jane Smith")
-            put("addressLine1", "789 Elm St")
-            put("addressLine2", "Floor 3")
-            put("adminArea2", "Portland")
-            put("adminArea1", "OR")
-            put("postalCode", "97201")
-            put("countryCode", "US")
-        }
+        val json =
+            JSONObject().apply {
+                put("fullName", "Jane Smith")
+                put("addressLine1", "789 Elm St")
+                put("addressLine2", "Floor 3")
+                put("adminArea2", "Portland")
+                put("adminArea1", "OR")
+                put("postalCode", "97201")
+                put("countryCode", "US")
+            }
 
         val result = PostalAddressParser.fromJson(json)
 
@@ -88,20 +90,21 @@ class PostalAddressParserTest {
 
     @Test(timeout = 1000)
     fun fromJson_withUserAddressFormat_parsesCorrectly() {
-        val json = JSONObject().apply {
-            put("name", "Bob Johnson")
-            put("phoneNumber", "555-1234")
-            put("address1", "321 Pine Rd")
-            put("address2", "Building A")
-            put("address3", "Wing B")
-            put("address4", "")
-            put("address5", "")
-            put("locality", "Denver")
-            put("administrativeArea", "CO")
-            put("postalCode", "80202")
-            put("countryCode", "US")
-            put("sortingCode", "SORT1")
-        }
+        val json =
+            JSONObject().apply {
+                put("name", "Bob Johnson")
+                put("phoneNumber", "555-1234")
+                put("address1", "321 Pine Rd")
+                put("address2", "Building A")
+                put("address3", "Wing B")
+                put("address4", "")
+                put("address5", "")
+                put("locality", "Denver")
+                put("administrativeArea", "CO")
+                put("postalCode", "80202")
+                put("countryCode", "US")
+                put("sortingCode", "SORT1")
+            }
 
         val result = PostalAddressParser.fromJson(json)
 
@@ -117,14 +120,15 @@ class PostalAddressParserTest {
 
     @Test(timeout = 1000)
     fun fromJson_withUserAddressFormat_formatsExtendedAddress() {
-        val json = JSONObject().apply {
-            put("name", "Test User")
-            put("address1", "100 Main St")
-            put("address2", "Line 2")
-            put("address3", "Line 3")
-            put("address4", "Line 4")
-            put("address5", "Line 5")
-        }
+        val json =
+            JSONObject().apply {
+                put("name", "Test User")
+                put("address1", "100 Main St")
+                put("address2", "Line 2")
+                put("address3", "Line 3")
+                put("address4", "Line 4")
+                put("address5", "Line 5")
+            }
 
         val result = PostalAddressParser.fromJson(json)
 
@@ -150,12 +154,13 @@ class PostalAddressParserTest {
 
     @Test(timeout = 1000)
     fun fromJson_standardKeysTakePrecedenceOverAlternateKeys() {
-        val json = JSONObject().apply {
-            put("street1", "Primary Street")
-            put("line1", "Alternate Street")
-            put("country", "US")
-            put("countryCode", "CA")
-        }
+        val json =
+            JSONObject().apply {
+                put("street1", "Primary Street")
+                put("line1", "Alternate Street")
+                put("country", "US")
+                put("countryCode", "CA")
+            }
 
         val result = PostalAddressParser.fromJson(json)
 

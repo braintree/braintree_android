@@ -9,10 +9,12 @@ import org.json.JSONObject
  */
 @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
 fun interface TokenizeCallback {
-
     /**
      * @param tokenizationResponse JSON object created from the tokenization response.
      * @param exception error that caused the request to fail.
      */
-    fun onResult(tokenizationResponse: JSONObject?, exception: Exception?)
+    fun onResult(
+        tokenizationResponse: JSONObject?,
+        exception: Exception?,
+    )
 }

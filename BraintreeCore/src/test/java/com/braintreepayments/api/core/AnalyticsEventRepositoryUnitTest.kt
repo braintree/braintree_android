@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 
 class AnalyticsEventRepositoryUnitTest {
-
     private lateinit var sut: AnalyticsEventRepository
 
     private val mockEvent: AnalyticsEvent = mockk()

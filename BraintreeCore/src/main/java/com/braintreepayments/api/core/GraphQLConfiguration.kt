@@ -11,11 +11,13 @@ import java.util.HashSet
  * @property url the GraphQL url
  * @property isEnabled `true` if GraphQL is enabled, `false` otherwise.
  */
-internal data class GraphQLConfiguration(val url: String, private val features: Set<String>) {
-
+internal data class GraphQLConfiguration(
+    val url: String,
+    private val features: Set<String>,
+) {
     constructor(json: JSONObject?) : this(
         Json.optString(json, GraphQLConstants.Keys.URL, ""),
-        parseJsonFeatures(json?.optJSONArray(GraphQLConstants.Keys.FEATURES))
+        parseJsonFeatures(json?.optJSONArray(GraphQLConstants.Keys.FEATURES)),
     )
 
     /**
@@ -29,9 +31,7 @@ internal data class GraphQLConfiguration(val url: String, private val features: 
      * @param feature The feature to check.
      * @return `true` if GraphQL is enabled and the feature is enabled, `false` otherwise.
      */
-    fun isFeatureEnabled(feature: String): Boolean {
-        return isEnabled && features.contains(feature)
-    }
+    fun isFeatureEnabled(feature: String): Boolean = isEnabled && features.contains(feature)
 
     companion object {
         private fun parseJsonFeatures(jsonArray: JSONArray?): Set<String> {

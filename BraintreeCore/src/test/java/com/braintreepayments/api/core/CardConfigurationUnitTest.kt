@@ -13,16 +13,18 @@ import kotlin.test.assertTrue
 class CardConfigurationUnitTest {
     @Test
     fun `when input contains full card configuration data, all fields are parsed`() {
-        val input = JSONObject()
-            .put("collectDeviceData", true)
-            .put(
-                "supportedCardTypes", JSONArray()
-                    .put("American Express")
-                    .put("Discover")
-                    .put("JCB")
-                    .put("MasterCard")
-                    .put("Visa")
-            )
+        val input =
+            JSONObject()
+                .put("collectDeviceData", true)
+                .put(
+                    "supportedCardTypes",
+                    JSONArray()
+                        .put("American Express")
+                        .put("Discover")
+                        .put("JCB")
+                        .put("MasterCard")
+                        .put("Visa"),
+                )
         val (supportedCardTypes, isFraudDataCollectionEnabled) = CardConfiguration(input)
         assertTrue(isFraudDataCollectionEnabled)
         assertEquals(5, supportedCardTypes.size)

@@ -4,7 +4,6 @@ import io.mockk.coEvery
 import io.mockk.mockk
 
 internal class MockkConfigurationLoaderBuilder {
-
     private var configuration: Configuration? = null
     private lateinit var configurationError: Exception
 

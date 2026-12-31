@@ -24,7 +24,6 @@ import kotlin.test.assertTrue
 @ExtendWith(RobolectricExtension::class)
 @Suppress("DEPRECATION")
 class ConfigurationUnitTest {
-
     private val configurationLoader: ConfigurationLoader = mockk(relaxed = true)
     private val authorization: Authorization = mockk(relaxed = true)
 
@@ -406,76 +405,79 @@ class ConfigurationUnitTest {
     }
 
     @Test
-    fun `when loadConfiguration succeeds, fetch calls back with configuration`() = runTest {
-        val expectedConfiguration: Configuration = mockk()
-        coEvery {
-            configurationLoader.loadConfiguration(authorization)
-        } returns ConfigurationLoaderResult.Success(expectedConfiguration)
+    fun `when loadConfiguration succeeds, fetch calls back with configuration`() =
+        runTest {
+            val expectedConfiguration: Configuration = mockk()
+            coEvery {
+                configurationLoader.loadConfiguration(authorization)
+            } returns ConfigurationLoaderResult.Success(expectedConfiguration)
 
-        var capturedConfiguration: Configuration? = null
-        var capturedError: Exception? = null
+            var capturedConfiguration: Configuration? = null
+            var capturedError: Exception? = null
 
-        val testDispatcher = StandardTestDispatcher(testScheduler)
-        Configuration.fetch(
-            configurationLoader,
-            authorization,
-            TestScope(testDispatcher),
-            ConfigurationCallback { configuration, error ->
-                capturedConfiguration = configuration
-                capturedError = error
-            }
-        )
+            val testDispatcher = StandardTestDispatcher(testScheduler)
+            Configuration.fetch(
+                configurationLoader,
+                authorization,
+                TestScope(testDispatcher),
+                ConfigurationCallback { configuration, error ->
+                    capturedConfiguration = configuration
+                    capturedError = error
+                },
+            )
 
-        advanceUntilIdle()
+            advanceUntilIdle()
 
-        assertEquals(expectedConfiguration, capturedConfiguration)
-        assertNull(capturedError)
-    }
-
-    @Test
-    fun `when loadConfiguration fails, fetch calls back with error`() = runTest {
-        val expectedError = ConfigurationException("configuration fetch failed")
-        coEvery {
-            configurationLoader.loadConfiguration(authorization)
-        } returns ConfigurationLoaderResult.Failure(expectedError)
-
-        var capturedConfiguration: Configuration? = null
-        var capturedError: Exception? = null
-
-        val testDispatcher = StandardTestDispatcher(testScheduler)
-        Configuration.fetch(
-            configurationLoader,
-            authorization,
-            TestScope(testDispatcher),
-            ConfigurationCallback { configuration, error ->
-                capturedConfiguration = configuration
-                capturedError = error
-            }
-        )
-
-        advanceUntilIdle()
-
-        assertNull(capturedConfiguration)
-        assertEquals(expectedError, capturedError)
-    }
+            assertEquals(expectedConfiguration, capturedConfiguration)
+            assertNull(capturedError)
+        }
 
     @Test
-    fun `when loadConfiguration is cancelled, fetch does not call back`() = runTest {
-        coEvery {
-            configurationLoader.loadConfiguration(authorization)
-        } throws CancellationException()
+    fun `when loadConfiguration fails, fetch calls back with error`() =
+        runTest {
+            val expectedError = ConfigurationException("configuration fetch failed")
+            coEvery {
+                configurationLoader.loadConfiguration(authorization)
+            } returns ConfigurationLoaderResult.Failure(expectedError)
 
-        var callbackInvoked = false
-        val testDispatcher = StandardTestDispatcher(testScheduler)
-        Configuration.fetch(
-            configurationLoader,
-            authorization,
-            TestScope(testDispatcher),
-            ConfigurationCallback { _, _ -> callbackInvoked = true }
-        )
+            var capturedConfiguration: Configuration? = null
+            var capturedError: Exception? = null
 
-        advanceUntilIdle()
+            val testDispatcher = StandardTestDispatcher(testScheduler)
+            Configuration.fetch(
+                configurationLoader,
+                authorization,
+                TestScope(testDispatcher),
+                ConfigurationCallback { configuration, error ->
+                    capturedConfiguration = configuration
+                    capturedError = error
+                },
+            )
 
-        assertFalse(callbackInvoked)
-    }
+            advanceUntilIdle()
+
+            assertNull(capturedConfiguration)
+            assertEquals(expectedError, capturedError)
+        }
+
+    @Test
+    fun `when loadConfiguration is cancelled, fetch does not call back`() =
+        runTest {
+            coEvery {
+                configurationLoader.loadConfiguration(authorization)
+            } throws CancellationException()
+
+            var callbackInvoked = false
+            val testDispatcher = StandardTestDispatcher(testScheduler)
+            Configuration.fetch(
+                configurationLoader,
+                authorization,
+                TestScope(testDispatcher),
+                ConfigurationCallback { _, _ -> callbackInvoked = true },
+            )
+
+            advanceUntilIdle()
+
+            assertFalse(callbackInvoked)
+        }
 }

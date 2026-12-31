@@ -36,7 +36,6 @@ class BraintreeClient internal constructor(
     private val dispatcher: CoroutineDispatcher = Dispatchers.Main,
     private val coroutineScope: CoroutineScope = CoroutineScope(dispatcher),
 ) {
-
     private val crashReporter: CrashReporter
     private var launchesBrowserSwitchAsNewTask: Boolean = false
 
@@ -56,11 +55,12 @@ class BraintreeClient internal constructor(
     ) : this(
         applicationContext = context.applicationContext,
         authorization = Authorization.fromString(authorization),
-        returnUrlScheme = returnUrlScheme
-            ?: "${getAppPackageNameWithoutUnderscores(context.applicationContext)}.braintree",
+        returnUrlScheme =
+            returnUrlScheme
+                ?: "${getAppPackageNameWithoutUnderscores(context.applicationContext)}.braintree",
         appLinkReturnUri = appLinkReturnUri,
         integrationType = integrationType ?: IntegrationType.CUSTOM,
-        deepLinkFallbackUrlScheme = deepLinkFallbackUrlScheme
+        deepLinkFallbackUrlScheme = deepLinkFallbackUrlScheme,
     )
 
     init {
@@ -134,11 +134,12 @@ class BraintreeClient internal constructor(
      */
     suspend fun sendGET(url: String): String {
         val configuration = getConfiguration()
-        val response = httpClient.get(
-            path = url,
-            configuration = configuration,
-            authorization = merchantRepository.authorization
-        )
+        val response =
+            httpClient.get(
+                path = url,
+                configuration = configuration,
+                authorization = merchantRepository.authorization,
+            )
 
         sendAnalyticsTimingEvent(url, response.timing)
         return response.body ?: throw IOException("Response body is null")
@@ -154,13 +155,14 @@ class BraintreeClient internal constructor(
         additionalHeaders: Map<String, String> = emptyMap(),
     ): String {
         val configuration = getConfiguration()
-        val response = httpClient.post(
-            path = url,
-            data = data,
-            configuration = configuration,
-            authorization = merchantRepository.authorization,
-            additionalHeaders = additionalHeaders
-        )
+        val response =
+            httpClient.post(
+                path = url,
+                data = data,
+                configuration = configuration,
+                authorization = merchantRepository.authorization,
+                additionalHeaders = additionalHeaders,
+            )
         sendAnalyticsTimingEvent(url, response.timing)
         return response.body ?: throw IOException("Response body is null")
     }
@@ -170,25 +172,27 @@ class BraintreeClient internal constructor(
      */
     suspend fun sendGraphQLPOST(json: JSONObject): String {
         val configuration = getConfiguration()
-        val response = graphQLClient.post(
-            data = json.toString(),
-            configuration = configuration,
-            authorization = merchantRepository.authorization
-        )
+        val response =
+            graphQLClient.post(
+                data = json.toString(),
+                configuration = configuration,
+                authorization = merchantRepository.authorization,
+            )
 
         val query = json.optString(GraphQLConstants.Keys.QUERY)
         val queryDiscardHolder = query.replace(Regex("^[^\\(]*"), "")
         val finalQuery = query.replace(queryDiscardHolder, "")
-        val params = AnalyticsEventParams(
-            startTime = response.timing.startTime,
-            endTime = response.timing.endTime,
-            endpoint = finalQuery
-        )
+        val params =
+            AnalyticsEventParams(
+                startTime = response.timing.startTime,
+                endTime = response.timing.endTime,
+                endpoint = finalQuery,
+            )
 
         sendAnalyticsEvent(
             eventName = CoreAnalytics.API_REQUEST_LATENCY,
             params = params,
-            sendImmediately = false
+            sendImmediately = false,
         )
 
         return response.body ?: throw IOException("Response body is null")
@@ -197,20 +201,18 @@ class BraintreeClient internal constructor(
     /**
      * @suppress
      */
-    fun getReturnUrlScheme(): String {
-        return if (launchesBrowserSwitchAsNewTask) {
+    fun getReturnUrlScheme(): String =
+        if (launchesBrowserSwitchAsNewTask) {
             braintreeDeepLinkReturnUrlScheme
         } else {
             merchantRepository.returnUrlScheme
         }
-    }
 
     /**
      * @suppress
      */
-    fun <T> getManifestActivityInfo(klass: Class<T>): ActivityInfo? {
-        return manifestValidator.getActivityInfo(merchantRepository.applicationContext, klass)
-    }
+    fun <T> getManifestActivityInfo(klass: Class<T>): ActivityInfo? =
+        manifestValidator.getActivityInfo(merchantRepository.applicationContext, klass)
 
     /**
      * @suppress
@@ -229,30 +231,33 @@ class BraintreeClient internal constructor(
     }
 
     // TODO: Make launches browser switch as new task a property of `BraintreeOptions`
-    fun launchesBrowserSwitchAsNewTask(): Boolean {
-        return launchesBrowserSwitchAsNewTask
-    }
+    fun launchesBrowserSwitchAsNewTask(): Boolean = launchesBrowserSwitchAsNewTask
 
-    private fun sendAnalyticsTimingEvent(endpoint: String, timing: HttpResponseTiming) {
+    private fun sendAnalyticsTimingEvent(
+        endpoint: String,
+        timing: HttpResponseTiming,
+    ) {
         var cleanedPath = endpoint.replace(Regex("/merchants/([A-Za-z0-9]+)/client_api"), "")
-        cleanedPath = cleanedPath.replace(
-            Regex("payment_methods/.*/three_d_secure"), "payment_methods/three_d_secure"
-        )
+        cleanedPath =
+            cleanedPath.replace(
+                Regex("payment_methods/.*/three_d_secure"),
+                "payment_methods/three_d_secure",
+            )
 
         sendAnalyticsEvent(
             eventName = CoreAnalytics.API_REQUEST_LATENCY,
-            params = AnalyticsEventParams(
-                startTime = timing.startTime,
-                endTime = timing.endTime,
-                endpoint = cleanedPath
-            ),
-            sendImmediately = false
+            params =
+                AnalyticsEventParams(
+                    startTime = timing.startTime,
+                    endTime = timing.endTime,
+                    endpoint = cleanedPath,
+                ),
+            sendImmediately = false,
         )
     }
 
     companion object {
-        private fun getAppPackageNameWithoutUnderscores(context: Context): String {
-            return context.applicationContext.packageName.replace("_", "")
-        }
+        private fun getAppPackageNameWithoutUnderscores(context: Context): String =
+            context.applicationContext.packageName.replace("_", "")
     }
 }

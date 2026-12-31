@@ -19,7 +19,6 @@ import javax.net.ssl.SSLException
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class BraintreeGraphQLClientTest {
-
     private lateinit var countDownLatch: CountDownLatch
     private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main
     private val coroutineScope: CoroutineScope = CoroutineScope(mainDispatcher)

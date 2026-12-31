@@ -5,7 +5,6 @@ import kotlin.test.assertEquals
 
 @Suppress("DEPRECATION")
 class BraintreeRequestCodesUnitTest {
-
     @Test
     fun `THREE_D_SECURE request code is 13487`() {
         assertEquals(13487, BraintreeRequestCodes.THREE_D_SECURE.code)

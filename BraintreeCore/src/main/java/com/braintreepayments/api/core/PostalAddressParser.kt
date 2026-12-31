@@ -55,10 +55,11 @@ object PostalAddressParser {
             streetAddress = streetAddress ?: Json.optString(accountAddress, VENMO_GQL_ADDRESS1_KEY, null)
             extendedAddress = extendedAddress ?: Json.optString(accountAddress, VENMO_GQL_ADDRESS2_KEY, null)
             // If this is a UserAddress-like JSON, parse it as such
-            if (streetAddress == null && Json.optString(
+            if (streetAddress == null &&
+                Json.optString(
                     accountAddress,
                     USER_ADDRESS_NAME_KEY,
-                    null
+                    null,
                 ) != null
             ) {
                 return@let fromUserAddressJson(accountAddress)
@@ -93,8 +94,10 @@ object PostalAddressParser {
         }
 
     private fun formatExtendedUserAddress(address: JSONObject): String =
-        (Json.optString(address, USER_ADDRESS_ADDRESS_2_KEY, "") + "\n" +
+        (
+            Json.optString(address, USER_ADDRESS_ADDRESS_2_KEY, "") + "\n" +
                 Json.optString(address, USER_ADDRESS_ADDRESS_3_KEY, "") + "\n" +
                 Json.optString(address, USER_ADDRESS_ADDRESS_4_KEY, "") + "\n" +
-                Json.optString(address, USER_ADDRESS_ADDRESS_5_KEY, "")).trim()
+                Json.optString(address, USER_ADDRESS_ADDRESS_5_KEY, "")
+        ).trim()
 }

@@ -22,9 +22,8 @@ internal data class GooglePayConfiguration(
     val environment: String?,
     val displayName: String,
     val supportedNetworks: List<String>,
-    val paypalClientId: String
+    val paypalClientId: String,
 ) {
-
     constructor(json: JSONObject?) : this(
         json?.optBoolean(ENABLED_KEY, false) ?: false,
         Json.optString(json, GOOGLE_AUTHORIZATION_FINGERPRINT_KEY, null),

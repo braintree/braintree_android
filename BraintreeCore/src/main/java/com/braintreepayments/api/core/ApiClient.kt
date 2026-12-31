@@ -12,11 +12,11 @@ class ApiClient(
     private val braintreeClient: BraintreeClient,
     private val analyticsParamRepository: AnalyticsParamRepository = AnalyticsParamRepository.instance,
 ) {
-
     suspend fun tokenizeGraphQL(tokenizePayload: JSONObject): JSONObject {
         val responseBody = braintreeClient.sendGraphQLPOST(tokenizePayload)
-        val response = parseResponseToJSON(responseBody)
-            ?: throw JSONException("Invalid JSON response")
+        val response =
+            parseResponseToJSON(responseBody)
+                ?: throw JSONException("Invalid JSON response")
         return response
     }
 
@@ -24,13 +24,15 @@ class ApiClient(
         val url = versionedPath("$PAYMENT_METHOD_ENDPOINT/${paymentMethod.apiPath}")
         paymentMethod.sessionId = analyticsParamRepository.sessionId
 
-        val responseBody = braintreeClient.sendPOST(
-            url = url,
-            data = paymentMethod.buildJSON().toString(),
-        )
+        val responseBody =
+            braintreeClient.sendPOST(
+                url = url,
+                data = paymentMethod.buildJSON().toString(),
+            )
 
-        val response = parseResponseToJSON(responseBody)
-            ?: throw JSONException("Invalid JSON response")
+        val response =
+            parseResponseToJSON(responseBody)
+                ?: throw JSONException("Invalid JSON response")
         return response
     }
 
@@ -47,8 +49,6 @@ class ApiClient(
         const val PAYMENT_METHOD_ENDPOINT = "payment_methods"
 
         @JvmStatic
-        fun versionedPath(path: String): String {
-            return "/v1/$path"
-        }
+        fun versionedPath(path: String): String = "/v1/$path"
     }
 }

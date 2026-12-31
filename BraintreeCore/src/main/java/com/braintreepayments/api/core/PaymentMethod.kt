@@ -16,7 +16,6 @@ import org.json.JSONObject
  * @property apiPath The Api Path of the card
  */
 interface PaymentMethod {
-
     var sessionId: String?
     var source: String?
     var integration: IntegrationType?

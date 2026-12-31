@@ -18,15 +18,16 @@ import kotlin.test.assertTrue
 class PostalAddressUnitTest {
     @Test
     fun `PostalAddress property assignments are readable back correctly`() {
-        val postalAddress = PostalAddress().apply {
-            streetAddress = "123 Fake St."
-            extendedAddress = "Apt. 3"
-            locality = "Oakland"
-            region = "CA"
-            postalCode = "94602"
-            countryCodeAlpha2 = "US"
-            recipientName = "John Fakerson"
-        }
+        val postalAddress =
+            PostalAddress().apply {
+                streetAddress = "123 Fake St."
+                extendedAddress = "Apt. 3"
+                locality = "Oakland"
+                region = "CA"
+                postalCode = "94602"
+                countryCodeAlpha2 = "US"
+                recipientName = "John Fakerson"
+            }
         assertEquals("123 Fake St.", postalAddress.streetAddress)
         assertEquals("Apt. 3", postalAddress.extendedAddress)
         assertEquals("Oakland", postalAddress.locality)
@@ -83,9 +84,10 @@ class PostalAddressUnitTest {
         val accountAddressJson = Fixtures.PAYMENT_METHODS_PAYPAL_ADDRESS
         val preSerialized = PostalAddressParser.fromJson(JSONObject(accountAddressJson))
 
-        val bundle = Bundle().apply {
-            putParcelable("TEST_PARCEL", preSerialized)
-        }
+        val bundle =
+            Bundle().apply {
+                putParcelable("TEST_PARCEL", preSerialized)
+            }
         val postSerialized: PostalAddress? = bundle.parcelable("TEST_PARCEL")
         assertNotNull(postSerialized)
         assertEquals("123 Fake St.", postSerialized!!.streetAddress)
@@ -99,14 +101,15 @@ class PostalAddressUnitTest {
 
     @Test
     fun `when countryCodeAlpha2 is not set, isEmpty returns true`() {
-        val postalAddress = PostalAddress().apply {
-            streetAddress = "123 Fake St."
-            extendedAddress = "Apt. 3"
-            locality = "Oakland"
-            region = "CA"
-            postalCode = "94602"
-            recipientName = "John Fakerson"
-        }
+        val postalAddress =
+            PostalAddress().apply {
+                streetAddress = "123 Fake St."
+                extendedAddress = "Apt. 3"
+                locality = "Oakland"
+                region = "CA"
+                postalCode = "94602"
+                recipientName = "John Fakerson"
+            }
         assertTrue(postalAddress.isEmpty)
     }
 

@@ -13,7 +13,6 @@ import kotlin.test.assertNull
 
 @ExtendWith(RobolectricExtension::class)
 class ErrorsWithResponseUnitTest {
-
     @Test
     fun `constructor parses field and message errors from credit card error response`() {
         val response = Fixtures.ERRORS_CREDIT_CARD_ERROR_RESPONSE
@@ -23,15 +22,15 @@ class ErrorsWithResponseUnitTest {
         assertNull(errorWithResponse.errorFor("creditCard")?.errorFor("postalCode"))
         assertEquals(
             "Credit card must include number, payment_method_nonce, or venmo_sdk_payment_method_code",
-            errorWithResponse.errorFor("creditCard")?.errorFor("base")?.message
+            errorWithResponse.errorFor("creditCard")?.errorFor("base")?.message,
         )
         assertEquals(
             "Credit card number is required",
-            errorWithResponse.errorFor("creditCard")?.errorFor("number")?.message
+            errorWithResponse.errorFor("creditCard")?.errorFor("number")?.message,
         )
         assertEquals(
             "Expiration year is invalid",
-            errorWithResponse.errorFor("creditCard")?.errorFor("expirationYear")?.message
+            errorWithResponse.errorFor("creditCard")?.errorFor("expirationYear")?.message,
         )
     }
 
@@ -89,15 +88,15 @@ class ErrorsWithResponseUnitTest {
         assertNull(errorWithResponse.errorFor("creditCard")?.errorFor("postalCode"))
         assertEquals(
             "Credit card must include number, payment_method_nonce, or venmo_sdk_payment_method_code",
-            errorWithResponse.errorFor("creditCard")?.errorFor("base")?.message
+            errorWithResponse.errorFor("creditCard")?.errorFor("base")?.message,
         )
         assertEquals(
             "Credit card number is required",
-            errorWithResponse.errorFor("creditCard")?.errorFor("number")?.message
+            errorWithResponse.errorFor("creditCard")?.errorFor("number")?.message,
         )
         assertEquals(
             "Expiration year is invalid",
-            errorWithResponse.errorFor("creditCard")?.errorFor("expirationYear")?.message
+            errorWithResponse.errorFor("creditCard")?.errorFor("expirationYear")?.message,
         )
     }
 
@@ -117,15 +116,15 @@ class ErrorsWithResponseUnitTest {
         assertEquals(422, errorWithResponse.statusCode)
         assertEquals(
             "Expiration month is invalid",
-            errorWithResponse.errorFor("creditCard")?.errorFor("expirationMonth")?.message
+            errorWithResponse.errorFor("creditCard")?.errorFor("expirationMonth")?.message,
         )
         assertEquals(
             "Expiration year is invalid",
-            errorWithResponse.errorFor("creditCard")?.errorFor("expirationYear")?.message
+            errorWithResponse.errorFor("creditCard")?.errorFor("expirationYear")?.message,
         )
         assertEquals(
             "CVV verification failed",
-            errorWithResponse.errorFor("creditCard")?.errorFor("cvv")?.message
+            errorWithResponse.errorFor("creditCard")?.errorFor("cvv")?.message,
         )
     }
 
@@ -135,7 +134,7 @@ class ErrorsWithResponseUnitTest {
         val errorWithResponse = ErrorWithResponse.fromGraphQLJson(response)
         assertEquals(
             "Variable 'input' has coerced Null value for NonNull type 'String!'",
-            errorWithResponse.message
+            errorWithResponse.message,
         )
         assertEquals(422, errorWithResponse.statusCode)
     }
@@ -151,7 +150,8 @@ class ErrorsWithResponseUnitTest {
     fun `constructor parses duplicate card error code from REST error response`() {
         val errorWithResponse = ErrorWithResponse(422, Fixtures.ERRORS_CREDIT_CARD_DUPLICATE)
         assertEquals(
-            81724, errorWithResponse.errorFor("creditCard")?.errorFor("number")?.code
+            81724,
+            errorWithResponse.errorFor("creditCard")?.errorFor("number")?.code,
         )
     }
 
@@ -160,7 +160,8 @@ class ErrorsWithResponseUnitTest {
         val errorWithResponse =
             ErrorWithResponse.fromGraphQLJson(Fixtures.ERRORS_GRAPHQL_CREDIT_CARD_DUPLICATE_ERROR)
         assertEquals(
-            81724, errorWithResponse.errorFor("creditCard")?.errorFor("number")?.code
+            81724,
+            errorWithResponse.errorFor("creditCard")?.errorFor("number")?.code,
         )
     }
 
