@@ -14,11 +14,12 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class ThreeDSecureLookupTest {
-
     @Test
     fun fromJson_parsesAllFields() {
-        val lookupJson = JSONObject(Fixtures.THREE_D_SECURE_V2_LOOKUP_RESPONSE)
-            .getJSONObject("lookup").toString()
+        val lookupJson =
+            JSONObject(Fixtures.THREE_D_SECURE_V2_LOOKUP_RESPONSE)
+                .getJSONObject("lookup")
+                .toString()
 
         val lookup = ThreeDSecureLookup.fromJson(lookupJson)
 
@@ -33,24 +34,30 @@ class ThreeDSecureLookupTest {
 
     @Test
     fun fromJson_withNullPareq_returnsEmptyString() {
-        val lookupJson = JSONObject(Fixtures.THREE_D_SECURE_V2_LOOKUP_RESPONSE_NULL_PAREQ)
-            .getJSONObject("lookup").toString()
+        val lookupJson =
+            JSONObject(Fixtures.THREE_D_SECURE_V2_LOOKUP_RESPONSE_NULL_PAREQ)
+                .getJSONObject("lookup")
+                .toString()
 
         assertEquals("", ThreeDSecureLookup.fromJson(lookupJson).pareq)
     }
 
     @Test
     fun fromJson_withMissingPareq_returnsEmptyString() {
-        val lookupJson = JSONObject(Fixtures.THREE_D_SECURE_V2_LOOKUP_RESPONSE_MISSING_PAREQ)
-            .getJSONObject("lookup").toString()
+        val lookupJson =
+            JSONObject(Fixtures.THREE_D_SECURE_V2_LOOKUP_RESPONSE_MISSING_PAREQ)
+                .getJSONObject("lookup")
+                .toString()
 
         assertEquals("", ThreeDSecureLookup.fromJson(lookupJson).pareq)
     }
 
     @Test
     fun fromJson_withNoAcsUrl_requiresUserAuthenticationReturnsFalse() {
-        val lookupJson = JSONObject(Fixtures.THREE_D_SECURE_LOOKUP_RESPONSE_NO_ACS_URL)
-            .getJSONObject("lookup").toString()
+        val lookupJson =
+            JSONObject(Fixtures.THREE_D_SECURE_LOOKUP_RESPONSE_NO_ACS_URL)
+                .getJSONObject("lookup")
+                .toString()
 
         val lookup = ThreeDSecureLookup.fromJson(lookupJson)
 
@@ -60,8 +67,10 @@ class ThreeDSecureLookupTest {
 
     @Test
     fun parcels_correctly() {
-        val lookupJson = JSONObject(Fixtures.THREE_D_SECURE_V2_LOOKUP_RESPONSE)
-            .getJSONObject("lookup").toString()
+        val lookupJson =
+            JSONObject(Fixtures.THREE_D_SECURE_V2_LOOKUP_RESPONSE)
+                .getJSONObject("lookup")
+                .toString()
         val original = ThreeDSecureLookup.fromJson(lookupJson)
 
         val parcel = Parcel.obtain()

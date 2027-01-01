@@ -28,9 +28,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 @ExtendWith(RobolectricExtension::class)
-@Suppress("MaxLineLength")
+@Suppress("MaxLineLength", "ktlint:standard:max-line-length")
 class ThreeDSecureLauncherUnitTest {
-
     private var activityResultLauncher: ActivityResultLauncher<ThreeDSecureParams?> =
         mockk<ActivityResultLauncher<ThreeDSecureParams?>>(relaxed = true)
     private var callback: ThreeDSecureLauncherCallback? =
@@ -45,7 +44,7 @@ class ThreeDSecureLauncherUnitTest {
                 any(),
                 any(),
                 any<ActivityResultContract<ThreeDSecureParams?, Any>>(),
-                any()
+                any(),
             )
         } returns activityResultLauncher
     }
@@ -60,9 +59,10 @@ class ThreeDSecureLauncherUnitTest {
 
         verify {
             registry.register(
-                eq(expectedKey), eq(lifecycleOwner),
+                eq(expectedKey),
+                eq(lifecycleOwner),
                 any<ActivityResultContract<ThreeDSecureParams, ThreeDSecurePaymentAuthResult>>(),
-                any()
+                any(),
             )
         }
     }
@@ -77,9 +77,10 @@ class ThreeDSecureLauncherUnitTest {
 
         verify {
             registry.register(
-                eq(customKey), eq(lifecycleOwner),
+                eq(customKey),
+                eq(lifecycleOwner),
                 any<ActivityResultContract<ThreeDSecureParams, ThreeDSecurePaymentAuthResult>>(),
-                any()
+                any(),
             )
         }
     }
@@ -97,7 +98,7 @@ class ThreeDSecureLauncherUnitTest {
                 capture(registeredKeys),
                 any(),
                 any<ActivityResultContract<ThreeDSecureParams?, Any>>(),
-                any()
+                any(),
             )
         } returns activityResultLauncher
 
@@ -114,9 +115,10 @@ class ThreeDSecureLauncherUnitTest {
 
         verify(exactly = 2) {
             registry.register(
-                any(), eq(lifecycleOwner),
+                any(),
+                eq(lifecycleOwner),
                 any<ActivityResultContract<ThreeDSecureParams?, Any>>(),
-                any()
+                any(),
             )
         }
     }
@@ -127,24 +129,31 @@ class ThreeDSecureLauncherUnitTest {
         val activity = activityController.get()
 
         val requestCodes = mutableListOf<Int>()
-        val registry = object : ActivityResultRegistry() {
-            override fun <I, O> onLaunch(
-                requestCode: Int,
-                contract: ActivityResultContract<I, O>,
-                input: I,
-                options: ActivityOptionsCompat?
-            ) {
-                requestCodes.add(requestCode)
+        val registry =
+            object : ActivityResultRegistry() {
+                override fun <I, O> onLaunch(
+                    requestCode: Int,
+                    contract: ActivityResultContract<I, O>,
+                    input: I,
+                    options: ActivityOptionsCompat?,
+                ) {
+                    requestCodes.add(requestCode)
+                }
             }
-        }
 
         val callback1 = mockk<ThreeDSecureLauncherCallback>(relaxed = true)
         val callback2 = mockk<ThreeDSecureLauncherCallback>(relaxed = true)
 
         val fragment1 = ThreeDSecureLauncherRegisteringFragment(registry, "com.checkout.THREE_D_SECURE_1", callback1)
         val fragment2 = ThreeDSecureLauncherRegisteringFragment(registry, "com.checkout.THREE_D_SECURE_2", callback2)
-        activity.supportFragmentManager.beginTransaction().add(fragment1, "fragment1").commitNow()
-        activity.supportFragmentManager.beginTransaction().add(fragment2, "fragment2").commitNow()
+        activity.supportFragmentManager
+            .beginTransaction()
+            .add(fragment1, "fragment1")
+            .commitNow()
+        activity.supportFragmentManager
+            .beginTransaction()
+            .add(fragment2, "fragment2")
+            .commitNow()
 
         val threeDSecureParams = ThreeDSecureParams(null, null, null)
         val paymentAuthRequest = ThreeDSecurePaymentAuthRequest.ReadyToLaunch(threeDSecureParams)
@@ -168,16 +177,19 @@ class ThreeDSecureLauncherUnitTest {
     @Test
     fun `when launch is called with a ready to launch request, launches the auth challenge with the three d secure params`() {
         val lifecycleOwner = FragmentActivity()
-        val sut = ThreeDSecureLauncher(
-            activityResultRegistry!!, lifecycleOwner,
-            callback = callback!!
-        )
+        val sut =
+            ThreeDSecureLauncher(
+                activityResultRegistry!!,
+                lifecycleOwner,
+                callback = callback!!,
+            )
         sut.activityLauncher = activityResultLauncher
 
         val threeDSecureParams = ThreeDSecureParams(null, null, null)
-        val paymentAuthRequest = ThreeDSecurePaymentAuthRequest.ReadyToLaunch(
-            threeDSecureParams
-        )
+        val paymentAuthRequest =
+            ThreeDSecurePaymentAuthRequest.ReadyToLaunch(
+                threeDSecureParams,
+            )
 
         sut.launch(paymentAuthRequest)
         verify { activityResultLauncher.launch(threeDSecureParams) }
@@ -187,23 +199,28 @@ class ThreeDSecureLauncherUnitTest {
     @Throws(JSONException::class)
     fun `when the activity launcher throws a transaction too large error, calls back a BraintreeException`() {
         val lifecycleOwner = FragmentActivity()
-        val sut = ThreeDSecureLauncher(
-            activityResultRegistry!!, lifecycleOwner,
-            callback = callback!!
-        )
+        val sut =
+            ThreeDSecureLauncher(
+                activityResultRegistry!!,
+                lifecycleOwner,
+                callback = callback!!,
+            )
         sut.activityLauncher = activityResultLauncher
 
         val threeDSecureParams =
             fromJson(Fixtures.THREE_D_SECURE_V2_LOOKUP_RESPONSE)
-        val paymentAuthRequest = ThreeDSecurePaymentAuthRequest.ReadyToLaunch(
-            threeDSecureParams
-        )
+        val paymentAuthRequest =
+            ThreeDSecurePaymentAuthRequest.ReadyToLaunch(
+                threeDSecureParams,
+            )
 
         val transactionTooLargeException =
             TransactionTooLargeException()
-        val runtimeException = RuntimeException(
-            "runtime exception caused by transaction too large", transactionTooLargeException
-        )
+        val runtimeException =
+            RuntimeException(
+                "runtime exception caused by transaction too large",
+                transactionTooLargeException,
+            )
 
         every { activityResultLauncher.launch(any()) } throws runtimeException
 
@@ -214,8 +231,10 @@ class ThreeDSecureLauncherUnitTest {
 
         val exception = captor.captured.error
         assert(exception is BraintreeException)
-        val expectedMessage = ("The 3D Secure response returned is too large to continue. " +
-                "Please contact Braintree Support for assistance.")
+        val expectedMessage = (
+            "The 3D Secure response returned is too large to continue. " +
+                "Please contact Braintree Support for assistance."
+        )
         assert(expectedMessage == exception!!.message)
     }
 }
@@ -227,18 +246,20 @@ class ThreeDSecureLauncherUnitTest {
 internal class ThreeDSecureLauncherRegisteringFragment(
     private val registry: ActivityResultRegistry,
     private val resultKey: String,
-    private val resultCallback: ThreeDSecureLauncherCallback
+    private val resultCallback: ThreeDSecureLauncherCallback,
 ) : Fragment() {
-
     lateinit var threeDSecureLauncher: ThreeDSecureLauncher
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View = View(requireContext())
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    override fun onViewCreated(
+        view: View,
+        savedInstanceState: Bundle?,
+    ) {
         super.onViewCreated(view, savedInstanceState)
         threeDSecureLauncher = ThreeDSecureLauncher(registry, viewLifecycleOwner, resultKey, resultCallback)
     }

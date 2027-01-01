@@ -9,16 +9,16 @@ import kotlin.test.assertEquals
 
 @ExtendWith(RobolectricExtension::class)
 class ThreeDSecureV2ButtonCustomizationUnitTest {
-
     @Test
     fun `sets all cardinalClass properties correctly`() {
-        val sut = ThreeDSecureV2ButtonCustomization(
-            backgroundColor = "#00FF00",
-            cornerRadius = 5,
-            textColor = "#ff0000",
-            textFontSize = 11,
-            textFontName = "Times New Roman"
-        )
+        val sut =
+            ThreeDSecureV2ButtonCustomization(
+                backgroundColor = "#00FF00",
+                cornerRadius = 5,
+                textColor = "#ff0000",
+                textFontSize = 11,
+                textFontName = "Times New Roman",
+            )
 
         val cardinalButtonCustomization = sut.cardinalButtonCustomization
 
@@ -31,21 +31,24 @@ class ThreeDSecureV2ButtonCustomizationUnitTest {
 
     @Test
     fun `creates ThreeDSecureV2ButtonCustomization and parcels it correctly`() {
-        val customization = ThreeDSecureV2ButtonCustomization(
-            backgroundColor = "#FFFFFF",
-            cornerRadius = 5,
-            textColor = "#121212",
-            textFontName = "Helvetica",
-            textFontSize = 15
-        )
+        val customization =
+            ThreeDSecureV2ButtonCustomization(
+                backgroundColor = "#FFFFFF",
+                cornerRadius = 5,
+                textColor = "#121212",
+                textFontName = "Helvetica",
+                textFontSize = 15,
+            )
 
-        val parcel = Parcel.obtain().apply {
-            customization.writeToParcel(this, 0)
-            setDataPosition(0)
-        }
+        val parcel =
+            Parcel.obtain().apply {
+                customization.writeToParcel(this, 0)
+                setDataPosition(0)
+            }
 
-        val actual = parcelableCreator<ThreeDSecureV2ButtonCustomization>()
-                        .createFromParcel(parcel)
+        val actual =
+            parcelableCreator<ThreeDSecureV2ButtonCustomization>()
+                .createFromParcel(parcel)
         assertEquals("#FFFFFF", actual.backgroundColor)
         assertEquals(5, actual.cornerRadius)
         assertEquals("#121212", actual.textColor)

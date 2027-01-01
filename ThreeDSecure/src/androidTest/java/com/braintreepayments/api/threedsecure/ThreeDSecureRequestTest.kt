@@ -12,37 +12,47 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class ThreeDSecureRequestTest {
-
     @Test
     fun parcels_withAllFieldsPopulated() {
-        val original = ThreeDSecureRequest(
-            nonce = "fake-nonce",
-            amount = "10.00",
-            mobilePhoneNumber = "5551234567",
-            email = "test@example.com",
-            shippingMethod = ThreeDSecureShippingMethod.GROUND,
-            billingAddress = ThreeDSecurePostalAddress(
-                givenName = "Joe", surname = "Guy",
-                streetAddress = "555 Smith St.", locality = "Oakland",
-                region = "CA", postalCode = "12345", countryCodeAlpha2 = "US"
-            ),
-            accountType = ThreeDSecureAccountType.CREDIT,
-            additionalInformation = ThreeDSecureAdditionalInformation(
-                shippingMethodIndicator = "01", productCode = "AIR"
-            ),
-            challengeRequested = true,
-            dataOnlyRequested = true,
-            exemptionRequested = true,
-            requestedExemptionType = ThreeDSecureRequestedExemptionType.LOW_VALUE,
-            cardAddChallengeRequested = true,
-            uiType = ThreeDSecureUiType.NATIVE,
-            renderTypes = listOf(
-                ThreeDSecureRenderType.OTP, ThreeDSecureRenderType.SINGLE_SELECT,
-                ThreeDSecureRenderType.MULTI_SELECT, ThreeDSecureRenderType.OOB
-            ),
-            customFields = mapOf("field1" to "value1", "field2" to "value2"),
-            requestorAppUrl = "https://example.com/app"
-        )
+        val original =
+            ThreeDSecureRequest(
+                nonce = "fake-nonce",
+                amount = "10.00",
+                mobilePhoneNumber = "5551234567",
+                email = "test@example.com",
+                shippingMethod = ThreeDSecureShippingMethod.GROUND,
+                billingAddress =
+                    ThreeDSecurePostalAddress(
+                        givenName = "Joe",
+                        surname = "Guy",
+                        streetAddress = "555 Smith St.",
+                        locality = "Oakland",
+                        region = "CA",
+                        postalCode = "12345",
+                        countryCodeAlpha2 = "US",
+                    ),
+                accountType = ThreeDSecureAccountType.CREDIT,
+                additionalInformation =
+                    ThreeDSecureAdditionalInformation(
+                        shippingMethodIndicator = "01",
+                        productCode = "AIR",
+                    ),
+                challengeRequested = true,
+                dataOnlyRequested = true,
+                exemptionRequested = true,
+                requestedExemptionType = ThreeDSecureRequestedExemptionType.LOW_VALUE,
+                cardAddChallengeRequested = true,
+                uiType = ThreeDSecureUiType.NATIVE,
+                renderTypes =
+                    listOf(
+                        ThreeDSecureRenderType.OTP,
+                        ThreeDSecureRenderType.SINGLE_SELECT,
+                        ThreeDSecureRenderType.MULTI_SELECT,
+                        ThreeDSecureRenderType.OOB,
+                    ),
+                customFields = mapOf("field1" to "value1", "field2" to "value2"),
+                requestorAppUrl = "https://example.com/app",
+            )
 
         val parcel = Parcel.obtain()
         original.writeToParcel(parcel, 0)
@@ -70,22 +80,26 @@ class ThreeDSecureRequestTest {
 
     @Test
     fun build_producesCorrectJson() {
-        val request = ThreeDSecureRequest(
-            amount = "10.00",
-            mobilePhoneNumber = "5551234567",
-            email = "test@example.com",
-            shippingMethod = ThreeDSecureShippingMethod.GROUND,
-            billingAddress = ThreeDSecurePostalAddress(
-                givenName = "Joe", surname = "Guy",
-                streetAddress = "555 Smith St.", locality = "Oakland"
-            ),
-            accountType = ThreeDSecureAccountType.CREDIT,
-            challengeRequested = true,
-            exemptionRequested = true,
-            requestedExemptionType = ThreeDSecureRequestedExemptionType.LOW_VALUE,
-            cardAddChallengeRequested = true,
-            customFields = mapOf("field1" to "value1")
-        )
+        val request =
+            ThreeDSecureRequest(
+                amount = "10.00",
+                mobilePhoneNumber = "5551234567",
+                email = "test@example.com",
+                shippingMethod = ThreeDSecureShippingMethod.GROUND,
+                billingAddress =
+                    ThreeDSecurePostalAddress(
+                        givenName = "Joe",
+                        surname = "Guy",
+                        streetAddress = "555 Smith St.",
+                        locality = "Oakland",
+                    ),
+                accountType = ThreeDSecureAccountType.CREDIT,
+                challengeRequested = true,
+                exemptionRequested = true,
+                requestedExemptionType = ThreeDSecureRequestedExemptionType.LOW_VALUE,
+                cardAddChallengeRequested = true,
+                customFields = mapOf("field1" to "value1"),
+            )
 
         val json = JSONObject(request.build("fake-df-ref"))
 

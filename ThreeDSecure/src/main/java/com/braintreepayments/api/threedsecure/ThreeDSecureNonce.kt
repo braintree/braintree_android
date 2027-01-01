@@ -26,21 +26,20 @@ data class ThreeDSecureNonce internal constructor(
     override val cardholderName: String,
     override val string: String,
     override val isDefault: Boolean,
-    val threeDSecureInfo: ThreeDSecureInfo
+    val threeDSecureInfo: ThreeDSecureInfo,
 ) : CardNonce(
-    cardType = cardType,
-    lastTwo = lastTwo,
-    lastFour = lastFour,
-    bin = bin,
-    binData = binData,
-    authenticationInsight = authenticationInsight,
-    expirationMonth = expirationMonth,
-    expirationYear = expirationYear,
-    cardholderName = cardholderName,
-    string = string,
-    isDefault = isDefault
-) {
-
+        cardType = cardType,
+        lastTwo = lastTwo,
+        lastFour = lastFour,
+        bin = bin,
+        binData = binData,
+        authenticationInsight = authenticationInsight,
+        expirationMonth = expirationMonth,
+        expirationYear = expirationYear,
+        cardholderName = cardholderName,
+        string = string,
+        isDefault = isDefault,
+    ) {
     companion object {
         private const val THREE_D_SECURE_INFO_KEY = "threeDSecureInfo"
 
@@ -71,7 +70,7 @@ data class ThreeDSecureNonce internal constructor(
                 cardholderName = cardNonce.cardholderName,
                 string = cardNonce.string,
                 isDefault = cardNonce.isDefault,
-                threeDSecureInfo = threeDSecureInfo
+                threeDSecureInfo = threeDSecureInfo,
             )
         }
     }

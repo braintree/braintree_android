@@ -16,23 +16,24 @@ import kotlinx.parcelize.Parcelize
  * @property cornerRadius Radius (integer value) for the button corners.
  */
 @Parcelize
-data class ThreeDSecureV2ButtonCustomization @JvmOverloads constructor(
-    var textFontName: String? = null,
-    var textColor: String? = null,
-    var textFontSize: Int = 0,
-    var backgroundColor: String? = null,
-    var cornerRadius: Int = 0
-) : Parcelable {
-
-    @get:RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
-    val cardinalButtonCustomization: ButtonCustomization
-        get() {
-            return ButtonCustomization().also {
-                textFontName?.let { textFontName -> it.textFontName = textFontName }
-                textColor?.let { textColor -> it.textColor = textColor }
-                if (textFontSize != 0) it.textFontSize = textFontSize
-                backgroundColor?.let { backgroundColor -> it.backgroundColor = backgroundColor }
-                if (cornerRadius != 0) it.cornerRadius = cornerRadius
+data class ThreeDSecureV2ButtonCustomization
+    @JvmOverloads
+    constructor(
+        var textFontName: String? = null,
+        var textColor: String? = null,
+        var textFontSize: Int = 0,
+        var backgroundColor: String? = null,
+        var cornerRadius: Int = 0,
+    ) : Parcelable {
+        @get:RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
+        val cardinalButtonCustomization: ButtonCustomization
+            get() {
+                return ButtonCustomization().also {
+                    textFontName?.let { textFontName -> it.textFontName = textFontName }
+                    textColor?.let { textColor -> it.textColor = textColor }
+                    if (textFontSize != 0) it.textFontSize = textFontSize
+                    backgroundColor?.let { backgroundColor -> it.backgroundColor = backgroundColor }
+                    if (cornerRadius != 0) it.cornerRadius = cornerRadius
+                }
             }
-        }
-}
+    }

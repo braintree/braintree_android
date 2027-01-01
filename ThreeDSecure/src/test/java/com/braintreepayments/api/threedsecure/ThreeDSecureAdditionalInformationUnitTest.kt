@@ -11,60 +11,62 @@ import kotlin.test.assertTrue
 @SuppressWarnings("LongMethod")
 @ExtendWith(RobolectricExtension::class)
 class ThreeDSecureAdditionalInformationUnitTest {
-
     @Test
     fun `write to parcel`() {
-        val shippingAddress = ThreeDSecurePostalAddress(
-            givenName = "shipping-given-name"
-        )
+        val shippingAddress =
+            ThreeDSecurePostalAddress(
+                givenName = "shipping-given-name",
+            )
 
-        val sut = ThreeDSecureAdditionalInformation(
-            shippingAddress = shippingAddress,
-            shippingMethodIndicator = "shipping-method-indicator",
-            productCode = "product_code",
-            deliveryTimeframe = "delivery_timeframe",
-            deliveryEmail = "delivery_email",
-            reorderIndicator = "reorder_indicator",
-            preorderIndicator = "preorder_indicator",
-            preorderDate = "preorder_date",
-            giftCardAmount = "gift_card_amount",
-            giftCardCurrencyCode = "gift_card_currency_code",
-            giftCardCount = "gift_card_count",
-            accountAgeIndicator = "account_age_indicator",
-            accountCreateDate = "account_create_date",
-            accountChangeIndicator = "account_change_indicator",
-            accountChangeDate = "account_change_date",
-            accountPwdChangeIndicator = "account_pwd_change_indicator",
-            accountPwdChangeDate = "account_pwd_change_date",
-            shippingAddressUsageIndicator = "shipping_address_usage_indicator",
-            shippingAddressUsageDate = "shipping_address_usage_date",
-            transactionCountDay = "transaction_count_day",
-            transactionCountYear = "transaction_count_year",
-            addCardAttempts = "add_card_attempts",
-            accountPurchases = "account_purchases",
-            fraudActivity = "fraud_activity",
-            shippingNameIndicator = "shipping_name_indicator",
-            paymentAccountIndicator = "payment_account_indicator",
-            paymentAccountAge = "payment_account_age",
-            addressMatch = "address_match",
-            accountId = "account_id",
-            ipAddress = "ip_address",
-            orderDescription = "order_description",
-            taxAmount = "tax_amount",
-            userAgent = "user_agent",
-            authenticationIndicator = "authentication_indicator",
-            installment = "installment",
-            purchaseDate = "purchase_date",
-            recurringEnd = "recurring_end",
-            recurringFrequency = "recurring_frequency",
-            sdkMaxTimeout = "06",
-            workPhoneNumber = "5551115555"
-        )
+        val sut =
+            ThreeDSecureAdditionalInformation(
+                shippingAddress = shippingAddress,
+                shippingMethodIndicator = "shipping-method-indicator",
+                productCode = "product_code",
+                deliveryTimeframe = "delivery_timeframe",
+                deliveryEmail = "delivery_email",
+                reorderIndicator = "reorder_indicator",
+                preorderIndicator = "preorder_indicator",
+                preorderDate = "preorder_date",
+                giftCardAmount = "gift_card_amount",
+                giftCardCurrencyCode = "gift_card_currency_code",
+                giftCardCount = "gift_card_count",
+                accountAgeIndicator = "account_age_indicator",
+                accountCreateDate = "account_create_date",
+                accountChangeIndicator = "account_change_indicator",
+                accountChangeDate = "account_change_date",
+                accountPwdChangeIndicator = "account_pwd_change_indicator",
+                accountPwdChangeDate = "account_pwd_change_date",
+                shippingAddressUsageIndicator = "shipping_address_usage_indicator",
+                shippingAddressUsageDate = "shipping_address_usage_date",
+                transactionCountDay = "transaction_count_day",
+                transactionCountYear = "transaction_count_year",
+                addCardAttempts = "add_card_attempts",
+                accountPurchases = "account_purchases",
+                fraudActivity = "fraud_activity",
+                shippingNameIndicator = "shipping_name_indicator",
+                paymentAccountIndicator = "payment_account_indicator",
+                paymentAccountAge = "payment_account_age",
+                addressMatch = "address_match",
+                accountId = "account_id",
+                ipAddress = "ip_address",
+                orderDescription = "order_description",
+                taxAmount = "tax_amount",
+                userAgent = "user_agent",
+                authenticationIndicator = "authentication_indicator",
+                installment = "installment",
+                purchaseDate = "purchase_date",
+                recurringEnd = "recurring_end",
+                recurringFrequency = "recurring_frequency",
+                sdkMaxTimeout = "06",
+                workPhoneNumber = "5551115555",
+            )
 
-        val parcel = Parcel.obtain().apply {
-            sut.writeToParcel(this, 0)
-            setDataPosition(0)
-        }
+        val parcel =
+            Parcel.obtain().apply {
+                sut.writeToParcel(this, 0)
+                setDataPosition(0)
+            }
         val result = parcelableCreator<ThreeDSecureAdditionalInformation>().createFromParcel(parcel)
 
         assertEquals("shipping-given-name", result.shippingAddress?.givenName)
@@ -111,61 +113,63 @@ class ThreeDSecureAdditionalInformationUnitTest {
 
     @Test
     fun `to JSON`() {
-        val shippingAddress = ThreeDSecurePostalAddress(
-            givenName = "shipping-given-name",
-            surname = "shipping-surname",
-            phoneNumber = "shipping-phone",
-            streetAddress = "shipping-line1",
-            extendedAddress = "shipping-line2",
-            line3 = "shipping-line3",
-            locality = "shipping-city",
-            region = "shipping-state",
-            postalCode = "shipping-postal-code",
-            countryCodeAlpha2 = "shipping-country-code"
-        )
+        val shippingAddress =
+            ThreeDSecurePostalAddress(
+                givenName = "shipping-given-name",
+                surname = "shipping-surname",
+                phoneNumber = "shipping-phone",
+                streetAddress = "shipping-line1",
+                extendedAddress = "shipping-line2",
+                line3 = "shipping-line3",
+                locality = "shipping-city",
+                region = "shipping-state",
+                postalCode = "shipping-postal-code",
+                countryCodeAlpha2 = "shipping-country-code",
+            )
 
-        val sut = ThreeDSecureAdditionalInformation(
-            shippingAddress = shippingAddress,
-            shippingMethodIndicator = "shipping-method-indicator",
-            productCode = "product_code",
-            deliveryTimeframe = "delivery_timeframe",
-            deliveryEmail = "delivery_email",
-            reorderIndicator = "reorder_indicator",
-            preorderIndicator = "preorder_indicator",
-            preorderDate = "preorder_date",
-            giftCardAmount = "gift_card_amount",
-            giftCardCurrencyCode = "gift_card_currency_code",
-            giftCardCount = "gift_card_count",
-            accountAgeIndicator = "account_age_indicator",
-            accountCreateDate = "account_create_date",
-            accountChangeIndicator = "account_change_indicator",
-            accountChangeDate = "account_change_date",
-            accountPwdChangeIndicator = "account_pwd_change_indicator",
-            accountPwdChangeDate = "account_pwd_change_date",
-            shippingAddressUsageIndicator = "shipping_address_usage_indicator",
-            shippingAddressUsageDate = "shipping_address_usage_date",
-            transactionCountDay = "transaction_count_day",
-            transactionCountYear = "transaction_count_year",
-            addCardAttempts = "add_card_attempts",
-            accountPurchases = "account_purchases",
-            fraudActivity = "fraud_activity",
-            shippingNameIndicator = "shipping_name_indicator",
-            paymentAccountIndicator = "payment_account_indicator",
-            paymentAccountAge = "payment_account_age",
-            addressMatch = "address_match",
-            accountId = "account_id",
-            ipAddress = "ip_address",
-            orderDescription = "order_description",
-            taxAmount = "tax_amount",
-            userAgent = "user_agent",
-            authenticationIndicator = "authentication_indicator",
-            installment = "installment",
-            purchaseDate = "purchase_date",
-            recurringEnd = "recurring_end",
-            recurringFrequency = "recurring_frequency",
-            sdkMaxTimeout = "06",
-            workPhoneNumber = "5551115555"
-        )
+        val sut =
+            ThreeDSecureAdditionalInformation(
+                shippingAddress = shippingAddress,
+                shippingMethodIndicator = "shipping-method-indicator",
+                productCode = "product_code",
+                deliveryTimeframe = "delivery_timeframe",
+                deliveryEmail = "delivery_email",
+                reorderIndicator = "reorder_indicator",
+                preorderIndicator = "preorder_indicator",
+                preorderDate = "preorder_date",
+                giftCardAmount = "gift_card_amount",
+                giftCardCurrencyCode = "gift_card_currency_code",
+                giftCardCount = "gift_card_count",
+                accountAgeIndicator = "account_age_indicator",
+                accountCreateDate = "account_create_date",
+                accountChangeIndicator = "account_change_indicator",
+                accountChangeDate = "account_change_date",
+                accountPwdChangeIndicator = "account_pwd_change_indicator",
+                accountPwdChangeDate = "account_pwd_change_date",
+                shippingAddressUsageIndicator = "shipping_address_usage_indicator",
+                shippingAddressUsageDate = "shipping_address_usage_date",
+                transactionCountDay = "transaction_count_day",
+                transactionCountYear = "transaction_count_year",
+                addCardAttempts = "add_card_attempts",
+                accountPurchases = "account_purchases",
+                fraudActivity = "fraud_activity",
+                shippingNameIndicator = "shipping_name_indicator",
+                paymentAccountIndicator = "payment_account_indicator",
+                paymentAccountAge = "payment_account_age",
+                addressMatch = "address_match",
+                accountId = "account_id",
+                ipAddress = "ip_address",
+                orderDescription = "order_description",
+                taxAmount = "tax_amount",
+                userAgent = "user_agent",
+                authenticationIndicator = "authentication_indicator",
+                installment = "installment",
+                purchaseDate = "purchase_date",
+                recurringEnd = "recurring_end",
+                recurringFrequency = "recurring_frequency",
+                sdkMaxTimeout = "06",
+                workPhoneNumber = "5551115555",
+            )
         val jsonParams = sut.toJson()
 
         assertEquals("shipping-given-name", jsonParams.getString("shipping_given_name"))

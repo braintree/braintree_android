@@ -25,40 +25,46 @@ internal class CardinalClient {
     suspend fun initialize(
         context: Context,
         configuration: Configuration,
-        request: ThreeDSecureRequest
-    ): String? = suspendCancellableCoroutine { continuation ->
-        configureCardinal(context, configuration, request)
+        request: ThreeDSecureRequest,
+    ): String? =
+        suspendCancellableCoroutine { continuation ->
+            configureCardinal(context, configuration, request)
 
-        try {
-            val cardinalInitService = object : CardinalInitService {
-                override fun onSetupCompleted(sessionId: String) {
-                    consumerSessionId = sessionId
-                    continuation.resume(consumerSessionId)
-                }
+            try {
+                val cardinalInitService =
+                    object : CardinalInitService {
+                        override fun onSetupCompleted(sessionId: String) {
+                            consumerSessionId = sessionId
+                            continuation.resume(consumerSessionId)
+                        }
 
-                override fun onValidated(validateResponse: ValidateResponse?, serverJWT: String?) {
-                    if (consumerSessionId == null) {
-                        continuation.resumeWithException(
-                            BraintreeException("consumer session id not available")
-                        )
-                    } else {
-                        continuation.resume(consumerSessionId)
+                        override fun onValidated(
+                            validateResponse: ValidateResponse?,
+                            serverJWT: String?,
+                        ) {
+                            if (consumerSessionId == null) {
+                                continuation.resumeWithException(
+                                    BraintreeException("consumer session id not available"),
+                                )
+                            } else {
+                                continuation.resume(consumerSessionId)
+                            }
+                        }
                     }
-                }
-            }
 
-            Cardinal.getInstance()
-                .init(configuration.cardinalAuthenticationJwt, cardinalInitService)
-        } catch (e: RuntimeException) {
-            throw BraintreeException("Cardinal SDK init Error.", e)
+                Cardinal
+                    .getInstance()
+                    .init(configuration.cardinalAuthenticationJwt, cardinalInitService)
+            } catch (e: RuntimeException) {
+                throw BraintreeException("Cardinal SDK init Error.", e)
+            }
         }
-    }
 
     @Throws(BraintreeException::class)
     @Suppress("TooGenericExceptionCaught")
     fun continueLookup(
         threeDSecureParams: ThreeDSecureParams,
-        challengeObserver: CardinalChallengeObserver?
+        challengeObserver: CardinalChallengeObserver?,
     ) {
         if (challengeObserver == null) throw BraintreeException("challengeObserver is null")
 
@@ -77,7 +83,7 @@ internal class CardinalClient {
     private fun configureCardinal(
         context: Context,
         configuration: Configuration,
-        request: ThreeDSecureRequest
+        request: ThreeDSecureRequest,
     ) {
         val cardinalEnvironment =
             if ("production".equals(configuration.environment, ignoreCase = true)) {
@@ -86,17 +92,19 @@ internal class CardinalClient {
                 CardinalEnvironment.STAGING
             }
 
-        val cardinalConfigurationParameters = CardinalConfigurationParameters().apply {
-            environment = cardinalEnvironment
-            requestTimeout = REQUEST_TIMEOUT
-            isEnableDFSync = true
-        }
+        val cardinalConfigurationParameters =
+            CardinalConfigurationParameters().apply {
+                environment = cardinalEnvironment
+                requestTimeout = REQUEST_TIMEOUT
+                isEnableDFSync = true
+            }
 
-        cardinalConfigurationParameters.uiType = when (request.uiType) {
-            ThreeDSecureUiType.NATIVE -> CardinalUiType.NATIVE
-            ThreeDSecureUiType.HTML -> CardinalUiType.HTML
-            ThreeDSecureUiType.BOTH -> CardinalUiType.BOTH
-        }
+        cardinalConfigurationParameters.uiType =
+            when (request.uiType) {
+                ThreeDSecureUiType.NATIVE -> CardinalUiType.NATIVE
+                ThreeDSecureUiType.HTML -> CardinalUiType.HTML
+                ThreeDSecureUiType.BOTH -> CardinalUiType.BOTH
+            }
 
         request.renderTypes?.let { nonNullRenderType ->
             val renderTypes = JSONArray()
@@ -124,17 +132,14 @@ internal class CardinalClient {
         Cardinal.getInstance().cleanup()
     }
 
-    private fun getCardinalRenderType(
-        threeDSecureRenderType: ThreeDSecureRenderType
-    ): CardinalRenderType {
-        return when (threeDSecureRenderType) {
+    private fun getCardinalRenderType(threeDSecureRenderType: ThreeDSecureRenderType): CardinalRenderType =
+        when (threeDSecureRenderType) {
             ThreeDSecureRenderType.OTP -> CardinalRenderType.OTP
             ThreeDSecureRenderType.SINGLE_SELECT -> CardinalRenderType.SINGLE_SELECT
             ThreeDSecureRenderType.MULTI_SELECT -> CardinalRenderType.MULTI_SELECT
             ThreeDSecureRenderType.OOB -> CardinalRenderType.OOB
             ThreeDSecureRenderType.RENDER_HTML -> CardinalRenderType.HTML
         }
-    }
 
     companion object {
         private const val REQUEST_TIMEOUT = 8000

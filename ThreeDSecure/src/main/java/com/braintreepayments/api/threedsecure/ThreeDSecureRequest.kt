@@ -54,80 +54,80 @@ import org.json.JSONObject
  * OOB authentication has occurred.
  */
 @Parcelize
-data class ThreeDSecureRequest @JvmOverloads constructor(
-    var nonce: String? = null,
-    var amount: String? = null,
-    var mobilePhoneNumber: String? = null,
-    var email: String? = null,
-    var shippingMethod: ThreeDSecureShippingMethod? = null,
-    var billingAddress: ThreeDSecurePostalAddress? = null,
-    var accountType: ThreeDSecureAccountType? = null,
-    var additionalInformation: ThreeDSecureAdditionalInformation? = null,
-    var challengeRequested: Boolean = false,
-    var dataOnlyRequested: Boolean = false,
-    var exemptionRequested: Boolean = false,
-    var requestedExemptionType: ThreeDSecureRequestedExemptionType? = null,
-    var cardAddChallengeRequested: Boolean? = null,
-    var v2UiCustomization: ThreeDSecureV2UiCustomization? = null,
-    var uiType: ThreeDSecureUiType = ThreeDSecureUiType.BOTH,
-    var renderTypes: List<ThreeDSecureRenderType>? = null,
-    var customFields: Map<String, String>? = null,
-    var requestorAppUrl: String? = null
-) : Parcelable {
-
-    /**
-     * @return String representation of [ThreeDSecureRequest] for API use.
-     */
-    @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
-    fun build(dfReferenceId: String?): String {
-        val additionalInfo: JSONObject = additionalInformation?.toJson() ?: JSONObject()
-        val base = JSONObject()
-        try {
-            base.put("amount", amount)
-            base.put("additional_info", additionalInfo)
-            accountType?.let { base.put("account_type", it.stringValue) }
-            cardAddChallengeRequested?.let { base.put("card_add", it) }
-            customFields?.let {
-                if (it.isNotEmpty()) {
-                    base.put("custom_fields", JSONObject(it))
+data class ThreeDSecureRequest
+    @JvmOverloads
+    constructor(
+        var nonce: String? = null,
+        var amount: String? = null,
+        var mobilePhoneNumber: String? = null,
+        var email: String? = null,
+        var shippingMethod: ThreeDSecureShippingMethod? = null,
+        var billingAddress: ThreeDSecurePostalAddress? = null,
+        var accountType: ThreeDSecureAccountType? = null,
+        var additionalInformation: ThreeDSecureAdditionalInformation? = null,
+        var challengeRequested: Boolean = false,
+        var dataOnlyRequested: Boolean = false,
+        var exemptionRequested: Boolean = false,
+        var requestedExemptionType: ThreeDSecureRequestedExemptionType? = null,
+        var cardAddChallengeRequested: Boolean? = null,
+        var v2UiCustomization: ThreeDSecureV2UiCustomization? = null,
+        var uiType: ThreeDSecureUiType = ThreeDSecureUiType.BOTH,
+        var renderTypes: List<ThreeDSecureRenderType>? = null,
+        var customFields: Map<String, String>? = null,
+        var requestorAppUrl: String? = null,
+    ) : Parcelable {
+        /**
+         * @return String representation of [ThreeDSecureRequest] for API use.
+         */
+        @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
+        fun build(dfReferenceId: String?): String {
+            val additionalInfo: JSONObject = additionalInformation?.toJson() ?: JSONObject()
+            val base = JSONObject()
+            try {
+                base.put("amount", amount)
+                base.put("additional_info", additionalInfo)
+                accountType?.let { base.put("account_type", it.stringValue) }
+                cardAddChallengeRequested?.let { base.put("card_add", it) }
+                customFields?.let {
+                    if (it.isNotEmpty()) {
+                        base.put("custom_fields", JSONObject(it))
+                    }
                 }
+                additionalInfo.putOpt("mobile_phone_number", mobilePhoneNumber)
+                additionalInfo.putOpt("shipping_method", getShippingMethodAsString())
+                additionalInfo.putOpt("email", email)
+                billingAddress?.let {
+                    additionalInfo.putOpt("billing_given_name", it.givenName)
+                    additionalInfo.putOpt("billing_surname", it.surname)
+                    additionalInfo.putOpt("billing_line1", it.streetAddress)
+                    additionalInfo.putOpt("billing_line2", it.extendedAddress)
+                    additionalInfo.putOpt("billing_line3", it.line3)
+                    additionalInfo.putOpt("billing_city", it.locality)
+                    additionalInfo.putOpt("billing_state", it.region)
+                    additionalInfo.putOpt("billing_postal_code", it.postalCode)
+                    additionalInfo.putOpt("billing_country_code", it.countryCodeAlpha2)
+                    additionalInfo.putOpt("billing_phone_number", it.phoneNumber)
+                }
+                base.putOpt("df_reference_id", dfReferenceId)
+                base.put("challenge_requested", challengeRequested)
+                base.put("data_only_requested", dataOnlyRequested)
+                base.put("exemption_requested", exemptionRequested)
+                requestedExemptionType?.let {
+                    base.put("requested_exemption_type", it.stringValue)
+                }
+            } catch (ignored: JSONException) {
             }
-            additionalInfo.putOpt("mobile_phone_number", mobilePhoneNumber)
-            additionalInfo.putOpt("shipping_method", getShippingMethodAsString())
-            additionalInfo.putOpt("email", email)
-            billingAddress?.let {
-                additionalInfo.putOpt("billing_given_name", it.givenName)
-                additionalInfo.putOpt("billing_surname", it.surname)
-                additionalInfo.putOpt("billing_line1", it.streetAddress)
-                additionalInfo.putOpt("billing_line2", it.extendedAddress)
-                additionalInfo.putOpt("billing_line3", it.line3)
-                additionalInfo.putOpt("billing_city", it.locality)
-                additionalInfo.putOpt("billing_state", it.region)
-                additionalInfo.putOpt("billing_postal_code", it.postalCode)
-                additionalInfo.putOpt("billing_country_code", it.countryCodeAlpha2)
-                additionalInfo.putOpt("billing_phone_number", it.phoneNumber)
-            }
-            base.putOpt("df_reference_id", dfReferenceId)
-            base.put("challenge_requested", challengeRequested)
-            base.put("data_only_requested", dataOnlyRequested)
-            base.put("exemption_requested", exemptionRequested)
-            requestedExemptionType?.let {
-                base.put("requested_exemption_type", it.stringValue)
-            }
-        } catch (ignored: JSONException) {
+            return base.toString()
         }
-        return base.toString()
-    }
 
-    private fun getShippingMethodAsString(): String? {
-        return when (shippingMethod) {
-            ThreeDSecureShippingMethod.SAME_DAY -> "01"
-            ThreeDSecureShippingMethod.EXPEDITED -> "02"
-            ThreeDSecureShippingMethod.PRIORITY -> "03"
-            ThreeDSecureShippingMethod.GROUND -> "04"
-            ThreeDSecureShippingMethod.ELECTRONIC_DELIVERY -> "05"
-            ThreeDSecureShippingMethod.SHIP_TO_STORE -> "06"
-            else -> null
-        }
+        private fun getShippingMethodAsString(): String? =
+            when (shippingMethod) {
+                ThreeDSecureShippingMethod.SAME_DAY -> "01"
+                ThreeDSecureShippingMethod.EXPEDITED -> "02"
+                ThreeDSecureShippingMethod.PRIORITY -> "03"
+                ThreeDSecureShippingMethod.GROUND -> "04"
+                ThreeDSecureShippingMethod.ELECTRONIC_DELIVERY -> "05"
+                ThreeDSecureShippingMethod.SHIP_TO_STORE -> "06"
+                else -> null
+            }
     }
-}

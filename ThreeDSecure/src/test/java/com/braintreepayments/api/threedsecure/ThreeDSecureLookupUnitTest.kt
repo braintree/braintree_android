@@ -17,7 +17,6 @@ import kotlin.test.assertTrue
 
 @ExtendWith(RobolectricExtension::class)
 class ThreeDSecureLookupUnitTest {
-
     private lateinit var lookupWithoutVersion: ThreeDSecureLookup
     private lateinit var lookupWithVersion1: ThreeDSecureLookup
     private lateinit var lookupWithVersion2: ThreeDSecureLookup
@@ -26,20 +25,24 @@ class ThreeDSecureLookupUnitTest {
     @BeforeEach
     @Throws(JSONException::class)
     fun setUp() {
-        val lookupWithoutVersionJSON = JSONObject(Fixtures.THREE_D_SECURE_LOOKUP_RESPONSE)
-                                        .getJSONObject("lookup")
+        val lookupWithoutVersionJSON =
+            JSONObject(Fixtures.THREE_D_SECURE_LOOKUP_RESPONSE)
+                .getJSONObject("lookup")
         lookupWithoutVersion = fromJson(lookupWithoutVersionJSON.toString())
 
-        val lookupVersionOneJSON = JSONObject(Fixtures.THREE_D_SECURE_V1_LOOKUP_RESPONSE)
-                                    .getJSONObject("lookup")
+        val lookupVersionOneJSON =
+            JSONObject(Fixtures.THREE_D_SECURE_V1_LOOKUP_RESPONSE)
+                .getJSONObject("lookup")
         lookupWithVersion1 = fromJson(lookupVersionOneJSON.toString())
 
-        val lookupVersionTwoJSON = JSONObject(Fixtures.THREE_D_SECURE_V2_LOOKUP_RESPONSE)
-                                    .getJSONObject("lookup")
+        val lookupVersionTwoJSON =
+            JSONObject(Fixtures.THREE_D_SECURE_V2_LOOKUP_RESPONSE)
+                .getJSONObject("lookup")
         lookupWithVersion2 = fromJson(lookupVersionTwoJSON.toString())
 
-        val lookupWithoutAcsURLJSON = JSONObject(Fixtures.THREE_D_SECURE_LOOKUP_RESPONSE_NO_ACS_URL)
-                                        .getJSONObject("lookup")
+        val lookupWithoutAcsURLJSON =
+            JSONObject(Fixtures.THREE_D_SECURE_LOOKUP_RESPONSE_NO_ACS_URL)
+                .getJSONObject("lookup")
         lookupWithoutAcsURL = fromJson(lookupWithoutAcsURLJSON.toString())
     }
 
@@ -86,8 +89,9 @@ class ThreeDSecureLookupUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `creates ThreeDSecureLookup from JSON with pareq being null and parses it correctly`() {
-        val lookupV2NullPareq = JSONObject(Fixtures.THREE_D_SECURE_V2_LOOKUP_RESPONSE_NULL_PAREQ)
-                                .getJSONObject("lookup")
+        val lookupV2NullPareq =
+            JSONObject(Fixtures.THREE_D_SECURE_V2_LOOKUP_RESPONSE_NULL_PAREQ)
+                .getJSONObject("lookup")
         val sut = fromJson(lookupV2NullPareq.toString())
         assertEquals("", sut.pareq)
     }
@@ -95,18 +99,20 @@ class ThreeDSecureLookupUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `creates ThreeDSecureLookup from JSON with pareq missing and parses it correctly`() {
-        val lookupV2MissingPareq = JSONObject(Fixtures.THREE_D_SECURE_V2_LOOKUP_RESPONSE_MISSING_PAREQ)
-                                    .getJSONObject("lookup")
+        val lookupV2MissingPareq =
+            JSONObject(Fixtures.THREE_D_SECURE_V2_LOOKUP_RESPONSE_MISSING_PAREQ)
+                .getJSONObject("lookup")
         val sut = fromJson(lookupV2MissingPareq.toString())
         assertEquals("", sut.pareq)
     }
 
     @Test
     fun `parcels and unparcels ThreeDSecureLookup object correctly`() {
-        val parcel = Parcel.obtain().apply {
-            lookupWithVersion1.writeToParcel(this, 0)
-            setDataPosition(0)
-        }
+        val parcel =
+            Parcel.obtain().apply {
+                lookupWithVersion1.writeToParcel(this, 0)
+                setDataPosition(0)
+            }
 
         val parceled = parcelableCreator<ThreeDSecureLookup>().createFromParcel(parcel)
 

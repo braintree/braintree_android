@@ -70,9 +70,8 @@ data class ThreeDSecureInfo internal constructor(
     val authenticationTransactionStatus: String? = null,
     val authenticationTransactionStatusReason: String? = null,
     val lookupTransactionStatus: String? = null,
-    val lookupTransactionStatusReason: String? = null
+    val lookupTransactionStatusReason: String? = null,
 ) : Parcelable {
-
     companion object {
         private const val CAVV_KEY = "cavv"
         private const val DS_TRANSACTION_ID_KEY = "dsTransactionId"
@@ -110,24 +109,29 @@ data class ThreeDSecureInfo internal constructor(
                 liabilityShiftPossible = jsonObject.optBoolean(LIABILITY_SHIFT_POSSIBLE_KEY),
                 status = jsonObject.optString(STATUS_KEY),
                 threeDSecureVersion = jsonObject.optString(THREE_D_SECURE_VERSION_KEY),
-                wasVerified = jsonObject.has(LIABILITY_SHIFTED_KEY) && jsonObject.has(
-                    LIABILITY_SHIFT_POSSIBLE_KEY
-                ),
+                wasVerified =
+                    jsonObject.has(LIABILITY_SHIFTED_KEY) &&
+                        jsonObject.has(
+                            LIABILITY_SHIFT_POSSIBLE_KEY,
+                        ),
                 xid = jsonObject.optString(XID_KEY),
                 acsTransactionId = jsonObject.optString(ACS_TRANSACTION_ID_KEY),
-                threeDSecureAuthenticationId = jsonObject.optString(
-                    THREE_D_SECURE_AUTHENTICATION_ID_KEY
-                ),
-                threeDSecureServerTransactionId = jsonObject.optString(
-                    THREE_D_SECURE_SERVER_TRANSACTION_ID_KEY
-                ),
+                threeDSecureAuthenticationId =
+                    jsonObject.optString(
+                        THREE_D_SECURE_AUTHENTICATION_ID_KEY,
+                    ),
+                threeDSecureServerTransactionId =
+                    jsonObject.optString(
+                        THREE_D_SECURE_SERVER_TRANSACTION_ID_KEY,
+                    ),
                 paresStatus = jsonObject.optString(PARES_STATUS_KEY),
                 authenticationTransactionStatus = authenticationJson?.optString(TRANS_STATUS_KEY),
-                authenticationTransactionStatusReason = authenticationJson?.optString(
-                    TRANS_STATUS_REASON_KEY
-                ),
+                authenticationTransactionStatusReason =
+                    authenticationJson?.optString(
+                        TRANS_STATUS_REASON_KEY,
+                    ),
                 lookupTransactionStatus = lookupJson?.optString(TRANS_STATUS_KEY),
-                lookupTransactionStatusReason = lookupJson?.optString(TRANS_STATUS_REASON_KEY)
+                lookupTransactionStatusReason = lookupJson?.optString(TRANS_STATUS_REASON_KEY),
             )
         }
     }

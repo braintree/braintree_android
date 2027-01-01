@@ -14,73 +14,80 @@ import kotlin.test.assertTrue
 
 @ExtendWith(RobolectricExtension::class)
 class ThreeDSecureRequestUnitTest {
-
     @Suppress("LongMethod")
     @Test
     fun `creates ThreeDSecureAdditionalInformation and parcels it correctly`() {
-
-        val additionalInformation = ThreeDSecureAdditionalInformation(
-            accountId = "account-id"
-        )
-        val billingAddress = ThreeDSecurePostalAddress(
-            givenName = "Joe",
-            surname = "Guy",
-            phoneNumber = "12345678",
-            streetAddress = "555 Smith St.",
-            extendedAddress = "#5",
-            line3 = "Suite C",
-            locality = "Oakland",
-            region = "CA",
-            countryCodeAlpha2 = "US",
-            postalCode = "54321"
-        )
-        val labelCustomization = ThreeDSecureV2LabelCustomization(
-            headingTextColor = "#FFA5FF"
-        )
-        val textBoxCustomization = ThreeDSecureV2TextBoxCustomization(
-            borderColor = "#000000"
-        )
-        val buttonCustomization = ThreeDSecureV2ButtonCustomization(
-            textColor = "#FFFFFF",
-        )
-        val toolbarCustomization = ThreeDSecureV2ToolbarCustomization(
-            textColor = "F0F0F0",
-            buttonText = "TEST"
-        )
-        val v2UiCustomization = ThreeDSecureV2UiCustomization(
-            labelCustomization = labelCustomization,
-            textBoxCustomization = textBoxCustomization,
-            buttonCustomization = buttonCustomization,
-            buttonType = ThreeDSecureV2ButtonType.BUTTON_TYPE_VERIFY,
-            toolbarCustomization = toolbarCustomization
-        )
+        val additionalInformation =
+            ThreeDSecureAdditionalInformation(
+                accountId = "account-id",
+            )
+        val billingAddress =
+            ThreeDSecurePostalAddress(
+                givenName = "Joe",
+                surname = "Guy",
+                phoneNumber = "12345678",
+                streetAddress = "555 Smith St.",
+                extendedAddress = "#5",
+                line3 = "Suite C",
+                locality = "Oakland",
+                region = "CA",
+                countryCodeAlpha2 = "US",
+                postalCode = "54321",
+            )
+        val labelCustomization =
+            ThreeDSecureV2LabelCustomization(
+                headingTextColor = "#FFA5FF",
+            )
+        val textBoxCustomization =
+            ThreeDSecureV2TextBoxCustomization(
+                borderColor = "#000000",
+            )
+        val buttonCustomization =
+            ThreeDSecureV2ButtonCustomization(
+                textColor = "#FFFFFF",
+            )
+        val toolbarCustomization =
+            ThreeDSecureV2ToolbarCustomization(
+                textColor = "F0F0F0",
+                buttonText = "TEST",
+            )
+        val v2UiCustomization =
+            ThreeDSecureV2UiCustomization(
+                labelCustomization = labelCustomization,
+                textBoxCustomization = textBoxCustomization,
+                buttonCustomization = buttonCustomization,
+                buttonType = ThreeDSecureV2ButtonType.BUTTON_TYPE_VERIFY,
+                toolbarCustomization = toolbarCustomization,
+            )
         val customFields = HashMap<String, String>()
         customFields["custom_key1"] = "custom_value1"
         customFields["custom_key2"] = "custom_value2"
         customFields["custom_key3"] = "custom_value3"
 
-        val expectedRequest = ThreeDSecureRequest(
-            nonce = "a-nonce",
-            amount = "1.00",
-            mobilePhoneNumber = "5151234321",
-            email = "tester@example.com",
-            shippingMethod = ThreeDSecureShippingMethod.PRIORITY,
-            billingAddress = billingAddress,
-            additionalInformation = additionalInformation,
-            challengeRequested = true,
-            dataOnlyRequested = true,
-            exemptionRequested = true,
-            requestedExemptionType = ThreeDSecureRequestedExemptionType.LOW_VALUE,
-            cardAddChallengeRequested = true,
-            v2UiCustomization = v2UiCustomization,
-            accountType = ThreeDSecureAccountType.CREDIT,
-            customFields = customFields
-        )
+        val expectedRequest =
+            ThreeDSecureRequest(
+                nonce = "a-nonce",
+                amount = "1.00",
+                mobilePhoneNumber = "5151234321",
+                email = "tester@example.com",
+                shippingMethod = ThreeDSecureShippingMethod.PRIORITY,
+                billingAddress = billingAddress,
+                additionalInformation = additionalInformation,
+                challengeRequested = true,
+                dataOnlyRequested = true,
+                exemptionRequested = true,
+                requestedExemptionType = ThreeDSecureRequestedExemptionType.LOW_VALUE,
+                cardAddChallengeRequested = true,
+                v2UiCustomization = v2UiCustomization,
+                accountType = ThreeDSecureAccountType.CREDIT,
+                customFields = customFields,
+            )
 
-        val parcel = Parcel.obtain().apply {
-            expectedRequest.writeToParcel(this, 0)
-            setDataPosition(0)
-        }
+        val parcel =
+            Parcel.obtain().apply {
+                expectedRequest.writeToParcel(this, 0)
+                setDataPosition(0)
+            }
 
         val actualRequest = parcelableCreator<ThreeDSecureRequest>().createFromParcel(parcel)
 
@@ -106,16 +113,26 @@ class ThreeDSecureRequestUnitTest {
         assertEquals(expectedRequest.exemptionRequested, actualRequest.exemptionRequested)
         assertEquals(expectedRequest.requestedExemptionType, actualRequest.requestedExemptionType)
         assertEquals(expectedRequest.cardAddChallengeRequested, actualRequest.cardAddChallengeRequested)
-        assertEquals(expectedRequest.v2UiCustomization?.labelCustomization?.headingTextColor,
-                    actualRequest.v2UiCustomization?.labelCustomization?.headingTextColor)
-        assertEquals(expectedRequest.v2UiCustomization?.textBoxCustomization?.borderColor,
-                    actualRequest.v2UiCustomization?.textBoxCustomization?.borderColor)
-        assertEquals(expectedRequest.v2UiCustomization?.buttonCustomization?.backgroundColor,
-                    actualRequest.v2UiCustomization?.buttonCustomization?.backgroundColor)
-        assertEquals(expectedRequest.v2UiCustomization?.toolbarCustomization?.textColor,
-                    actualRequest.v2UiCustomization?.toolbarCustomization?.textColor)
-        assertEquals(expectedRequest.v2UiCustomization?.toolbarCustomization?.buttonText,
-                    actualRequest.v2UiCustomization?.toolbarCustomization?.buttonText)
+        assertEquals(
+            expectedRequest.v2UiCustomization?.labelCustomization?.headingTextColor,
+            actualRequest.v2UiCustomization?.labelCustomization?.headingTextColor,
+        )
+        assertEquals(
+            expectedRequest.v2UiCustomization?.textBoxCustomization?.borderColor,
+            actualRequest.v2UiCustomization?.textBoxCustomization?.borderColor,
+        )
+        assertEquals(
+            expectedRequest.v2UiCustomization?.buttonCustomization?.backgroundColor,
+            actualRequest.v2UiCustomization?.buttonCustomization?.backgroundColor,
+        )
+        assertEquals(
+            expectedRequest.v2UiCustomization?.toolbarCustomization?.textColor,
+            actualRequest.v2UiCustomization?.toolbarCustomization?.textColor,
+        )
+        assertEquals(
+            expectedRequest.v2UiCustomization?.toolbarCustomization?.buttonText,
+            actualRequest.v2UiCustomization?.toolbarCustomization?.buttonText,
+        )
         assertEquals(3, actualRequest.customFields?.size)
         assertEquals("custom_value1", actualRequest.customFields?.get("custom_key1"))
         assertEquals("custom_value2", actualRequest.customFields?.get("custom_key2"))
@@ -124,13 +141,15 @@ class ThreeDSecureRequestUnitTest {
 
     @Test
     fun `write to parcel allows cardAddChallengeRequested to be null`() {
-        val expectedRequest = ThreeDSecureRequest(
-            cardAddChallengeRequested = null
-        )
-        val parcel = Parcel.obtain().apply {
-            expectedRequest.writeToParcel(this, 0)
-            setDataPosition(0)
-        }
+        val expectedRequest =
+            ThreeDSecureRequest(
+                cardAddChallengeRequested = null,
+            )
+        val parcel =
+            Parcel.obtain().apply {
+                expectedRequest.writeToParcel(this, 0)
+                setDataPosition(0)
+            }
 
         val actualRequest = parcelableCreator<ThreeDSecureRequest>().createFromParcel(parcel)
         assertNull(actualRequest.cardAddChallengeRequested)
@@ -139,40 +158,43 @@ class ThreeDSecureRequestUnitTest {
     @Suppress("LongMethod")
     @Test
     fun `toJson builds JSONObject correctly from ThreeDSecureRequest`() {
-        val additionalInformation = ThreeDSecureAdditionalInformation(
-            accountId = "account-id"
-        )
-        val billingAddress = ThreeDSecurePostalAddress(
-            givenName = "billing-given-name",
-            surname = "billing-surname",
-            phoneNumber = "billing-phone-number",
-            streetAddress = "billing-line1",
-            extendedAddress = "billing-line2",
-            line3 = "billing-line3",
-            locality = "billing-city",
-            region = "billing-state",
-            countryCodeAlpha2 = "billing-country-code",
-            postalCode = "billing-postal-code"
-        )
+        val additionalInformation =
+            ThreeDSecureAdditionalInformation(
+                accountId = "account-id",
+            )
+        val billingAddress =
+            ThreeDSecurePostalAddress(
+                givenName = "billing-given-name",
+                surname = "billing-surname",
+                phoneNumber = "billing-phone-number",
+                streetAddress = "billing-line1",
+                extendedAddress = "billing-line2",
+                line3 = "billing-line3",
+                locality = "billing-city",
+                region = "billing-state",
+                countryCodeAlpha2 = "billing-country-code",
+                postalCode = "billing-postal-code",
+            )
 
         val customFields = HashMap<String, String>()
         customFields["custom_key1"] = "custom_value1"
         customFields["custom_key2"] = "123"
 
-        val request = ThreeDSecureRequest(
-            amount = "amount",
-            mobilePhoneNumber = "mobile-phone-number",
-            email = "email",
-            shippingMethod = ThreeDSecureShippingMethod.SAME_DAY,
-            billingAddress = billingAddress,
-            additionalInformation = additionalInformation,
-            challengeRequested = true,
-            dataOnlyRequested = true,
-            exemptionRequested = true,
-            cardAddChallengeRequested = true,
-            accountType = ThreeDSecureAccountType.CREDIT,
-            customFields = customFields
-        )
+        val request =
+            ThreeDSecureRequest(
+                amount = "amount",
+                mobilePhoneNumber = "mobile-phone-number",
+                email = "email",
+                shippingMethod = ThreeDSecureShippingMethod.SAME_DAY,
+                billingAddress = billingAddress,
+                additionalInformation = additionalInformation,
+                challengeRequested = true,
+                dataOnlyRequested = true,
+                exemptionRequested = true,
+                cardAddChallengeRequested = true,
+                accountType = ThreeDSecureAccountType.CREDIT,
+                customFields = customFields,
+            )
 
         val json = JSONObject(request.build("df-reference-id"))
         val additionalInfoJson = json.getJSONObject("additional_info")
@@ -232,9 +254,10 @@ class ThreeDSecureRequestUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `builds JSON and returns 01 when shippingMethod is same day`() {
-        val request = ThreeDSecureRequest(
-            shippingMethod = ThreeDSecureShippingMethod.SAME_DAY
-        )
+        val request =
+            ThreeDSecureRequest(
+                shippingMethod = ThreeDSecureShippingMethod.SAME_DAY,
+            )
 
         val json = JSONObject(request.build("df-reference-id"))
         assertEquals("01", json.getJSONObject("additional_info").getString("shipping_method"))
@@ -243,9 +266,10 @@ class ThreeDSecureRequestUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `builds JSON and returns 02 when shippingMethod is expedited`() {
-        val request = ThreeDSecureRequest(
-            shippingMethod = ThreeDSecureShippingMethod.EXPEDITED
-        )
+        val request =
+            ThreeDSecureRequest(
+                shippingMethod = ThreeDSecureShippingMethod.EXPEDITED,
+            )
 
         val json = JSONObject(request.build("df-reference-id"))
         assertEquals("02", json.getJSONObject("additional_info").getString("shipping_method"))
@@ -254,9 +278,10 @@ class ThreeDSecureRequestUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `builds JSON and returns 03 when shippingMethod is priority`() {
-        val request = ThreeDSecureRequest(
-            shippingMethod = ThreeDSecureShippingMethod.PRIORITY
-        )
+        val request =
+            ThreeDSecureRequest(
+                shippingMethod = ThreeDSecureShippingMethod.PRIORITY,
+            )
 
         val json = JSONObject(request.build("df-reference-id"))
         assertEquals("03", json.getJSONObject("additional_info").getString("shipping_method"))
@@ -265,9 +290,10 @@ class ThreeDSecureRequestUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `builds JSON and returns 04 when shippingMethod is ground`() {
-        val request = ThreeDSecureRequest(
-            shippingMethod = ThreeDSecureShippingMethod.GROUND
-        )
+        val request =
+            ThreeDSecureRequest(
+                shippingMethod = ThreeDSecureShippingMethod.GROUND,
+            )
 
         val json = JSONObject(request.build("df-reference-id"))
         assertEquals("04", json.getJSONObject("additional_info").getString("shipping_method"))
@@ -276,9 +302,10 @@ class ThreeDSecureRequestUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `builds JSON and returns 05 when shippingMethod is electronic delivery`() {
-        val request = ThreeDSecureRequest(
-            shippingMethod = ThreeDSecureShippingMethod.ELECTRONIC_DELIVERY
-        )
+        val request =
+            ThreeDSecureRequest(
+                shippingMethod = ThreeDSecureShippingMethod.ELECTRONIC_DELIVERY,
+            )
 
         val json = JSONObject(request.build("df-reference-id"))
         assertEquals("05", json.getJSONObject("additional_info").getString("shipping_method"))
@@ -287,9 +314,10 @@ class ThreeDSecureRequestUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `builds JSON and returns 06 when shippingMethod is ship to store`() {
-        val request = ThreeDSecureRequest(
-            shippingMethod = ThreeDSecureShippingMethod.SHIP_TO_STORE
-        )
+        val request =
+            ThreeDSecureRequest(
+                shippingMethod = ThreeDSecureShippingMethod.SHIP_TO_STORE,
+            )
 
         val json = JSONObject(request.build("df-reference-id"))
         assertEquals("06", json.getJSONObject("additional_info").getString("shipping_method"))
@@ -316,9 +344,10 @@ class ThreeDSecureRequestUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `builds JSON and sets cardAddChallengeRequested correctly as false`() {
-        val request = ThreeDSecureRequest(
-            cardAddChallengeRequested = false
-        )
+        val request =
+            ThreeDSecureRequest(
+                cardAddChallengeRequested = false,
+            )
 
         val json = JSONObject(request.build("df-reference-id"))
         assertFalse(json.getBoolean("card_add"))

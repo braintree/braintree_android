@@ -6,5 +6,5 @@ enum class ThreeDSecureShippingMethod {
     PRIORITY,
     GROUND,
     ELECTRONIC_DELIVERY,
-    SHIP_TO_STORE
+    SHIP_TO_STORE,
 }

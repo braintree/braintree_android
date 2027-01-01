@@ -17,9 +17,8 @@ data class ThreeDSecureLookup internal constructor(
     val termUrl: String,
     val pareq: String,
     val threeDSecureVersion: String,
-    val transactionId: String
+    val transactionId: String,
 ) : Parcelable {
-
     companion object {
         private const val ACS_URL_KEY = "acsUrl"
         private const val MD_KEY = "md"
@@ -47,7 +46,7 @@ data class ThreeDSecureLookup internal constructor(
                 termUrl = json.getString(TERM_URL_KEY),
                 pareq = if (pareq == "null") "" else pareq,
                 threeDSecureVersion = json.getString(THREE_D_SECURE_VERSION_KEY),
-                transactionId = json.getString(TRANSACTION_ID_KEY)
+                transactionId = json.getString(TRANSACTION_ID_KEY),
             )
         }
     }
@@ -56,7 +55,5 @@ data class ThreeDSecureLookup internal constructor(
      * @return true if 3D Secure user authentication is required, false otherwise.
      * This typically indicates that the ACS URL is present and a challenge flow is needed.
      */
-    fun requiresUserAuthentication(): Boolean {
-        return acsUrl != null
-    }
+    fun requiresUserAuthentication(): Boolean = acsUrl != null
 }

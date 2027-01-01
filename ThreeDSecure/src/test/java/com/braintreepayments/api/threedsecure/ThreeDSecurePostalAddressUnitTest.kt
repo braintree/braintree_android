@@ -12,20 +12,20 @@ import kotlin.test.assertTrue
 
 @ExtendWith(RobolectricExtension::class)
 class ThreeDSecurePostalAddressUnitTest {
-
     @Test
     fun `ThreeDSecurePostalAddress constructs correctly`() {
-        val postalAddress = ThreeDSecurePostalAddress(
-            streetAddress = "123 Fake St.",
-            extendedAddress = "Apt. 3",
-            locality = "Oakland",
-            region = "CA",
-            postalCode = "94602",
-            countryCodeAlpha2 = "US",
-            givenName = "John",
-            surname = "Fakerson",
-            phoneNumber = "5151231234"
-        )
+        val postalAddress =
+            ThreeDSecurePostalAddress(
+                streetAddress = "123 Fake St.",
+                extendedAddress = "Apt. 3",
+                locality = "Oakland",
+                region = "CA",
+                postalCode = "94602",
+                countryCodeAlpha2 = "US",
+                givenName = "John",
+                surname = "Fakerson",
+                phoneNumber = "5151231234",
+            )
 
         assertEquals("123 Fake St.", postalAddress.streetAddress)
         assertEquals("Apt. 3", postalAddress.extendedAddress)
@@ -40,22 +40,24 @@ class ThreeDSecurePostalAddressUnitTest {
 
     @Test
     fun `ThreeDSecurePostalAddress constructs and parcels correctly`() {
-        val postalAddress = ThreeDSecurePostalAddress(
-            streetAddress = "123 Fake St.",
-            extendedAddress = "Apt. 3",
-            locality = "Oakland",
-            region = "CA",
-            postalCode = "94602",
-            countryCodeAlpha2 = "US",
-            givenName = "John",
-            surname = "Fakerson",
-            phoneNumber = "5151231234"
-        )
+        val postalAddress =
+            ThreeDSecurePostalAddress(
+                streetAddress = "123 Fake St.",
+                extendedAddress = "Apt. 3",
+                locality = "Oakland",
+                region = "CA",
+                postalCode = "94602",
+                countryCodeAlpha2 = "US",
+                givenName = "John",
+                surname = "Fakerson",
+                phoneNumber = "5151231234",
+            )
 
-        val parcel = Parcel.obtain().apply {
-            postalAddress.writeToParcel(this, 0)
-            setDataPosition(0)
-        }
+        val parcel =
+            Parcel.obtain().apply {
+                postalAddress.writeToParcel(this, 0)
+                setDataPosition(0)
+            }
 
         val parceled = parcelableCreator<ThreeDSecurePostalAddress>().createFromParcel(parcel)
 
@@ -74,18 +76,19 @@ class ThreeDSecurePostalAddressUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `toJson builds from ThreeDSecurePostalAddress with all parameters set correctly`() {
-        val postalAddress = ThreeDSecurePostalAddress(
-            streetAddress = "123 Fake St.",
-            extendedAddress = "Apt. 3",
-            line3 = "Suite C",
-            locality = "Oakland",
-            region = "CA",
-            postalCode = "94602",
-            countryCodeAlpha2 = "US",
-            givenName = "John",
-            surname = "Fakerson",
-            phoneNumber = "5151231234"
-        )
+        val postalAddress =
+            ThreeDSecurePostalAddress(
+                streetAddress = "123 Fake St.",
+                extendedAddress = "Apt. 3",
+                line3 = "Suite C",
+                locality = "Oakland",
+                region = "CA",
+                postalCode = "94602",
+                countryCodeAlpha2 = "US",
+                givenName = "John",
+                surname = "Fakerson",
+                phoneNumber = "5151231234",
+            )
 
         val jsonParams = postalAddress.toJson()
         val jsonBillingAddress = jsonParams.getJSONObject("billingAddress")
@@ -105,16 +108,17 @@ class ThreeDSecurePostalAddressUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `toJson builds from ThreeDSecurePostalAddress with partial parameters`() {
-        val postalAddress = ThreeDSecurePostalAddress(
-            streetAddress = "123 Fake St.",
-            extendedAddress = "Apt. 3",
-            line3 = "Suite C",
-            locality = "Oakland",
-            region = "CA",
-            postalCode = "94602",
-            givenName = "John",
-            surname = "Fakerson",
-        )
+        val postalAddress =
+            ThreeDSecurePostalAddress(
+                streetAddress = "123 Fake St.",
+                extendedAddress = "Apt. 3",
+                line3 = "Suite C",
+                locality = "Oakland",
+                region = "CA",
+                postalCode = "94602",
+                givenName = "John",
+                surname = "Fakerson",
+            )
 
         val jsonParams = postalAddress.toJson()
         val jsonBillingAddress = jsonParams.getJSONObject("billingAddress")

@@ -30,7 +30,6 @@ import kotlin.test.assertTrue
 
 @ExtendWith(RobolectricExtension::class)
 class ThreeDSecureActivityUnitTest {
-
     private val originalFactory = ThreeDSecureActivity.challengeObserverFactory
 
     @BeforeEach
@@ -110,7 +109,7 @@ class ThreeDSecureActivityUnitTest {
         val intentForResult = slot.captured
         assertEquals(
             "Unable to launch 3DS authentication.",
-            intentForResult.getStringExtra(ThreeDSecureActivity.EXTRA_ERROR_MESSAGE)
+            intentForResult.getStringExtra(ThreeDSecureActivity.EXTRA_ERROR_MESSAGE),
         )
     }
 
@@ -140,7 +139,7 @@ class ThreeDSecureActivityUnitTest {
         assertEquals("jwt", intentForResult.getStringExtra(ThreeDSecureActivity.EXTRA_JWT))
         assertEquals(
             threeDSecureParams,
-            intentForResult.getParcelableExtra(ThreeDSecureActivity.EXTRA_THREE_D_SECURE_RESULT)
+            intentForResult.getParcelableExtra(ThreeDSecureActivity.EXTRA_THREE_D_SECURE_RESULT),
         )
         assertNotNull(activityResult)
         assertEquals("SUCCESS", activityResult.actionCode.string)

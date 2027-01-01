@@ -198,9 +198,8 @@ data class ThreeDSecureAdditionalInformation(
     var recurringEnd: String? = null,
     var recurringFrequency: String? = null,
     var sdkMaxTimeout: String? = null,
-    var workPhoneNumber: String? = null
+    var workPhoneNumber: String? = null,
 ) : Parcelable {
-
     /**
      * @return JSONObject representation of [ThreeDSecureAdditionalInformation].
      */
@@ -240,7 +239,7 @@ data class ThreeDSecureAdditionalInformation(
             additionalInformation.putOpt("account_pwd_change_date", accountPwdChangeDate)
             additionalInformation.putOpt(
                 "shipping_address_usage_indicator",
-                shippingAddressUsageIndicator
+                shippingAddressUsageIndicator,
             )
             additionalInformation.putOpt("shipping_address_usage_date", shippingAddressUsageDate)
             additionalInformation.putOpt("transaction_count_day", transactionCountDay)

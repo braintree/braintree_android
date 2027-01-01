@@ -7,7 +7,6 @@ import io.mockk.coEvery
 import io.mockk.mockk
 
 internal class MockkCardinalClientBuilder {
-
     private var error: Exception? = null
     private var initializeRuntimeError: BraintreeException? = null
     private var successReferenceId: String? = null
@@ -37,7 +36,7 @@ internal class MockkCardinalClientBuilder {
                 cardinalClient.initialize(
                     any<Context>(),
                     any<Configuration>(),
-                    any<ThreeDSecureRequest>()
+                    any<ThreeDSecureRequest>(),
                 )
             } throws initializeRuntimeError!!
         } else {
@@ -45,7 +44,7 @@ internal class MockkCardinalClientBuilder {
                 cardinalClient.initialize(
                     any<Context>(),
                     any<Configuration>(),
-                    any<ThreeDSecureRequest>()
+                    any<ThreeDSecureRequest>(),
                 )
             } returns successReferenceId
         }

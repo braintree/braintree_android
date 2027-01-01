@@ -16,25 +16,26 @@ import kotlinx.parcelize.Parcelize
  * @property cornerRadius Radius (integer value) for the text box corners.
  */
 @Parcelize
-data class ThreeDSecureV2TextBoxCustomization @JvmOverloads constructor(
-    var textFontName: String? = null,
-    var textColor: String? = null,
-    var textFontSize: Int = 0,
-    var borderWidth: Int = 0,
-    var borderColor: String? = null,
-    var cornerRadius: Int = 0
-) : Parcelable {
-
-    @get:RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
-    val cardinalTextBoxCustomization: TextBoxCustomization
-        get() {
-            return TextBoxCustomization().also {
-                textFontName?.let { textFontName -> it.textFontName = textFontName }
-                textColor?.let { textColor -> it.textColor = textColor }
-                if (textFontSize != 0) it.textFontSize = textFontSize
-                if (borderWidth != 0) it.borderWidth = borderWidth
-                borderColor?.let { borderColor -> it.borderColor = borderColor }
-                if (cornerRadius != 0) it.cornerRadius = cornerRadius
+data class ThreeDSecureV2TextBoxCustomization
+    @JvmOverloads
+    constructor(
+        var textFontName: String? = null,
+        var textColor: String? = null,
+        var textFontSize: Int = 0,
+        var borderWidth: Int = 0,
+        var borderColor: String? = null,
+        var cornerRadius: Int = 0,
+    ) : Parcelable {
+        @get:RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
+        val cardinalTextBoxCustomization: TextBoxCustomization
+            get() {
+                return TextBoxCustomization().also {
+                    textFontName?.let { textFontName -> it.textFontName = textFontName }
+                    textColor?.let { textColor -> it.textColor = textColor }
+                    if (textFontSize != 0) it.textFontSize = textFontSize
+                    if (borderWidth != 0) it.borderWidth = borderWidth
+                    borderColor?.let { borderColor -> it.borderColor = borderColor }
+                    if (cornerRadius != 0) it.cornerRadius = cornerRadius
+                }
             }
-        }
-}
+    }

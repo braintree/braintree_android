@@ -13,18 +13,22 @@ internal class ThreeDSecureAPI(
 ) {
     suspend fun performLookup(
         request: ThreeDSecureRequest,
-        cardinalConsumerSessionId: String?
+        cardinalConsumerSessionId: String?,
     ): ThreeDSecureParams {
-        val responseBody = braintreeClient.sendPOST(
-            url = versionedPath(
-                "${ApiClient.PAYMENT_METHOD_ENDPOINT}/${request.nonce}/three_d_secure/lookup"),
-            data = request.build(cardinalConsumerSessionId))
+        val responseBody =
+            braintreeClient.sendPOST(
+                url =
+                    versionedPath(
+                        "${ApiClient.PAYMENT_METHOD_ENDPOINT}/${request.nonce}/three_d_secure/lookup",
+                    ),
+                data = request.build(cardinalConsumerSessionId),
+            )
         return fromJson(responseBody)
     }
 
     suspend fun authenticateCardinalJWT(
         threeDSecureParams: ThreeDSecureParams?,
-        cardinalJWT: String?
+        cardinalJWT: String?,
     ): ThreeDSecureParams {
         if (threeDSecureParams == null || cardinalJWT == null) {
             throw BraintreeException("threeDSecureParams or jwt is null")
@@ -40,13 +44,15 @@ internal class ThreeDSecureAPI(
         } catch (ignored: JSONException) {
         }
 
-        val url = versionedPath(
-            "${ApiClient.PAYMENT_METHOD_ENDPOINT}/$lookupNonce/three_d_secure/authenticate_from_jwt"
-        )
-        val responseBody = braintreeClient.sendPOST(
-            url = url,
-            data = body.toString()
-        )
+        val url =
+            versionedPath(
+                "${ApiClient.PAYMENT_METHOD_ENDPOINT}/$lookupNonce/three_d_secure/authenticate_from_jwt",
+            )
+        val responseBody =
+            braintreeClient.sendPOST(
+                url = url,
+                data = body.toString(),
+            )
         val result: ThreeDSecureParams = fromJson(responseBody)
         if (result.hasError()) {
             result.threeDSecureNonce = lookupCardNonce

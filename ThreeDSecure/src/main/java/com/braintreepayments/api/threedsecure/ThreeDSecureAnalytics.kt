@@ -1,11 +1,11 @@
 package com.braintreepayments.api.threedsecure
 
 internal object ThreeDSecureAnalytics {
-
     // Conversion Events
     const val VERIFY_STARTED = "3ds:verify:started"
     const val VERIFY_SUCCEEDED = "3ds:verify:succeeded"
     const val VERIFY_FAILED = "3ds:verify:failed"
+
     // cardinal sdk returns a cancellation result
     const val VERIFY_CANCELED = "3ds:verify:canceled"
 

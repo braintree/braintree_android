@@ -9,17 +9,17 @@ import kotlin.test.assertEquals
 
 @ExtendWith(RobolectricExtension::class)
 class ThreeDSecureV2ToolbarCustomizationUnitTest {
-
     @Test
     fun `sets all cardinal class properties`() {
-        val sut = ThreeDSecureV2ToolbarCustomization(
-            backgroundColor = "#0000ff",
-            headerText = "Header Text",
-            buttonText = "Button",
-            textColor = "#FF0000",
-            textFontSize = 12,
-            textFontName = "Helvetica"
-        )
+        val sut =
+            ThreeDSecureV2ToolbarCustomization(
+                backgroundColor = "#0000ff",
+                headerText = "Header Text",
+                buttonText = "Button",
+                textColor = "#FF0000",
+                textFontSize = 12,
+                textFontName = "Helvetica",
+            )
 
         val cardinalToolbarCustomization = sut.cardinalToolbarCustomization
         assertEquals("#0000ff", cardinalToolbarCustomization.backgroundColor)
@@ -32,19 +32,21 @@ class ThreeDSecureV2ToolbarCustomizationUnitTest {
 
     @Test
     fun `write to parcel`() {
-        val sut = ThreeDSecureV2ToolbarCustomization(
-            backgroundColor = "#FFFFFF",
-            buttonText = "Button",
-            headerText = "Header",
-            textColor = "#121212",
-            textFontName = "Helvetica",
-            textFontSize = 15
-        )
+        val sut =
+            ThreeDSecureV2ToolbarCustomization(
+                backgroundColor = "#FFFFFF",
+                buttonText = "Button",
+                headerText = "Header",
+                textColor = "#121212",
+                textFontName = "Helvetica",
+                textFontSize = 15,
+            )
 
-        val parcel = Parcel.obtain().apply {
-            sut.writeToParcel(this, 0)
-            setDataPosition(0)
-        }
+        val parcel =
+            Parcel.obtain().apply {
+                sut.writeToParcel(this, 0)
+                setDataPosition(0)
+            }
         val parceled = parcelableCreator<ThreeDSecureV2ToolbarCustomization>().createFromParcel(parcel)
 
         assertEquals("#FFFFFF", parceled.backgroundColor)

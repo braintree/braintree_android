@@ -14,5 +14,5 @@ data class ThreeDSecurePaymentAuthResult internal constructor(
     internal val jwt: String? = null,
     internal val validateResponse: ValidateResponse? = null,
     internal val threeDSecureParams: ThreeDSecureParams? = null,
-    internal val error: Exception? = null
+    internal val error: Exception? = null,
 )

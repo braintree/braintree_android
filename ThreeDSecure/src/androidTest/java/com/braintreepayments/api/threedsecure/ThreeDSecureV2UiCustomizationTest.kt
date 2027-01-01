@@ -11,50 +11,49 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class ThreeDSecureV2UiCustomizationTest {
-
     @Test
     fun parcels_withAllNestedCustomizations() {
-        val original = ThreeDSecureV2UiCustomization(
-            buttonCustomization = ThreeDSecureV2ButtonCustomization(
-                textFontName = "Roboto",
-                textColor = "#000000",
-                textFontSize = 16,
-                backgroundColor = "#D3D3D3",
-                cornerRadius = 8
-            ),
-            buttonType = ThreeDSecureV2ButtonType.BUTTON_TYPE_VERIFY,
-            labelCustomization = ThreeDSecureV2LabelCustomization(
-                textFontName = "Roboto",
-                textColor = "#333333",
-                textFontSize = 14,
-                headingTextColor = "#0082CB",
-                headingTextFontName = "Roboto-Bold",
-                headingTextFontSize = 18
-            ),
-            textBoxCustomization = ThreeDSecureV2TextBoxCustomization(
-                textFontName = "Roboto",
-                textColor = "#111111",
-                textFontSize = 14,
-                borderWidth = 2,
-                borderColor = "#0082CB",
-                cornerRadius = 4
-            ),
-            toolbarCustomization = ThreeDSecureV2ToolbarCustomization(
-                textFontName = "Roboto",
-                textColor = "#222222",
-                textFontSize = 18,
-                backgroundColor = "#FF5A5F",
-                headerText = "Braintree 3DS Checkout",
-                buttonText = "Close"
+        val original =
+            ThreeDSecureV2UiCustomization(
+                buttonCustomization =
+                    ThreeDSecureV2ButtonCustomization(
+                        textFontName = "Roboto",
+                        textColor = "#000000",
+                        textFontSize = 16,
+                        backgroundColor = "#D3D3D3",
+                        cornerRadius = 8,
+                    ),
+                buttonType = ThreeDSecureV2ButtonType.BUTTON_TYPE_VERIFY,
+                labelCustomization =
+                    ThreeDSecureV2LabelCustomization(
+                        textFontName = "Roboto",
+                        textColor = "#333333",
+                        textFontSize = 14,
+                        headingTextColor = "#0082CB",
+                        headingTextFontName = "Roboto-Bold",
+                        headingTextFontSize = 18,
+                    ),
+                textBoxCustomization =
+                    ThreeDSecureV2TextBoxCustomization(
+                        textFontName = "Roboto",
+                        textColor = "#111111",
+                        textFontSize = 14,
+                        borderWidth = 2,
+                        borderColor = "#0082CB",
+                        cornerRadius = 4,
+                    ),
+                toolbarCustomization =
+                    ThreeDSecureV2ToolbarCustomization(
+                        textFontName = "Roboto",
+                        textColor = "#222222",
+                        textFontSize = 18,
+                        backgroundColor = "#FF5A5F",
+                        headerText = "Braintree 3DS Checkout",
+                        buttonText = "Close",
+                    ),
             )
-        )
 
-        val parcel = Parcel.obtain()
-        original.writeToParcel(parcel, 0)
-        parcel.setDataPosition(0)
-
-        val restored = parcelableCreator<ThreeDSecureV2UiCustomization>().createFromParcel(parcel)
-        parcel.recycle()
+        val restored = original.parcelRoundTrip()
 
         assertEquals("#D3D3D3", restored.buttonCustomization?.backgroundColor)
         assertEquals("#000000", restored.buttonCustomization?.textColor)
@@ -80,12 +79,7 @@ class ThreeDSecureV2UiCustomizationTest {
     fun parcels_withDefaultValues() {
         val original = ThreeDSecureV2UiCustomization()
 
-        val parcel = Parcel.obtain()
-        original.writeToParcel(parcel, 0)
-        parcel.setDataPosition(0)
-
-        val restored = parcelableCreator<ThreeDSecureV2UiCustomization>().createFromParcel(parcel)
-        parcel.recycle()
+        val restored = original.parcelRoundTrip()
 
         assertNull(restored.buttonCustomization)
         assertNull(restored.buttonType)
@@ -96,32 +90,37 @@ class ThreeDSecureV2UiCustomizationTest {
 
     @Test
     fun cardinalUiCustomization_bridgesAllProperties() {
-        val uiCustomization = ThreeDSecureV2UiCustomization(
-            buttonCustomization = ThreeDSecureV2ButtonCustomization(
-                textFontName = "Arial",
-                textColor = "#FF0000",
-                textFontSize = 20,
-                backgroundColor = "#00FF00",
-                cornerRadius = 12
-            ),
-            buttonType = ThreeDSecureV2ButtonType.BUTTON_TYPE_VERIFY,
-            labelCustomization = ThreeDSecureV2LabelCustomization(
-                headingTextColor = "#0082CB",
-                headingTextFontName = "Arial-Bold",
-                headingTextFontSize = 22,
-                textFontSize = 14
-            ),
-            textBoxCustomization = ThreeDSecureV2TextBoxCustomization(
-                borderColor = "#0082CB",
-                borderWidth = 3,
-                cornerRadius = 6
-            ),
-            toolbarCustomization = ThreeDSecureV2ToolbarCustomization(
-                headerText = "Checkout",
-                buttonText = "Done",
-                backgroundColor = "#FFFFFF"
+        val uiCustomization =
+            ThreeDSecureV2UiCustomization(
+                buttonCustomization =
+                    ThreeDSecureV2ButtonCustomization(
+                        textFontName = "Arial",
+                        textColor = "#FF0000",
+                        textFontSize = 20,
+                        backgroundColor = "#00FF00",
+                        cornerRadius = 12,
+                    ),
+                buttonType = ThreeDSecureV2ButtonType.BUTTON_TYPE_VERIFY,
+                labelCustomization =
+                    ThreeDSecureV2LabelCustomization(
+                        headingTextColor = "#0082CB",
+                        headingTextFontName = "Arial-Bold",
+                        headingTextFontSize = 22,
+                        textFontSize = 14,
+                    ),
+                textBoxCustomization =
+                    ThreeDSecureV2TextBoxCustomization(
+                        borderColor = "#0082CB",
+                        borderWidth = 3,
+                        cornerRadius = 6,
+                    ),
+                toolbarCustomization =
+                    ThreeDSecureV2ToolbarCustomization(
+                        headerText = "Checkout",
+                        buttonText = "Done",
+                        backgroundColor = "#FFFFFF",
+                    ),
             )
-        )
 
         val cardinal = uiCustomization.cardinalUiCustomization
         assertNotNull(cardinal)
@@ -151,10 +150,20 @@ class ThreeDSecureV2UiCustomizationTest {
         val empty = ThreeDSecureV2UiCustomization()
         assertNotNull(empty.cardinalUiCustomization)
 
-        val buttonNoType = ThreeDSecureV2UiCustomization(
-            buttonCustomization = ThreeDSecureV2ButtonCustomization(backgroundColor = "#D3D3D3"),
-            buttonType = null
-        )
+        val buttonNoType =
+            ThreeDSecureV2UiCustomization(
+                buttonCustomization = ThreeDSecureV2ButtonCustomization(backgroundColor = "#D3D3D3"),
+                buttonType = null,
+            )
         assertNotNull(buttonNoType.cardinalUiCustomization)
+    }
+
+    private fun ThreeDSecureV2UiCustomization.parcelRoundTrip(): ThreeDSecureV2UiCustomization {
+        val parcel = Parcel.obtain()
+        writeToParcel(parcel, 0)
+        parcel.setDataPosition(0)
+        val restored = parcelableCreator<ThreeDSecureV2UiCustomization>().createFromParcel(parcel)
+        parcel.recycle()
+        return restored
     }
 }

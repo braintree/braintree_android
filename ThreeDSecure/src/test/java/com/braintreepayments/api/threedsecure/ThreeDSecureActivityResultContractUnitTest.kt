@@ -21,7 +21,6 @@ import kotlin.test.assertSame
 
 @ExtendWith(RobolectricExtension::class)
 class ThreeDSecureActivityResultContractUnitTest {
-
     private var context: Context? = null
     private var threeDSecureParams: ThreeDSecureParams? = null
 

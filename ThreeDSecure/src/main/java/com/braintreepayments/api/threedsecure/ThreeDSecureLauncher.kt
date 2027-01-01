@@ -16,19 +16,19 @@ class ThreeDSecureLauncher internal constructor(
     registry: ActivityResultRegistry,
     lifecycleOwner: LifecycleOwner,
     resultKey: String = THREE_D_SECURE_RESULT,
-    private val callback: ThreeDSecureLauncherCallback
+    private val callback: ThreeDSecureLauncherCallback,
 ) {
-
     @get:RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
-    var activityLauncher: ActivityResultLauncher<ThreeDSecureParams?> = registry.register(
-        resultKey,
-        lifecycleOwner,
-        ThreeDSecureActivityResultContract()
-    ) { paymentAuthResult: ThreeDSecurePaymentAuthResult? ->
-        if (paymentAuthResult != null) {
-            callback.onThreeDSecurePaymentAuthResult(paymentAuthResult)
+    var activityLauncher: ActivityResultLauncher<ThreeDSecureParams?> =
+        registry.register(
+            resultKey,
+            lifecycleOwner,
+            ThreeDSecureActivityResultContract(),
+        ) { paymentAuthResult: ThreeDSecurePaymentAuthResult? ->
+            if (paymentAuthResult != null) {
+                callback.onThreeDSecurePaymentAuthResult(paymentAuthResult)
+            }
         }
-    }
 
     /**
      * Used to launch the 3DS authentication flow to tokenize a 3DS card. This class must
@@ -41,11 +41,11 @@ class ThreeDSecureLauncher internal constructor(
      */
     constructor(
         fragment: Fragment,
-        callback: ThreeDSecureLauncherCallback
+        callback: ThreeDSecureLauncherCallback,
     ) : this(
         registry = fragment.requireActivity().activityResultRegistry,
         lifecycleOwner = fragment.viewLifecycleOwner,
-        callback = callback
+        callback = callback,
     )
 
     /**
@@ -58,7 +58,7 @@ class ThreeDSecureLauncher internal constructor(
      */
     constructor(
         activity: ComponentActivity,
-        callback: ThreeDSecureLauncherCallback
+        callback: ThreeDSecureLauncherCallback,
     ) : this(activity.activityResultRegistry, activity, callback = callback)
 
     /**
@@ -75,12 +75,12 @@ class ThreeDSecureLauncher internal constructor(
     constructor(
         fragment: Fragment,
         resultKey: String,
-        callback: ThreeDSecureLauncherCallback
+        callback: ThreeDSecureLauncherCallback,
     ) : this(
         registry = fragment.requireActivity().activityResultRegistry,
         lifecycleOwner = fragment.viewLifecycleOwner,
         resultKey = resultKey,
-        callback = callback
+        callback = callback,
     )
 
     /**
@@ -96,7 +96,7 @@ class ThreeDSecureLauncher internal constructor(
     constructor(
         activity: ComponentActivity,
         resultKey: String,
-        callback: ThreeDSecureLauncherCallback
+        callback: ThreeDSecureLauncherCallback,
     ) : this(activity.activityResultRegistry, activity, resultKey = resultKey, callback = callback)
 
     /**
@@ -116,14 +116,15 @@ class ThreeDSecureLauncher internal constructor(
             if (runtimeException.cause is TransactionTooLargeException) {
                 val threeDSecureResponseTooLargeError =
                     BraintreeException(
-                        message = "The 3D Secure response returned is too large to continue. " +
-                            "Please contact Braintree Support for assistance.",
-                        cause = runtimeException
+                        message =
+                            "The 3D Secure response returned is too large to continue. " +
+                                "Please contact Braintree Support for assistance.",
+                        cause = runtimeException,
                     )
                 callback.onThreeDSecurePaymentAuthResult(
                     ThreeDSecurePaymentAuthResult(
-                        error = threeDSecureResponseTooLargeError
-                    )
+                        error = threeDSecureResponseTooLargeError,
+                    ),
                 )
             } else {
                 throw runtimeException

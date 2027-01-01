@@ -15,12 +15,9 @@ import org.json.JSONObject
 data class ThreeDSecureParams(
     var threeDSecureNonce: ThreeDSecureNonce?,
     val errorMessage: String?,
-    val lookup: ThreeDSecureLookup?
+    val lookup: ThreeDSecureLookup?,
 ) : Parcelable {
-
-    fun hasError(): Boolean {
-        return errorMessage?.isNotEmpty() == true
-    }
+    fun hasError(): Boolean = errorMessage?.isNotEmpty() == true
 
     companion object {
         private const val ERRORS_KEY = "errors"
@@ -40,25 +37,28 @@ data class ThreeDSecureParams(
         fun fromJson(jsonString: String): ThreeDSecureParams {
             val json = JSONObject(jsonString)
 
-            val cardNonce = json.optJSONObject(PAYMENT_METHOD_KEY)?.let {
-                ThreeDSecureNonce.fromJSON(it)
-            }
-
-            val errorMessage = when {
-                json.has(ERRORS_KEY) -> {
-                    // 3DS v2
-                    Json.optString(json.getJSONArray(ERRORS_KEY).getJSONObject(0), MESSAGE_KEY, null)
+            val cardNonce =
+                json.optJSONObject(PAYMENT_METHOD_KEY)?.let {
+                    ThreeDSecureNonce.fromJSON(it)
                 }
-                json.has(ERROR_KEY) -> {
-                    // 3DS v1
-                    Json.optString(json.getJSONObject(ERROR_KEY), MESSAGE_KEY, null)
-                }
-                else -> null
-            }
 
-            val lookup = json.optJSONObject(LOOKUP_KEY)?.let {
-                ThreeDSecureLookup.fromJson(it.toString())
-            }
+            val errorMessage =
+                when {
+                    json.has(ERRORS_KEY) -> {
+                        // 3DS v2
+                        Json.optString(json.getJSONArray(ERRORS_KEY).getJSONObject(0), MESSAGE_KEY, null)
+                    }
+                    json.has(ERROR_KEY) -> {
+                        // 3DS v1
+                        Json.optString(json.getJSONObject(ERROR_KEY), MESSAGE_KEY, null)
+                    }
+                    else -> null
+                }
+
+            val lookup =
+                json.optJSONObject(LOOKUP_KEY)?.let {
+                    ThreeDSecureLookup.fromJson(it.toString())
+                }
 
             return ThreeDSecureParams(cardNonce, errorMessage, lookup)
         }

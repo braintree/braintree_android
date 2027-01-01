@@ -16,7 +16,6 @@ import kotlin.test.assertTrue
 
 @ExtendWith(RobolectricExtension::class)
 class ThreeDSecureNonceUnitTest {
-
     @Test
     fun `fromJSON parses ThreeDSecureNonce`() {
         val sut = ThreeDSecureNonce.fromJSON(JSONObject(Fixtures.PAYMENT_METHODS_RESPONSE_VISA_CREDIT_CARD))
@@ -119,10 +118,11 @@ class ThreeDSecureNonceUnitTest {
     fun `parcels correctly`() {
         val sut = ThreeDSecureNonce.fromJSON(JSONObject(Fixtures.PAYMENT_METHODS_RESPONSE_VISA_CREDIT_CARD))
 
-        val parcel = Parcel.obtain().apply {
-            sut.writeToParcel(this, 0)
-            setDataPosition(0)
-        }
+        val parcel =
+            Parcel.obtain().apply {
+                sut.writeToParcel(this, 0)
+                setDataPosition(0)
+            }
         val parceled = parcelableCreator<ThreeDSecureNonce>().createFromParcel(parcel)
 
         assertEquals("Visa", parceled.cardType)
@@ -134,8 +134,10 @@ class ThreeDSecureNonceUnitTest {
         assertEquals("Joe Smith", parceled.cardholderName)
         assertFalse(parceled.isDefault)
         assertEquals(sut.binData, parceled.binData)
-        assertEquals(sut.authenticationInsight?.regulationEnvironment,
-            parceled.authenticationInsight?.regulationEnvironment)
+        assertEquals(
+            sut.authenticationInsight?.regulationEnvironment,
+            parceled.authenticationInsight?.regulationEnvironment,
+        )
         assertEquals(sut.threeDSecureInfo.liabilityShifted, parceled.threeDSecureInfo.liabilityShifted)
         assertEquals(sut.threeDSecureInfo.liabilityShiftPossible, parceled.threeDSecureInfo.liabilityShiftPossible)
     }

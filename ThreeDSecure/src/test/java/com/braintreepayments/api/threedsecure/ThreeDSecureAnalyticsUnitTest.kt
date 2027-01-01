@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 
 class ThreeDSecureAnalyticsUnitTest {
-
     @Test
     fun `analytics event constants match expected event names`() {
         assertEquals("3ds:verify:started", ThreeDSecureAnalytics.VERIFY_STARTED)
@@ -13,20 +12,20 @@ class ThreeDSecureAnalyticsUnitTest {
         assertEquals("3ds:verify:canceled", ThreeDSecureAnalytics.VERIFY_CANCELED)
         assertEquals(
             "3ds:verify:lookup:succeeded",
-            ThreeDSecureAnalytics.LOOKUP_SUCCEEDED
+            ThreeDSecureAnalytics.LOOKUP_SUCCEEDED,
         )
         assertEquals("3ds:verify:lookup:failed", ThreeDSecureAnalytics.LOOKUP_FAILED)
         assertEquals(
             "3ds:verify:lookup:challenge-required",
-            ThreeDSecureAnalytics.CHALLENGE_REQUIRED
+            ThreeDSecureAnalytics.CHALLENGE_REQUIRED,
         )
         assertEquals(
             "3ds:verify:authenticate-jwt:succeeded",
-            ThreeDSecureAnalytics.JWT_AUTH_SUCCEEDED
+            ThreeDSecureAnalytics.JWT_AUTH_SUCCEEDED,
         )
         assertEquals(
             "3ds:verify:authenticate-jwt:failed",
-            ThreeDSecureAnalytics.JWT_AUTH_FAILED
+            ThreeDSecureAnalytics.JWT_AUTH_FAILED,
         )
     }
 }

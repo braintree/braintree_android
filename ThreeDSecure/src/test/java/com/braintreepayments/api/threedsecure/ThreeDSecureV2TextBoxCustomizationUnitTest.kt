@@ -9,17 +9,17 @@ import kotlin.test.assertEquals
 
 @ExtendWith(RobolectricExtension::class)
 class ThreeDSecureV2TextBoxCustomizationUnitTest {
-
     @Test
     fun `sets all cardinal class properties`() {
-        val sut = ThreeDSecureV2TextBoxCustomization(
-            borderColor = "#FFA500",
-            borderWidth = 1,
-            cornerRadius = 7,
-            textColor = "#0000ff",
-            textFontSize = 5,
-            textFontName = "Arial"
-        )
+        val sut =
+            ThreeDSecureV2TextBoxCustomization(
+                borderColor = "#FFA500",
+                borderWidth = 1,
+                cornerRadius = 7,
+                textColor = "#0000ff",
+                textFontSize = 5,
+                textFontName = "Arial",
+            )
 
         val cardinalTextBoxCustomization = sut.cardinalTextBoxCustomization
         assertEquals("#FFA500", cardinalTextBoxCustomization.borderColor)
@@ -32,18 +32,20 @@ class ThreeDSecureV2TextBoxCustomizationUnitTest {
 
     @Test
     fun `write to parcel`() {
-        val sut = ThreeDSecureV2TextBoxCustomization(
-            borderColor = "#FFFFFF",
-            borderWidth = 10,
-            cornerRadius = 5,
-            textColor = "#121212",
-            textFontName = "Helvetica",
-            textFontSize = 15,
-        )
-        val parcel = Parcel.obtain().apply {
-            sut.writeToParcel(this, 0)
-            setDataPosition(0)
-        }
+        val sut =
+            ThreeDSecureV2TextBoxCustomization(
+                borderColor = "#FFFFFF",
+                borderWidth = 10,
+                cornerRadius = 5,
+                textColor = "#121212",
+                textFontName = "Helvetica",
+                textFontSize = 15,
+            )
+        val parcel =
+            Parcel.obtain().apply {
+                sut.writeToParcel(this, 0)
+                setDataPosition(0)
+            }
         val parceled = parcelableCreator<ThreeDSecureV2TextBoxCustomization>().createFromParcel(parcel)
 
         assertEquals("#FFFFFF", parceled.borderColor)

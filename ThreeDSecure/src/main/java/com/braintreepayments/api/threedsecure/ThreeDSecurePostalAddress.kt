@@ -35,9 +35,8 @@ data class ThreeDSecurePostalAddress(
     var region: String? = null,
     var postalCode: String? = null,
     var countryCodeAlpha2: String? = null,
-    var phoneNumber: String? = null
+    var phoneNumber: String? = null,
 ) : Parcelable {
-
     companion object {
         private const val FIRST_NAME_KEY = "firstName"
         private const val LAST_NAME_KEY = "lastName"

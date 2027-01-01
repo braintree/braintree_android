@@ -75,7 +75,7 @@ internal class ThreeDSecureActivity : AppCompatActivity() {
     fun handleValidated(
         cardinalClient: CardinalClient,
         validateResponse: ValidateResponse?,
-        jwt: String?
+        jwt: String?,
     ) {
         cardinalClient.cleanup()
 
@@ -83,7 +83,7 @@ internal class ThreeDSecureActivity : AppCompatActivity() {
         result.putExtra(EXTRA_JWT, jwt)
         result.putExtra(
             EXTRA_THREE_D_SECURE_RESULT,
-            intent.extras?.parcelable<ThreeDSecureParams>(EXTRA_THREE_D_SECURE_RESULT)
+            intent.extras?.parcelable<ThreeDSecureParams>(EXTRA_THREE_D_SECURE_RESULT),
         )
         result.putExtra(EXTRA_VALIDATION_RESPONSE, validateResponse)
 

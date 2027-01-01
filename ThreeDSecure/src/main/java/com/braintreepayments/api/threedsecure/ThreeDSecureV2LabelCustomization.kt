@@ -17,27 +17,28 @@ import kotlinx.parcelize.Parcelize
  * @property headingTextFontSize Font size for the heading label text.
  */
 @Parcelize
-data class ThreeDSecureV2LabelCustomization @JvmOverloads constructor(
-    var textFontName: String? = null,
-    var textColor: String? = null,
-    var textFontSize: Int = 0,
-    var headingTextColor: String? = null,
-    var headingTextFontName: String? = null,
-    var headingTextFontSize: Int = 0
-) : Parcelable {
-
-    @get:RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
-    val cardinalLabelCustomization: LabelCustomization
-        get() {
-            return LabelCustomization().also {
-                textFontName?.let { textFontName -> it.textFontName = textFontName }
-                textColor?.let { textColor -> it.textColor = textColor }
-                if (textFontSize != 0) it.textFontSize = textFontSize
-                headingTextColor?.let { headingTextColor -> it.headingTextColor = headingTextColor }
-                headingTextFontName?.let { headingTextFontName ->
-                    it.headingTextFontName = headingTextFontName
+data class ThreeDSecureV2LabelCustomization
+    @JvmOverloads
+    constructor(
+        var textFontName: String? = null,
+        var textColor: String? = null,
+        var textFontSize: Int = 0,
+        var headingTextColor: String? = null,
+        var headingTextFontName: String? = null,
+        var headingTextFontSize: Int = 0,
+    ) : Parcelable {
+        @get:RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
+        val cardinalLabelCustomization: LabelCustomization
+            get() {
+                return LabelCustomization().also {
+                    textFontName?.let { textFontName -> it.textFontName = textFontName }
+                    textColor?.let { textColor -> it.textColor = textColor }
+                    if (textFontSize != 0) it.textFontSize = textFontSize
+                    headingTextColor?.let { headingTextColor -> it.headingTextColor = headingTextColor }
+                    headingTextFontName?.let { headingTextFontName ->
+                        it.headingTextFontName = headingTextFontName
+                    }
+                    if (headingTextFontSize != 0) it.headingTextFontSize = headingTextFontSize
                 }
-                if (headingTextFontSize != 0) it.headingTextFontSize = headingTextFontSize
             }
-        }
-}
+    }

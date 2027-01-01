@@ -34,7 +34,7 @@ class ThreeDSecureClient internal constructor(
     private val api: ThreeDSecureAPI = ThreeDSecureAPI(braintreeClient),
     private val merchantRepository: MerchantRepository = MerchantRepository.instance,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Main,
-    private val coroutineScope: CoroutineScope = CoroutineScope(dispatcher)
+    private val coroutineScope: CoroutineScope = CoroutineScope(dispatcher),
 ) {
     /**
      * Initializes a new [ThreeDSecureClient] instance
@@ -44,7 +44,7 @@ class ThreeDSecureClient internal constructor(
      */
     constructor(
         context: Context,
-        authorization: String
+        authorization: String,
     ) : this(BraintreeClient(context, authorization))
 
     /**
@@ -67,7 +67,7 @@ class ThreeDSecureClient internal constructor(
     fun createPaymentAuthRequest(
         context: Context,
         request: ThreeDSecureRequest,
-        callback: ThreeDSecurePaymentAuthRequestCallback
+        callback: ThreeDSecurePaymentAuthRequestCallback,
     ) {
         braintreeClient.sendAnalyticsEvent(ThreeDSecureAnalytics.VERIFY_STARTED)
 
@@ -96,13 +96,13 @@ class ThreeDSecureClient internal constructor(
      */
     suspend fun createPaymentAuthRequest(
         context: Context,
-        request: ThreeDSecureRequest
+        request: ThreeDSecureRequest,
     ): ThreeDSecurePaymentAuthRequest {
         if (request.amount == null || request.nonce == null) {
             return createPaymentAuthFailure(
                 InvalidArgumentException(
-                    "The ThreeDSecureRequest nonce and amount cannot be null"
-                )
+                    "The ThreeDSecureRequest nonce and amount cannot be null",
+                ),
             )
         }
         try {
@@ -112,16 +112,16 @@ class ThreeDSecureClient internal constructor(
                     createPaymentAuthFailure(
                         BraintreeException(
                             "Three D Secure is not enabled for this account. " +
-                                    "Please contact Braintree Support for assistance."
-                        )
+                                "Please contact Braintree Support for assistance.",
+                        ),
                     )
                 }
                 configuration.cardinalAuthenticationJwt == null -> {
                     createPaymentAuthFailure(
                         BraintreeException(
                             "Merchant is not configured for 3DS 2.0. " +
-                                    "Please contact Braintree Support for assistance."
-                        )
+                                "Please contact Braintree Support for assistance.",
+                        ),
                     )
                 }
                 else -> {
@@ -137,25 +137,26 @@ class ThreeDSecureClient internal constructor(
     private suspend fun initializeCardinalClient(
         context: Context,
         configuration: Configuration,
-        request: ThreeDSecureRequest
+        request: ThreeDSecureRequest,
     ): ThreeDSecurePaymentAuthRequest {
         try {
             cardinalClient.initialize(
                 context = context,
                 configuration = configuration,
-                request = request
+                request = request,
             )
             try {
-                val threeDSecureResult = api.performLookup(
-                    request = request,
-                    cardinalConsumerSessionId = cardinalClient.consumerSessionId
-                )
+                val threeDSecureResult =
+                    api.performLookup(
+                        request = request,
+                        cardinalConsumerSessionId = cardinalClient.consumerSessionId,
+                    )
                 return sendAnalyticsAndResult(threeDSecureResult)
             } catch (performLookupError: Exception) {
                 if (performLookupError is CancellationException) throw performLookupError
                 braintreeClient.sendAnalyticsEvent(ThreeDSecureAnalytics.LOOKUP_FAILED)
                 return createPaymentAuthFailure(
-                    BraintreeException("3DS lookup failed", performLookupError)
+                    BraintreeException("3DS lookup failed", performLookupError),
                 )
             }
         } catch (initializeException: BraintreeException) {
@@ -174,7 +175,7 @@ class ThreeDSecureClient internal constructor(
     fun prepareLookup(
         context: Context,
         request: ThreeDSecureRequest,
-        callback: ThreeDSecurePrepareLookupCallback
+        callback: ThreeDSecurePrepareLookupCallback,
     ) {
         braintreeClient.sendAnalyticsEvent(ThreeDSecureAnalytics.VERIFY_STARTED)
 
@@ -194,7 +195,7 @@ class ThreeDSecureClient internal constructor(
      */
     suspend fun prepareLookup(
         context: Context,
-        request: ThreeDSecureRequest
+        request: ThreeDSecureRequest,
     ): ThreeDSecurePrepareLookupResult {
         val lookupJSON = JSONObject()
         try {
@@ -206,7 +207,7 @@ class ThreeDSecureClient internal constructor(
                     "clientMetadata",
                     JSONObject()
                         .put("requestedThreeDSecureVersion", "2")
-                        .put("sdkVersion", "Android/${BuildConfig.VERSION_NAME}")
+                        .put("sdkVersion", "Android/${BuildConfig.VERSION_NAME}"),
                 )
         } catch (_: JSONException) {
         }
@@ -217,29 +218,29 @@ class ThreeDSecureClient internal constructor(
                 return prepareLookupFailure(
                     BraintreeException(
                         "Merchant is not configured for 3DS 2.0. " +
-                                "Please contact Braintree Support for assistance."
-                    )
+                            "Please contact Braintree Support for assistance.",
+                    ),
                 )
             }
 
             cardinalClient.initialize(
                 context,
                 configuration,
-                request
+                request,
             )
             val consumerSessionId = cardinalClient.consumerSessionId
             if (!consumerSessionId.isNullOrEmpty()) {
                 lookupJSON.put("dfReferenceId", consumerSessionId)
             } else {
                 return prepareLookupFailure(
-                        BraintreeException("There was an error retrieving the dfReferenceId.")
-                    )
+                    BraintreeException("There was an error retrieving the dfReferenceId."),
+                )
             }
             braintreeClient.sendAnalyticsEvent(ThreeDSecureAnalytics.LOOKUP_SUCCEEDED)
             return ThreeDSecurePrepareLookupResult.Success(
-                    request,
-                    lookupJSON.toString()
-                )
+                request,
+                lookupJSON.toString(),
+            )
         } catch (error: Exception) {
             if (error is CancellationException) throw error
             return prepareLookupFailure(error)
@@ -255,11 +256,11 @@ class ThreeDSecureClient internal constructor(
      */
     fun initializeChallengeWithLookupResponse(
         lookupResponse: String,
-        callback: ThreeDSecurePaymentAuthRequestCallback
+        callback: ThreeDSecurePaymentAuthRequestCallback,
     ) {
         coroutineScope.launch {
             callback.onThreeDSecurePaymentAuthRequest(
-                initializeChallengeWithLookupResponse(lookupResponse)
+                initializeChallengeWithLookupResponse(lookupResponse),
             )
         }
     }
@@ -271,10 +272,8 @@ class ThreeDSecureClient internal constructor(
      * information.
      * @return [ThreeDSecurePaymentAuthRequest]
      */
-    suspend fun initializeChallengeWithLookupResponse(
-        lookupResponse: String
-    ): ThreeDSecurePaymentAuthRequest {
-        return try {
+    suspend fun initializeChallengeWithLookupResponse(lookupResponse: String): ThreeDSecurePaymentAuthRequest =
+        try {
             braintreeClient.getConfiguration()
             sendAnalyticsAndResult(fromJson(lookupResponse))
         } catch (e: Exception) {
@@ -282,12 +281,9 @@ class ThreeDSecureClient internal constructor(
             braintreeClient.sendAnalyticsEvent(ThreeDSecureAnalytics.LOOKUP_FAILED)
             createPaymentAuthFailure(e)
         }
-    }
 
     @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
-    fun sendAnalyticsAndResult(
-        result: ThreeDSecureParams
-    ): ThreeDSecurePaymentAuthRequest {
+    fun sendAnalyticsAndResult(result: ThreeDSecureParams): ThreeDSecurePaymentAuthRequest {
         braintreeClient.sendAnalyticsEvent(ThreeDSecureAnalytics.LOOKUP_SUCCEEDED)
         val lookup = result.lookup
         val threeDSecureNonce = result.threeDSecureNonce
@@ -296,13 +292,13 @@ class ThreeDSecureClient internal constructor(
 
         if (!showChallenge) {
             if (threeDSecureNonce != null && lookup != null) {
-                 return ThreeDSecurePaymentAuthRequest.LaunchNotRequired(
+                return ThreeDSecurePaymentAuthRequest.LaunchNotRequired(
                     threeDSecureNonce,
-                    lookup
+                    lookup,
                 )
             } else {
                 return createPaymentAuthFailure(
-                    BraintreeException("lookup and threeDSecureNonce are null")
+                    BraintreeException("lookup and threeDSecureNonce are null"),
                 )
             }
         }
@@ -314,8 +310,8 @@ class ThreeDSecureClient internal constructor(
                 "3D Secure v1 is deprecated and no longer supported. See " +
                     "https://developer.paypal.com/braintree/docs/guides/3d-secure/client-side/android/v4 " +
                     "for more information."
-             return createPaymentAuthFailure(
-                     BraintreeException(threeDSecureV1UnsupportedMessage)
+            return createPaymentAuthFailure(
+                BraintreeException(threeDSecureV1UnsupportedMessage),
             )
         }
 
@@ -331,7 +327,7 @@ class ThreeDSecureClient internal constructor(
      */
     fun tokenize(
         paymentAuthResult: ThreeDSecurePaymentAuthResult,
-        callback: ThreeDSecureTokenizeCallback
+        callback: ThreeDSecureTokenizeCallback,
     ) {
         coroutineScope.launch {
             val result = tokenize(paymentAuthResult)
@@ -347,9 +343,7 @@ class ThreeDSecureClient internal constructor(
      * @return [ThreeDSecureResult]
      */
     @Suppress("LongMethod")
-    suspend fun tokenize(
-        paymentAuthResult: ThreeDSecurePaymentAuthResult
-    ): ThreeDSecureResult {
+    suspend fun tokenize(paymentAuthResult: ThreeDSecurePaymentAuthResult): ThreeDSecureResult {
         val threeDSecureError = paymentAuthResult.error
         if (threeDSecureError != null) {
             return tokenizeFailure(threeDSecureError, null)
@@ -362,20 +356,22 @@ class ThreeDSecureClient internal constructor(
         return when (validateResponse?.actionCode) {
             CardinalActionCode.FAILURE,
             CardinalActionCode.NOACTION,
-            CardinalActionCode.SUCCESS -> {
+            CardinalActionCode.SUCCESS,
+            -> {
                 try {
-                    val threeDSecureResult = api.authenticateCardinalJWT(
-                        threeDSecureParams = threeDSecureParams,
-                        cardinalJWT = jwt
-                    )
+                    val threeDSecureResult =
+                        api.authenticateCardinalJWT(
+                            threeDSecureParams = threeDSecureParams,
+                            cardinalJWT = jwt,
+                        )
                     if (threeDSecureResult.hasError()) {
                         braintreeClient.sendAnalyticsEvent(
                             ThreeDSecureAnalytics.JWT_AUTH_FAILED,
-                            AnalyticsEventParams(errorDescription = threeDSecureResult.errorMessage)
+                            AnalyticsEventParams(errorDescription = threeDSecureResult.errorMessage),
                         )
                         tokenizeFailure(
                             BraintreeException(threeDSecureResult.errorMessage),
-                            threeDSecureResult.threeDSecureNonce
+                            threeDSecureResult.threeDSecureNonce,
                         )
                     } else {
                         threeDSecureResult.threeDSecureNonce?.let {
@@ -383,14 +379,14 @@ class ThreeDSecureClient internal constructor(
                             tokenizeSuccess(it)
                         } ?: tokenizeFailure(
                             BraintreeException("ThreeDSecure nonce was null"),
-                            null
+                            null,
                         )
                     }
                 } catch (error: Exception) {
                     if (error is CancellationException) throw error
                     braintreeClient.sendAnalyticsEvent(
                         ThreeDSecureAnalytics.JWT_AUTH_FAILED,
-                        AnalyticsEventParams(errorDescription = error.message)
+                        AnalyticsEventParams(errorDescription = error.message),
                     )
                     tokenizeFailure(error, null)
                 }
@@ -409,51 +405,45 @@ class ThreeDSecureClient internal constructor(
                 val errorDescription = "invalid action code"
                 braintreeClient.sendAnalyticsEvent(
                     ThreeDSecureAnalytics.JWT_AUTH_FAILED,
-                    AnalyticsEventParams(errorDescription = errorDescription)
+                    AnalyticsEventParams(errorDescription = errorDescription),
                 )
                 tokenizeFailure(BraintreeException(errorDescription), null)
             }
         }
     }
 
-    private fun createPaymentAuthFailure(
-       error: Exception
-    ): ThreeDSecurePaymentAuthRequest.Failure {
+    private fun createPaymentAuthFailure(error: Exception): ThreeDSecurePaymentAuthRequest.Failure {
         braintreeClient.sendAnalyticsEvent(
             ThreeDSecureAnalytics.VERIFY_FAILED,
-            AnalyticsEventParams(errorDescription = error.message)
+            AnalyticsEventParams(errorDescription = error.message),
         )
         return ThreeDSecurePaymentAuthRequest.Failure(error)
     }
 
-    private fun prepareLookupFailure(
-        error: Exception
-    ): ThreeDSecurePrepareLookupResult.Failure {
+    private fun prepareLookupFailure(error: Exception): ThreeDSecurePrepareLookupResult.Failure {
         braintreeClient.sendAnalyticsEvent(
             ThreeDSecureAnalytics.LOOKUP_FAILED,
-            AnalyticsEventParams(errorDescription = error.message)
+            AnalyticsEventParams(errorDescription = error.message),
         )
         braintreeClient.sendAnalyticsEvent(
             ThreeDSecureAnalytics.VERIFY_FAILED,
-            AnalyticsEventParams(errorDescription = error.message)
+            AnalyticsEventParams(errorDescription = error.message),
         )
         return ThreeDSecurePrepareLookupResult.Failure(error)
     }
 
     private fun tokenizeFailure(
         error: Exception,
-        nonce: ThreeDSecureNonce?
+        nonce: ThreeDSecureNonce?,
     ): ThreeDSecureResult.Failure {
         braintreeClient.sendAnalyticsEvent(
             ThreeDSecureAnalytics.VERIFY_FAILED,
-            AnalyticsEventParams(errorDescription = error.message)
+            AnalyticsEventParams(errorDescription = error.message),
         )
         return ThreeDSecureResult.Failure(error, nonce)
     }
 
-    private fun tokenizeSuccess(
-        nonce: ThreeDSecureNonce
-    ): ThreeDSecureResult.Success {
+    private fun tokenizeSuccess(nonce: ThreeDSecureNonce): ThreeDSecureResult.Success {
         braintreeClient.sendAnalyticsEvent(ThreeDSecureAnalytics.VERIFY_SUCCEEDED)
         return ThreeDSecureResult.Success(nonce)
     }

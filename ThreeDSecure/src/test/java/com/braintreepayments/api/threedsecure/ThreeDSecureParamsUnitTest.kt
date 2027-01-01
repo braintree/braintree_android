@@ -13,7 +13,6 @@ import kotlin.test.assertTrue
 
 @ExtendWith(RobolectricExtension::class)
 class ThreeDSecureParamsUnitTest {
-
     @Test
     @Throws(JSONException::class)
     fun `creates ThreeDSecure_V1 from JSON and parses it correctly`() {
@@ -44,7 +43,7 @@ class ThreeDSecureParamsUnitTest {
         assertNull(authResponse.threeDSecureNonce)
         assertEquals(
             "Failed to authenticate, please try a different form of payment.",
-            authResponse.errorMessage
+            authResponse.errorMessage,
         )
     }
 
@@ -56,7 +55,7 @@ class ThreeDSecureParamsUnitTest {
         assertNull(authResponse.threeDSecureNonce)
         assertEquals(
             "Failed to authenticate, please try a different form of payment.",
-            authResponse.errorMessage
+            authResponse.errorMessage,
         )
     }
 
@@ -66,21 +65,22 @@ class ThreeDSecureParamsUnitTest {
         val authResponse =
             ThreeDSecureParams.fromJson(Fixtures.THREE_D_SECURE_AUTHENTICATION_RESPONSE)
 
-        val parcel = Parcel.obtain().apply {
-            authResponse.writeToParcel(this, 0)
-            setDataPosition(0)
-        }
+        val parcel =
+            Parcel.obtain().apply {
+                authResponse.writeToParcel(this, 0)
+                setDataPosition(0)
+            }
 
         val parceled = parcelableCreator<ThreeDSecureParams>().createFromParcel(parcel)
 
         assertEquals(authResponse.threeDSecureNonce?.lastTwo, parceled.threeDSecureNonce?.lastTwo)
         assertEquals(
             authResponse.threeDSecureNonce?.threeDSecureInfo?.liabilityShifted,
-            parceled.threeDSecureNonce?.threeDSecureInfo?.liabilityShifted
+            parceled.threeDSecureNonce?.threeDSecureInfo?.liabilityShifted,
         )
         assertEquals(
             authResponse.threeDSecureNonce?.threeDSecureInfo?.liabilityShiftPossible,
-            parceled.threeDSecureNonce?.threeDSecureInfo?.liabilityShiftPossible
+            parceled.threeDSecureNonce?.threeDSecureInfo?.liabilityShiftPossible,
         )
     }
 }

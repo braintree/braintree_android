@@ -32,7 +32,6 @@ import java.util.concurrent.CountDownLatch
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class ThreeDSecureClientTest {
-
     private lateinit var context: Context
 
     @Before
@@ -52,7 +51,11 @@ class ThreeDSecureClientTest {
         sut.createPaymentAuthRequest(context, request) { result ->
             assertTrue(result is ThreeDSecurePaymentAuthRequest.Failure)
             val failure = result as ThreeDSecurePaymentAuthRequest.Failure
-            assertTrue(failure.error.message.orEmpty().contains("nonce and amount cannot be null"))
+            assertTrue(
+                failure.error.message
+                    .orEmpty()
+                    .contains("nonce and amount cannot be null"),
+            )
             countDownLatch.countDown()
         }
 
@@ -72,7 +75,9 @@ class ThreeDSecureClientTest {
             assertTrue(result is ThreeDSecurePaymentAuthRequest.Failure)
             assertTrue(
                 (result as ThreeDSecurePaymentAuthRequest.Failure)
-                    .error.message.orEmpty().contains("nonce and amount cannot be null")
+                    .error.message
+                    .orEmpty()
+                    .contains("nonce and amount cannot be null"),
             )
             countDownLatch.countDown()
         }
@@ -93,7 +98,9 @@ class ThreeDSecureClientTest {
             assertTrue(result is ThreeDSecurePaymentAuthRequest.Failure)
             assertTrue(
                 (result as ThreeDSecurePaymentAuthRequest.Failure)
-                    .error.message.orEmpty().contains("Three D Secure is not enabled")
+                    .error.message
+                    .orEmpty()
+                    .contains("Three D Secure is not enabled"),
             )
             countDownLatch.countDown()
         }
@@ -114,7 +121,9 @@ class ThreeDSecureClientTest {
             assertTrue(result is ThreeDSecurePaymentAuthRequest.Failure)
             assertTrue(
                 (result as ThreeDSecurePaymentAuthRequest.Failure)
-                    .error.message.orEmpty().contains("Merchant is not configured for 3DS 2.0")
+                    .error.message
+                    .orEmpty()
+                    .contains("Merchant is not configured for 3DS 2.0"),
             )
             countDownLatch.countDown()
         }
@@ -145,12 +154,14 @@ class ThreeDSecureClientTest {
         val countDownLatch = CountDownLatch(1)
 
         sut.initializeChallengeWithLookupResponse(
-            Fixtures.THREE_D_SECURE_V2_AUTHENTICATION_RESPONSE_WITH_ERROR
+            Fixtures.THREE_D_SECURE_V2_AUTHENTICATION_RESPONSE_WITH_ERROR,
         ) { result ->
             assertTrue(result is ThreeDSecurePaymentAuthRequest.Failure)
             assertTrue(
                 (result as ThreeDSecurePaymentAuthRequest.Failure)
-                    .error.message.orEmpty().contains("lookup and threeDSecureNonce are null")
+                    .error.message
+                    .orEmpty()
+                    .contains("lookup and threeDSecureNonce are null"),
             )
             countDownLatch.countDown()
         }
@@ -166,12 +177,14 @@ class ThreeDSecureClientTest {
         val countDownLatch = CountDownLatch(1)
 
         sut.initializeChallengeWithLookupResponse(
-            Fixtures.THREE_D_SECURE_AUTHENTICATION_RESPONSE
+            Fixtures.THREE_D_SECURE_AUTHENTICATION_RESPONSE,
         ) { result ->
             assertTrue(result is ThreeDSecurePaymentAuthRequest.Failure)
             assertTrue(
                 (result as ThreeDSecurePaymentAuthRequest.Failure)
-                    .error.message.orEmpty().contains("lookup and threeDSecureNonce are null")
+                    .error.message
+                    .orEmpty()
+                    .contains("lookup and threeDSecureNonce are null"),
             )
             countDownLatch.countDown()
         }
@@ -187,12 +200,14 @@ class ThreeDSecureClientTest {
         val countDownLatch = CountDownLatch(1)
 
         sut.initializeChallengeWithLookupResponse(
-            Fixtures.THREE_D_SECURE_V1_LOOKUP_RESPONSE
+            Fixtures.THREE_D_SECURE_V1_LOOKUP_RESPONSE,
         ) { result ->
             assertTrue(result is ThreeDSecurePaymentAuthRequest.Failure)
             assertTrue(
                 (result as ThreeDSecurePaymentAuthRequest.Failure)
-                    .error.message.orEmpty().contains("3D Secure v1 is deprecated")
+                    .error.message
+                    .orEmpty()
+                    .contains("3D Secure v1 is deprecated"),
             )
             countDownLatch.countDown()
         }
@@ -208,7 +223,7 @@ class ThreeDSecureClientTest {
         val countDownLatch = CountDownLatch(1)
 
         sut.initializeChallengeWithLookupResponse(
-            Fixtures.THREE_D_SECURE_V2_LOOKUP_RESPONSE
+            Fixtures.THREE_D_SECURE_V2_LOOKUP_RESPONSE,
         ) { result ->
             assertTrue(result is ThreeDSecurePaymentAuthRequest.ReadyToLaunch)
             countDownLatch.countDown()
@@ -225,7 +240,7 @@ class ThreeDSecureClientTest {
         val countDownLatch = CountDownLatch(1)
 
         sut.initializeChallengeWithLookupResponse(
-            Fixtures.THREE_D_SECURE_LOOKUP_RESPONSE_NO_ACS_URL
+            Fixtures.THREE_D_SECURE_LOOKUP_RESPONSE_NO_ACS_URL,
         ) { result ->
             assertTrue(result is ThreeDSecurePaymentAuthRequest.LaunchNotRequired)
             val nonce = (result as ThreeDSecurePaymentAuthRequest.LaunchNotRequired).nonce
@@ -245,9 +260,10 @@ class ThreeDSecureClientTest {
         overrideConfigCache(Fixtures.CONFIGURATION_WITH_THREE_D_SECURE)
 
         val sut = ThreeDSecureClient(context, Fixtures.TOKENIZATION_KEY)
-        val paymentAuthResult = ThreeDSecurePaymentAuthResult(
-            error = BraintreeException("3DS challenge failed")
-        )
+        val paymentAuthResult =
+            ThreeDSecurePaymentAuthResult(
+                error = BraintreeException("3DS challenge failed"),
+            )
 
         val countDownLatch = CountDownLatch(1)
 
@@ -267,9 +283,15 @@ class ThreeDSecureClientTest {
         overrideConfigCache(Fixtures.CONFIGURATION_WITH_THREE_D_SECURE)
 
         val sut = ThreeDSecureClient(context, Fixtures.TOKENIZATION_KEY)
-        val paymentAuthResult = ThreeDSecurePaymentAuthResult(
-            validateResponse = ValidateResponse(false, CardinalActionCode.CANCEL, CardinalError(0, "User canceled"))
-        )
+        val paymentAuthResult =
+            ThreeDSecurePaymentAuthResult(
+                validateResponse =
+                    ValidateResponse(
+                        false,
+                        CardinalActionCode.CANCEL,
+                        CardinalError(0, "User canceled"),
+                    ),
+            )
 
         val countDownLatch = CountDownLatch(1)
 
@@ -286,9 +308,15 @@ class ThreeDSecureClientTest {
         overrideConfigCache(Fixtures.CONFIGURATION_WITH_THREE_D_SECURE)
 
         val sut = ThreeDSecureClient(context, Fixtures.TOKENIZATION_KEY)
-        val paymentAuthResult = ThreeDSecurePaymentAuthResult(
-            validateResponse = ValidateResponse(false, CardinalActionCode.TIMEOUT, CardinalError(0, "Timeout occurred"))
-        )
+        val paymentAuthResult =
+            ThreeDSecurePaymentAuthResult(
+                validateResponse =
+                    ValidateResponse(
+                        false,
+                        CardinalActionCode.TIMEOUT,
+                        CardinalError(0, "Timeout occurred"),
+                    ),
+            )
 
         val countDownLatch = CountDownLatch(1)
 
@@ -306,11 +334,12 @@ class ThreeDSecureClientTest {
         overrideConfigCache(Fixtures.CONFIGURATION_WITH_THREE_D_SECURE)
 
         val sut = ThreeDSecureClient(context, Fixtures.TOKENIZATION_KEY)
-        val paymentAuthResult = ThreeDSecurePaymentAuthResult(
-            validateResponse = ValidateResponse(true, CardinalActionCode.SUCCESS, CardinalError(0)),
-            threeDSecureParams = null,
-            jwt = null
-        )
+        val paymentAuthResult =
+            ThreeDSecurePaymentAuthResult(
+                validateResponse = ValidateResponse(true, CardinalActionCode.SUCCESS, CardinalError(0)),
+                threeDSecureParams = null,
+                jwt = null,
+            )
 
         val countDownLatch = CountDownLatch(1)
 
@@ -327,11 +356,12 @@ class ThreeDSecureClientTest {
         overrideConfigCache(Fixtures.CONFIGURATION_WITH_THREE_D_SECURE)
 
         val sut = ThreeDSecureClient(context, Fixtures.TOKENIZATION_KEY)
-        val paymentAuthResult = ThreeDSecurePaymentAuthResult(
-            validateResponse = null,
-            threeDSecureParams = null,
-            jwt = null
-        )
+        val paymentAuthResult =
+            ThreeDSecurePaymentAuthResult(
+                validateResponse = null,
+                threeDSecureParams = null,
+                jwt = null,
+            )
 
         val countDownLatch = CountDownLatch(1)
 
@@ -357,7 +387,9 @@ class ThreeDSecureClientTest {
             assertTrue(result is ThreeDSecurePrepareLookupResult.Failure)
             assertTrue(
                 (result as ThreeDSecurePrepareLookupResult.Failure)
-                    .error.message.orEmpty().contains("Merchant is not configured for 3DS 2.0")
+                    .error.message
+                    .orEmpty()
+                    .contains("Merchant is not configured for 3DS 2.0"),
             )
             countDownLatch.countDown()
         }
@@ -382,7 +414,7 @@ class ThreeDSecureClientTest {
             assertTrue(
                 "Expected Success but got Failure: " +
                     "${(result as? ThreeDSecurePrepareLookupResult.Failure)?.error?.message}",
-                result is ThreeDSecurePrepareLookupResult.Success
+                result is ThreeDSecurePrepareLookupResult.Success,
             )
             val success = result as ThreeDSecurePrepareLookupResult.Success
 
@@ -441,7 +473,7 @@ class ThreeDSecureClientTest {
         sut.createPaymentAuthRequest(context, request) { result ->
             assertFalse(
                 "Expected non-failure but got: ${(result as? ThreeDSecurePaymentAuthRequest.Failure)?.error?.message}",
-                result is ThreeDSecurePaymentAuthRequest.Failure
+                result is ThreeDSecurePaymentAuthRequest.Failure,
             )
             countDownLatch.countDown()
         }
@@ -487,7 +519,7 @@ class ThreeDSecureClientTest {
             assertTrue(result is ThreeDSecurePaymentAuthRequest.LaunchNotRequired)
             assertFalse(
                 (result as ThreeDSecurePaymentAuthRequest.LaunchNotRequired)
-                    .nonce.threeDSecureInfo.liabilityShifted
+                    .nonce.threeDSecureInfo.liabilityShifted,
             )
             countDownLatch.countDown()
         }
@@ -546,7 +578,10 @@ class ThreeDSecureClientTest {
         SharedPreferencesHelper.overrideConfigurationCache(context, authorization, configuration)
     }
 
-    private fun tokenizeCard(authorization: String, cardNumber: String): String {
+    private fun tokenizeCard(
+        authorization: String,
+        cardNumber: String,
+    ): String {
         val cardClient = CardClient(context, authorization)
 
         val card = Card()
@@ -561,7 +596,7 @@ class ThreeDSecureClientTest {
         cardClient.tokenize(card) { result ->
             assertTrue(
                 "Card tokenization failed: ${(result as? CardResult.Failure)?.error?.message}",
-                result is CardResult.Success
+                result is CardResult.Success,
             )
             nonce = (result as CardResult.Success).nonce.string
             countDownLatch.countDown()

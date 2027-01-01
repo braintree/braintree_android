@@ -13,8 +13,10 @@ import com.cardinalcommerce.cardinalmobilesdk.models.ValidateResponse
 
 internal class ThreeDSecureActivityResultContract :
     ActivityResultContract<ThreeDSecureParams?, ThreeDSecurePaymentAuthResult?>() {
-
-    override fun createIntent(context: Context, input: ThreeDSecureParams?): Intent {
+    override fun createIntent(
+        context: Context,
+        input: ThreeDSecureParams?,
+    ): Intent {
         val intent = Intent(context, ThreeDSecureActivity::class.java)
 
         val extras = Bundle()
@@ -23,8 +25,11 @@ internal class ThreeDSecureActivityResultContract :
         return intent
     }
 
-    override fun parseResult(resultCode: Int, intent: Intent?): ThreeDSecurePaymentAuthResult {
-        return when {
+    override fun parseResult(
+        resultCode: Int,
+        intent: Intent?,
+    ): ThreeDSecurePaymentAuthResult =
+        when {
             resultCode == Activity.RESULT_CANCELED -> {
                 ThreeDSecurePaymentAuthResult(error = UserCanceledException("User canceled 3DS."))
             }
@@ -41,18 +46,19 @@ internal class ThreeDSecureActivityResultContract :
             }
 
             else -> {
-                val threeDSecureParams = intent.parcelable<ThreeDSecureParams>(
-                    ThreeDSecureActivity.EXTRA_THREE_D_SECURE_RESULT
-                )
-                val validateResponse = intent.serializable<ValidateResponse>(
-                    ThreeDSecureActivity.EXTRA_VALIDATION_RESPONSE
-                )
+                val threeDSecureParams =
+                    intent.parcelable<ThreeDSecureParams>(
+                        ThreeDSecureActivity.EXTRA_THREE_D_SECURE_RESULT,
+                    )
+                val validateResponse =
+                    intent.serializable<ValidateResponse>(
+                        ThreeDSecureActivity.EXTRA_VALIDATION_RESPONSE,
+                    )
                 ThreeDSecurePaymentAuthResult(
                     jwt = intent.getStringExtra(ThreeDSecureActivity.EXTRA_JWT),
                     validateResponse = validateResponse,
-                    threeDSecureParams = threeDSecureParams
+                    threeDSecureParams = threeDSecureParams,
                 )
             }
         }
-    }
 }

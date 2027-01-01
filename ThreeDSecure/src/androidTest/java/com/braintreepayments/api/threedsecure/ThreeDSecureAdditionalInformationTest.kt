@@ -10,65 +10,66 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class ThreeDSecureAdditionalInformationTest {
-
     @Suppress("LongMethod")
     @Test
     fun parcels_withAllFieldsPopulated() {
-        val shippingAddress = ThreeDSecurePostalAddress(
-            givenName = "Joe",
-            surname = "Guy",
-            streetAddress = "555 Smith St.",
-            extendedAddress = "Unit 1",
-            line3 = "Building A",
-            locality = "Oakland",
-            region = "CA",
-            postalCode = "12345",
-            countryCodeAlpha2 = "US",
-            phoneNumber = "5551234567"
-        )
+        val shippingAddress =
+            ThreeDSecurePostalAddress(
+                givenName = "Joe",
+                surname = "Guy",
+                streetAddress = "555 Smith St.",
+                extendedAddress = "Unit 1",
+                line3 = "Building A",
+                locality = "Oakland",
+                region = "CA",
+                postalCode = "12345",
+                countryCodeAlpha2 = "US",
+                phoneNumber = "5551234567",
+            )
 
-        val original = ThreeDSecureAdditionalInformation(
-            shippingAddress = shippingAddress,
-            shippingMethodIndicator = "01",
-            productCode = "AIR",
-            deliveryTimeframe = "02",
-            deliveryEmail = "test@example.com",
-            reorderIndicator = "01",
-            preorderIndicator = "02",
-            preorderDate = "20250101",
-            giftCardAmount = "100",
-            giftCardCurrencyCode = "USD",
-            giftCardCount = "2",
-            accountAgeIndicator = "05",
-            accountCreateDate = "20200101",
-            accountChangeIndicator = "04",
-            accountChangeDate = "20240601",
-            accountPwdChangeIndicator = "03",
-            accountPwdChangeDate = "20240501",
-            shippingAddressUsageIndicator = "04",
-            shippingAddressUsageDate = "20230101",
-            transactionCountDay = "3",
-            transactionCountYear = "50",
-            addCardAttempts = "1",
-            accountPurchases = "20",
-            fraudActivity = "01",
-            shippingNameIndicator = "01",
-            paymentAccountIndicator = "05",
-            paymentAccountAge = "20190601",
-            addressMatch = "Y",
-            accountId = "user-123",
-            ipAddress = "192.168.1.1",
-            orderDescription = "Test order",
-            taxAmount = "1000",
-            userAgent = "Mozilla/5.0",
-            authenticationIndicator = "02",
-            installment = "3",
-            purchaseDate = "20250101120000",
-            recurringEnd = "20261231",
-            recurringFrequency = "28",
-            sdkMaxTimeout = "05",
-            workPhoneNumber = "5559876543"
-        )
+        val original =
+            ThreeDSecureAdditionalInformation(
+                shippingAddress = shippingAddress,
+                shippingMethodIndicator = "01",
+                productCode = "AIR",
+                deliveryTimeframe = "02",
+                deliveryEmail = "test@example.com",
+                reorderIndicator = "01",
+                preorderIndicator = "02",
+                preorderDate = "20250101",
+                giftCardAmount = "100",
+                giftCardCurrencyCode = "USD",
+                giftCardCount = "2",
+                accountAgeIndicator = "05",
+                accountCreateDate = "20200101",
+                accountChangeIndicator = "04",
+                accountChangeDate = "20240601",
+                accountPwdChangeIndicator = "03",
+                accountPwdChangeDate = "20240501",
+                shippingAddressUsageIndicator = "04",
+                shippingAddressUsageDate = "20230101",
+                transactionCountDay = "3",
+                transactionCountYear = "50",
+                addCardAttempts = "1",
+                accountPurchases = "20",
+                fraudActivity = "01",
+                shippingNameIndicator = "01",
+                paymentAccountIndicator = "05",
+                paymentAccountAge = "20190601",
+                addressMatch = "Y",
+                accountId = "user-123",
+                ipAddress = "192.168.1.1",
+                orderDescription = "Test order",
+                taxAmount = "1000",
+                userAgent = "Mozilla/5.0",
+                authenticationIndicator = "02",
+                installment = "3",
+                purchaseDate = "20250101120000",
+                recurringEnd = "20261231",
+                recurringFrequency = "28",
+                sdkMaxTimeout = "05",
+                workPhoneNumber = "5559876543",
+            )
 
         val parcel = Parcel.obtain()
         original.writeToParcel(parcel, 0)
@@ -146,18 +147,19 @@ class ThreeDSecureAdditionalInformationTest {
 
     @Test
     fun parcels_withNestedShippingAddress() {
-        val shippingAddress = ThreeDSecurePostalAddress(
-            givenName = "Jane",
-            surname = "Doe",
-            streetAddress = "123 Main St",
-            extendedAddress = "Suite 200",
-            line3 = "Floor 3",
-            locality = "Chicago",
-            region = "IL",
-            postalCode = "60601",
-            countryCodeAlpha2 = "US",
-            phoneNumber = "3125551234"
-        )
+        val shippingAddress =
+            ThreeDSecurePostalAddress(
+                givenName = "Jane",
+                surname = "Doe",
+                streetAddress = "123 Main St",
+                extendedAddress = "Suite 200",
+                line3 = "Floor 3",
+                locality = "Chicago",
+                region = "IL",
+                postalCode = "60601",
+                countryCodeAlpha2 = "US",
+                phoneNumber = "3125551234",
+            )
         val original = ThreeDSecureAdditionalInformation(shippingAddress = shippingAddress)
 
         val parcel = Parcel.obtain()
@@ -181,36 +183,38 @@ class ThreeDSecureAdditionalInformationTest {
 
     @Test
     fun toJson_withAllFieldsPopulated() {
-        val shippingAddress = ThreeDSecurePostalAddress(
-            givenName = "Joe",
-            surname = "Guy",
-            streetAddress = "555 Smith St.",
-            locality = "Oakland",
-            region = "CA",
-            postalCode = "12345",
-            countryCodeAlpha2 = "US",
-            phoneNumber = "5551234567"
-        )
+        val shippingAddress =
+            ThreeDSecurePostalAddress(
+                givenName = "Joe",
+                surname = "Guy",
+                streetAddress = "555 Smith St.",
+                locality = "Oakland",
+                region = "CA",
+                postalCode = "12345",
+                countryCodeAlpha2 = "US",
+                phoneNumber = "5551234567",
+            )
 
-        val additionalInfo = ThreeDSecureAdditionalInformation(
-            shippingAddress = shippingAddress,
-            shippingMethodIndicator = "01",
-            productCode = "AIR",
-            deliveryTimeframe = "02",
-            deliveryEmail = "test@example.com",
-            reorderIndicator = "01",
-            preorderIndicator = "02",
-            preorderDate = "20250101",
-            giftCardAmount = "100",
-            giftCardCurrencyCode = "USD",
-            giftCardCount = "2",
-            accountAgeIndicator = "05",
-            accountCreateDate = "20200101",
-            ipAddress = "192.168.1.1",
-            orderDescription = "Test order",
-            taxAmount = "1000",
-            workPhoneNumber = "5559876543"
-        )
+        val additionalInfo =
+            ThreeDSecureAdditionalInformation(
+                shippingAddress = shippingAddress,
+                shippingMethodIndicator = "01",
+                productCode = "AIR",
+                deliveryTimeframe = "02",
+                deliveryEmail = "test@example.com",
+                reorderIndicator = "01",
+                preorderIndicator = "02",
+                preorderDate = "20250101",
+                giftCardAmount = "100",
+                giftCardCurrencyCode = "USD",
+                giftCardCount = "2",
+                accountAgeIndicator = "05",
+                accountCreateDate = "20200101",
+                ipAddress = "192.168.1.1",
+                orderDescription = "Test order",
+                taxAmount = "1000",
+                workPhoneNumber = "5559876543",
+            )
 
         val json = additionalInfo.toJson()
 
