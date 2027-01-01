@@ -17,7 +17,6 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class PayPalVaultRequestTest {
-
     private val configuration = Configuration.fromJson(Fixtures.CONFIGURATION_WITH_LIVE_PAYPAL)
     private val authorization = Authorization.fromString(Fixtures.TOKENIZATION_KEY)
 
@@ -25,13 +24,14 @@ class PayPalVaultRequestTest {
     fun createRequestBody_withMinimalFields_returnsValidJson() {
         val request = PayPalVaultRequest(hasUserLocationConsent = true)
 
-        val result = request.createRequestBody(
-            configuration,
-            authorization,
-            "https://example.com/success",
-            "https://example.com/cancel",
-            null
-        )
+        val result =
+            request.createRequestBody(
+                configuration,
+                authorization,
+                "https://example.com/success",
+                "https://example.com/cancel",
+                null,
+            )
 
         assertNotNull(result)
         val json = JSONObject(result)
@@ -43,18 +43,20 @@ class PayPalVaultRequestTest {
 
     @Test
     fun createRequestBody_withBillingAgreementDescription_includesDescription() {
-        val request = PayPalVaultRequest(
-            hasUserLocationConsent = true,
-            billingAgreementDescription = "Monthly subscription"
-        )
+        val request =
+            PayPalVaultRequest(
+                hasUserLocationConsent = true,
+                billingAgreementDescription = "Monthly subscription",
+            )
 
-        val result = request.createRequestBody(
-            configuration,
-            authorization,
-            "https://example.com/success",
-            "https://example.com/cancel",
-            null
-        )
+        val result =
+            request.createRequestBody(
+                configuration,
+                authorization,
+                "https://example.com/success",
+                "https://example.com/cancel",
+                null,
+            )
 
         val json = JSONObject(result)
         assertEquals("Monthly subscription", json.getString("description"))
@@ -62,30 +64,33 @@ class PayPalVaultRequestTest {
 
     @Test
     fun createRequestBody_withShippingAddress_includesShippingAddressObject() {
-        val address = PostalAddress().apply {
-            streetAddress = "123 Main St"
-            extendedAddress = "Apt 1"
-            locality = "Oakland"
-            region = "CA"
-            postalCode = "94602"
-            countryCodeAlpha2 = "US"
-            recipientName = "John Doe"
-        }
+        val address =
+            PostalAddress().apply {
+                streetAddress = "123 Main St"
+                extendedAddress = "Apt 1"
+                locality = "Oakland"
+                region = "CA"
+                postalCode = "94602"
+                countryCodeAlpha2 = "US"
+                recipientName = "John Doe"
+            }
 
-        val request = PayPalVaultRequest(
-            hasUserLocationConsent = true,
-            shippingAddressOverride = address,
-            isShippingAddressRequired = true,
-            isShippingAddressEditable = true
-        )
+        val request =
+            PayPalVaultRequest(
+                hasUserLocationConsent = true,
+                shippingAddressOverride = address,
+                isShippingAddressRequired = true,
+                isShippingAddressEditable = true,
+            )
 
-        val result = request.createRequestBody(
-            configuration,
-            authorization,
-            "https://example.com/success",
-            "https://example.com/cancel",
-            null
-        )
+        val result =
+            request.createRequestBody(
+                configuration,
+                authorization,
+                "https://example.com/success",
+                "https://example.com/cancel",
+                null,
+            )
 
         val json = JSONObject(result)
         assertTrue(json.has("shipping_address"))
@@ -104,18 +109,20 @@ class PayPalVaultRequestTest {
 
     @Test
     fun createRequestBody_withUserAuthenticationEmail_includesPayerEmail() {
-        val request = PayPalVaultRequest(
-            hasUserLocationConsent = true,
-            userAuthenticationEmail = "test@example.com"
-        )
+        val request =
+            PayPalVaultRequest(
+                hasUserLocationConsent = true,
+                userAuthenticationEmail = "test@example.com",
+            )
 
-        val result = request.createRequestBody(
-            configuration,
-            authorization,
-            "https://example.com/success",
-            "https://example.com/cancel",
-            null
-        )
+        val result =
+            request.createRequestBody(
+                configuration,
+                authorization,
+                "https://example.com/success",
+                "https://example.com/cancel",
+                null,
+            )
 
         val json = JSONObject(result)
         assertEquals("test@example.com", json.getString("payer_email"))
@@ -123,18 +130,20 @@ class PayPalVaultRequestTest {
 
     @Test
     fun createRequestBody_withShouldOfferCredit_includesOfferCredit() {
-        val request = PayPalVaultRequest(
-            hasUserLocationConsent = true,
-            shouldOfferCredit = true
-        )
+        val request =
+            PayPalVaultRequest(
+                hasUserLocationConsent = true,
+                shouldOfferCredit = true,
+            )
 
-        val result = request.createRequestBody(
-            configuration,
-            authorization,
-            "https://example.com/success",
-            "https://example.com/cancel",
-            null
-        )
+        val result =
+            request.createRequestBody(
+                configuration,
+                authorization,
+                "https://example.com/success",
+                "https://example.com/cancel",
+                null,
+            )
 
         val json = JSONObject(result)
         assertTrue(json.getBoolean("offer_paypal_credit"))
@@ -142,17 +151,19 @@ class PayPalVaultRequestTest {
 
     @Test
     fun createRequestBody_withAppSwitchEnabled_includesAppSwitchParams() {
-        val request = PayPalVaultRequest(hasUserLocationConsent = true).apply {
-            enablePayPalAppSwitch = true
-        }
+        val request =
+            PayPalVaultRequest(hasUserLocationConsent = true).apply {
+                enablePayPalAppSwitch = true
+            }
 
-        val result = request.createRequestBody(
-            configuration,
-            authorization,
-            "https://example.com/success",
-            "https://example.com/cancel",
-            "https://merchant.example.com/applink"
-        )
+        val result =
+            request.createRequestBody(
+                configuration,
+                authorization,
+                "https://example.com/success",
+                "https://example.com/cancel",
+                "https://merchant.example.com/applink",
+            )
 
         val json = JSONObject(result)
         assertTrue(json.getBoolean("launch_paypal_app"))
@@ -164,19 +175,20 @@ class PayPalVaultRequestTest {
 
     @Test
     fun parcels_correctly() {
-        val original = PayPalVaultRequest(
-            hasUserLocationConsent = true,
-            shouldOfferCredit = true,
-            localeCode = "fr_FR",
-            billingAgreementDescription = "Vault description",
-            isShippingAddressRequired = true,
-            isShippingAddressEditable = true,
-            displayName = "My Vault Store",
-            merchantAccountId = "vault_merchant",
-            riskCorrelationId = "vault_risk",
-            userAuthenticationEmail = "vault@example.com",
-            userAction = PayPalPaymentUserAction.USER_ACTION_COMMIT
-        )
+        val original =
+            PayPalVaultRequest(
+                hasUserLocationConsent = true,
+                shouldOfferCredit = true,
+                localeCode = "fr_FR",
+                billingAgreementDescription = "Vault description",
+                isShippingAddressRequired = true,
+                isShippingAddressEditable = true,
+                displayName = "My Vault Store",
+                merchantAccountId = "vault_merchant",
+                riskCorrelationId = "vault_risk",
+                userAuthenticationEmail = "vault@example.com",
+                userAction = PayPalPaymentUserAction.USER_ACTION_COMMIT,
+            )
 
         val parcel = Parcel.obtain()
         original.writeToParcel(parcel, 0)

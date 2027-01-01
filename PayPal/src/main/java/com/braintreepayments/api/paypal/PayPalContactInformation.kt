@@ -12,5 +12,5 @@ import kotlinx.parcelize.Parcelize
 @Parcelize
 data class PayPalContactInformation(
     val recipientEmail: String? = null,
-    val recipentPhoneNumber: PayPalPhoneNumber? = null
+    val recipentPhoneNumber: PayPalPhoneNumber? = null,
 ) : Parcelable

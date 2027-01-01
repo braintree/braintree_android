@@ -43,17 +43,17 @@ class PayPalClient internal constructor(
         GetDefaultAppUseCase(merchantRepository.applicationContext.packageManager),
     getAppLinksCompatibleBrowserUseCase: GetAppLinksCompatibleBrowserUseCase =
         GetAppLinksCompatibleBrowserUseCase(getDefaultAppUseCase),
-    getReturnLinkTypeUseCase: GetReturnLinkTypeUseCase = GetReturnLinkTypeUseCase(
-        merchantRepository,
-        getDefaultAppUseCase,
-        getAppLinksCompatibleBrowserUseCase
-    ),
+    getReturnLinkTypeUseCase: GetReturnLinkTypeUseCase =
+        GetReturnLinkTypeUseCase(
+            merchantRepository,
+            getDefaultAppUseCase,
+            getAppLinksCompatibleBrowserUseCase,
+        ),
     private val getReturnLinkUseCase: GetReturnLinkUseCase = GetReturnLinkUseCase(merchantRepository),
     private val analyticsParamRepository: AnalyticsParamRepository = AnalyticsParamRepository.instance,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Main,
-    private val coroutineScope: CoroutineScope = CoroutineScope(dispatcher)
+    private val coroutineScope: CoroutineScope = CoroutineScope(dispatcher),
 ) {
-
     /**
      * True if `tokenize()` was called with a Vault request object type
      */
@@ -90,21 +90,22 @@ class PayPalClient internal constructor(
         context: Context,
         authorization: String,
         appLinkReturnUrl: Uri,
-        deepLinkFallbackUrlScheme: String? = null
+        deepLinkFallbackUrlScheme: String? = null,
     ) : this(
         BraintreeClient(
             context = context,
             authorization = authorization,
             deepLinkFallbackUrlScheme = deepLinkFallbackUrlScheme,
-            appLinkReturnUri = appLinkReturnUrl
-        )
+            appLinkReturnUri = appLinkReturnUrl,
+        ),
     )
 
     init {
-        analyticsParamRepository.linkType = when (getReturnLinkTypeUseCase()) {
-            ReturnLinkTypeResult.APP_LINK -> LinkType.APP_LINK
-            ReturnLinkTypeResult.DEEP_LINK -> LinkType.DEEP_LINK
-        }
+        analyticsParamRepository.linkType =
+            when (getReturnLinkTypeUseCase()) {
+                ReturnLinkTypeResult.APP_LINK -> LinkType.APP_LINK
+                ReturnLinkTypeResult.DEEP_LINK -> LinkType.DEEP_LINK
+            }
     }
 
     /**
@@ -124,7 +125,7 @@ class PayPalClient internal constructor(
     fun createPaymentAuthRequest(
         context: Context,
         payPalRequest: PayPalRequest,
-        callback: PayPalPaymentAuthCallback
+        callback: PayPalPaymentAuthCallback,
     ) {
         coroutineScope.launch {
             val result = createPaymentAuthRequest(context, payPalRequest)
@@ -147,16 +148,17 @@ class PayPalClient internal constructor(
     @OptIn(ExperimentalBetaApi::class)
     suspend fun createPaymentAuthRequest(
         context: Context,
-        payPalRequest: PayPalRequest
+        payPalRequest: PayPalRequest,
     ): PayPalPaymentAuthRequest {
         shopperSessionId = payPalRequest.shopperSessionId
         isVaultRequest = payPalRequest is PayPalVaultRequest
         analyticsParamRepository.didEnablePayPalAppSwitch = payPalRequest.enablePayPalAppSwitch
-        val analyticsEventParams = AnalyticsEventParams(
-            contextId = null,
-            isVaultRequest = isVaultRequest,
-            shopperSessionId = shopperSessionId
-        )
+        val analyticsEventParams =
+            AnalyticsEventParams(
+                contextId = null,
+                isVaultRequest = isVaultRequest,
+                shopperSessionId = shopperSessionId,
+            )
         braintreeClient.sendAnalyticsEvent(PayPalAnalytics.TOKENIZATION_STARTED, analyticsEventParams)
 
         try {
@@ -165,7 +167,7 @@ class PayPalClient internal constructor(
                 val requestFailure = PayPalPaymentAuthRequest.Failure(BraintreeException(PAYPAL_NOT_ENABLED_MESSAGE))
                 sendCreatePaymentAuthFailureEvent(
                     requestFailure,
-                    analyticsEventParams
+                    analyticsEventParams,
                 )
                 return requestFailure
             } else {
@@ -175,7 +177,7 @@ class PayPalClient internal constructor(
             if (e is CancellationException) throw e
             sendCreatePaymentAuthFailureEvent(
                 PayPalPaymentAuthRequest.Failure(e),
-                analyticsEventParams
+                analyticsEventParams,
             )
             return PayPalPaymentAuthRequest.Failure(e)
         }
@@ -185,20 +187,22 @@ class PayPalClient internal constructor(
     private suspend fun sendPayPalRequest(
         context: Context,
         payPalRequest: PayPalRequest,
-        configuration: Configuration
-    ): PayPalPaymentAuthRequest {
-        return try {
-            val payPalResponse = internalPayPalClient.sendRequest(
-                context,
-                payPalRequest,
-                configuration,
-            )
+        configuration: Configuration,
+    ): PayPalPaymentAuthRequest =
+        try {
+            val payPalResponse =
+                internalPayPalClient.sendRequest(
+                    context,
+                    payPalRequest,
+                    configuration,
+                )
 
-            val analyticsEventParams = AnalyticsEventParams(
-                contextId = payPalResponse.contextId,
-                isVaultRequest = isVaultRequest,
-                shopperSessionId = shopperSessionId
-            )
+            val analyticsEventParams =
+                AnalyticsEventParams(
+                    contextId = payPalResponse.contextId,
+                    isVaultRequest = isVaultRequest,
+                    shopperSessionId = shopperSessionId,
+                )
 
             try {
                 payPalResponse.browserSwitchOptions = buildBrowserSwitchOptions(payPalResponse)
@@ -221,32 +225,31 @@ class PayPalClient internal constructor(
                 AnalyticsEventParams(
                     contextId = null,
                     isVaultRequest = isVaultRequest,
-                    shopperSessionId = shopperSessionId
-                )
+                    shopperSessionId = shopperSessionId,
+                ),
             )
             failure
         }
-    }
 
     @Throws(JSONException::class, BraintreeException::class)
-    private fun buildBrowserSwitchOptions(
-        paymentAuthRequest: PayPalPaymentAuthRequestParams
-    ): BrowserSwitchOptions {
-        val paymentType = if (paymentAuthRequest.isVaultRequest) {
-            "billing-agreement"
-        } else {
-            "single-payment"
-        }
+    private fun buildBrowserSwitchOptions(paymentAuthRequest: PayPalPaymentAuthRequestParams): BrowserSwitchOptions {
+        val paymentType =
+            if (paymentAuthRequest.isVaultRequest) {
+                "billing-agreement"
+            } else {
+                "single-payment"
+            }
 
-        val metadata = JSONObject().apply {
-            put("approval-url", paymentAuthRequest.approvalUrl)
-            put("success-url", paymentAuthRequest.successUrl)
-            put("payment-type", paymentType)
-            put("client-metadata-id", paymentAuthRequest.clientMetadataId)
-            put("merchant-account-id", paymentAuthRequest.merchantAccountId)
-            put("source", "paypal-browser")
-            put("intent", paymentAuthRequest.intent)
-        }
+        val metadata =
+            JSONObject().apply {
+                put("approval-url", paymentAuthRequest.approvalUrl)
+                put("success-url", paymentAuthRequest.successUrl)
+                put("payment-type", paymentType)
+                put("client-metadata-id", paymentAuthRequest.clientMetadataId)
+                put("merchant-account-id", paymentAuthRequest.merchantAccountId)
+                put("source", "paypal-browser")
+                put("intent", paymentAuthRequest.intent)
+            }
 
         val approvalUri = Uri.parse(paymentAuthRequest.approvalUrl)
 
@@ -283,7 +286,7 @@ class PayPalClient internal constructor(
      */
     fun tokenize(
         paymentAuthResult: PayPalPaymentAuthResult.Success,
-        callback: PayPalTokenizeCallback
+        callback: PayPalTokenizeCallback,
     ) {
         coroutineScope.launch {
             val result = tokenize(paymentAuthResult)
@@ -302,9 +305,7 @@ class PayPalClient internal constructor(
      * @return [PayPalResult]
      */
     @Suppress("SwallowedException")
-    suspend fun tokenize(
-        paymentAuthResult: PayPalPaymentAuthResult.Success
-    ): PayPalResult {
+    suspend fun tokenize(paymentAuthResult: PayPalPaymentAuthResult.Success): PayPalResult {
         val browserSwitchResult = paymentAuthResult.browserSwitchSuccess
         val metadata = browserSwitchResult.requestMetadata
         val clientMetadataId = Json.optString(metadata, "client-metadata-id", null)
@@ -319,28 +320,31 @@ class PayPalClient internal constructor(
         val isAppSwitchFlow = !switchInitiatedTime.isNullOrEmpty()
 
         val contextId = approvalUrl?.toUri()?.getQueryParameter(tokenKey)?.takeIf { it.isNotEmpty() }
-        val analyticsEventParams = AnalyticsEventParams(
-            contextId = contextId,
-            isVaultRequest = isVaultRequest,
-            shopperSessionId = shopperSessionId,
-            appSwitchUrl = paymentAuthResult.browserSwitchSuccess.returnUrl.toString()
-        )
+        val analyticsEventParams =
+            AnalyticsEventParams(
+                contextId = contextId,
+                isVaultRequest = isVaultRequest,
+                shopperSessionId = shopperSessionId,
+                appSwitchUrl = paymentAuthResult.browserSwitchSuccess.returnUrl.toString(),
+            )
 
         return try {
-            val urlResponseData = parseUrlResponseData(
-                uri = browserSwitchResult.returnUrl,
-                successUrl = successUrl,
-                approvalUrl = approvalUrl,
-                tokenKey = tokenKey
-            )
+            val urlResponseData =
+                parseUrlResponseData(
+                    uri = browserSwitchResult.returnUrl,
+                    successUrl = successUrl,
+                    approvalUrl = approvalUrl,
+                    tokenKey = tokenKey,
+                )
 
-            val payPalAccount = PayPalAccount(
-                clientMetadataId,
-                urlResponseData,
-                payPalIntent,
-                merchantAccountId,
-                paymentType
-            )
+            val payPalAccount =
+                PayPalAccount(
+                    clientMetadataId,
+                    urlResponseData,
+                    payPalIntent,
+                    merchantAccountId,
+                    paymentType,
+                )
 
             val payPalAccountNonce = internalPayPalClient.tokenize(payPalAccount)
             sendTokenizeSuccessEvent(analyticsEventParams)
@@ -358,13 +362,13 @@ class PayPalClient internal constructor(
     @Throws(
         JSONException::class,
         UserCanceledException::class,
-        PayPalBrowserSwitchException::class
+        PayPalBrowserSwitchException::class,
     )
     private fun parseUrlResponseData(
         uri: Uri,
         successUrl: String?,
         approvalUrl: String?,
-        tokenKey: String
+        tokenKey: String,
     ): JSONObject {
         val status = uri.lastPathSegment
         if (successUrl?.toUri()?.lastPathSegment != status) {
@@ -374,19 +378,22 @@ class PayPalClient internal constructor(
         val requestXoToken = approvalUrl?.toUri()?.getQueryParameter(tokenKey)
         val responseXoToken = uri.getQueryParameter(tokenKey)
         if (TextUtils.equals(requestXoToken, responseXoToken)) {
-            val client = JSONObject().apply {
-                put("environment", null)
-            }
+            val client =
+                JSONObject().apply {
+                    put("environment", null)
+                }
 
-            val response = JSONObject().apply {
-                put("webURL", uri.toString())
-            }
+            val response =
+                JSONObject().apply {
+                    put("webURL", uri.toString())
+                }
 
-            val urlResponseData = JSONObject().apply {
-                put("client", client)
-                put("response", response)
-                put("response_type", "web")
-            }
+            val urlResponseData =
+                JSONObject().apply {
+                    put("client", client)
+                    put("response", response)
+                    put("response_type", "web")
+                }
             return urlResponseData
         } else {
             throw PayPalBrowserSwitchException(BROWSER_SWITCH_EXCEPTION_MESSAGE)
@@ -395,11 +402,11 @@ class PayPalClient internal constructor(
 
     private fun sendCreatePaymentAuthFailureEvent(
         failure: PayPalPaymentAuthRequest.Failure,
-        analyticsEventParams: AnalyticsEventParams
+        analyticsEventParams: AnalyticsEventParams,
     ) {
         braintreeClient.sendAnalyticsEvent(
             eventName = PayPalAnalytics.TOKENIZATION_FAILED,
-            params = analyticsEventParams.copy(errorDescription = failure.error.message)
+            params = analyticsEventParams.copy(errorDescription = failure.error.message),
         )
         analyticsParamRepository.reset()
     }
@@ -422,22 +429,21 @@ class PayPalClient internal constructor(
     ) {
         braintreeClient.sendAnalyticsEvent(
             PayPalAnalytics.TOKENIZATION_FAILED,
-            analyticsEventParams.copy(errorDescription = failure.error.message)
+            analyticsEventParams.copy(errorDescription = failure.error.message),
         )
         analyticsParamRepository.reset()
     }
 
-    private fun sendTokenizeSuccessEvent(
-        analyticsEventParams: AnalyticsEventParams,
-    ) {
+    private fun sendTokenizeSuccessEvent(analyticsEventParams: AnalyticsEventParams) {
         braintreeClient.sendAnalyticsEvent(PayPalAnalytics.TOKENIZATION_SUCCEEDED, analyticsEventParams)
         analyticsParamRepository.reset()
     }
 
     companion object {
-        internal const val PAYPAL_NOT_ENABLED_MESSAGE = "PayPal is not enabled. " +
-            "See https://developer.paypal.com/braintree/docs/guides/paypal/overview/android/v5 " +
-            "for more information."
+        internal const val PAYPAL_NOT_ENABLED_MESSAGE =
+            "PayPal is not enabled. " +
+                "See https://developer.paypal.com/braintree/docs/guides/paypal/overview/android/v5 " +
+                "for more information."
 
         internal const val BROWSER_SWITCH_EXCEPTION_MESSAGE = "The response contained inconsistent data."
     }

@@ -10,8 +10,9 @@ import org.json.JSONObject
  * @property id The PayPal-assigned campaign identifier.
  */
 @Parcelize
-data class PayPalCampaign(val id: String) : Parcelable {
-
+data class PayPalCampaign(
+    val id: String,
+) : Parcelable {
     internal fun toJson(): JSONObject = JSONObject().put(CAMPAIGN_ID_KEY, id)
 
     companion object {

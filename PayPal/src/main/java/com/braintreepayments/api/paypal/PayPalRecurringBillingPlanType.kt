@@ -24,5 +24,5 @@ enum class PayPalRecurringBillingPlanType {
     /**
      * Fixed amount, fixed frequency, no defined duration. (E.g., Streaming service).
      */
-    SUBSCRIPTION
+    SUBSCRIPTION,
 }

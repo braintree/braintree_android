@@ -3,8 +3,9 @@ package com.braintreepayments.api.paypal
 /**
  * The call-to-action in the PayPal flow
  */
-enum class PayPalPaymentUserAction(internal val stringValue: String) {
-
+enum class PayPalPaymentUserAction(
+    internal val stringValue: String,
+) {
     /**
      * Shows the default call-to-action text on the PayPal Express Checkout page. This option
      * indicates that a final confirmation will be shown on the merchant checkout site before the

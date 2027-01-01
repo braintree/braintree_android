@@ -24,7 +24,6 @@ import kotlin.test.assertTrue
 
 @ExtendWith(RobolectricExtension::class)
 class PayPalCheckoutRequestUnitTest {
-
     @OptIn(ExperimentalBetaApi::class)
     @Test
     fun `successfully creates PayPalCheckoutRequest with default values`() {
@@ -119,10 +118,11 @@ class PayPalCheckoutRequestUnitTest {
         request.lineItems = lineItems
         request.campaigns = listOf(PayPalCampaign("campaign-1"))
 
-        val parcel = Parcel.obtain().apply {
-            request.writeToParcel(this, 0)
-            setDataPosition(0)
-        }
+        val parcel =
+            Parcel.obtain().apply {
+                request.writeToParcel(this, 0)
+                setDataPosition(0)
+            }
         val parceled = parcelableCreator<PayPalCheckoutRequest>().createFromParcel(parcel)
         assertEquals("12.34", parceled.amount)
         assertEquals("USD", parceled.currencyCode)
@@ -151,17 +151,19 @@ class PayPalCheckoutRequestUnitTest {
     @Throws(JSONException::class)
     fun `creates requestBody and sets userAuthenticationEmail when not null`() {
         val payerEmail = "payer_email@example.com"
-        val request = PayPalCheckoutRequest("1.00", true).apply {
-            userAuthenticationEmail = payerEmail
-        }
+        val request =
+            PayPalCheckoutRequest("1.00", true).apply {
+                userAuthenticationEmail = payerEmail
+            }
 
-        val requestBody = request.createRequestBody(
-            configuration = mockk<Configuration>(relaxed = true),
-            authorization = mockk<Authorization>(relaxed = true),
-            successUrl = "success_url",
-            cancelUrl = "cancel_url",
-            appLink = null
-        )
+        val requestBody =
+            request.createRequestBody(
+                configuration = mockk<Configuration>(relaxed = true),
+                authorization = mockk<Authorization>(relaxed = true),
+                successUrl = "success_url",
+                cancelUrl = "cancel_url",
+                appLink = null,
+            )
 
         assertTrue(requestBody.contains("\"payer_email\":" + "\"" + payerEmail + "\""))
     }
@@ -170,17 +172,19 @@ class PayPalCheckoutRequestUnitTest {
     @Throws(JSONException::class)
     fun `creates requestBody and does not set userAuthenticationEmail when it is empty`() {
         val payerEmail = ""
-        val request = PayPalCheckoutRequest("1.00", true).apply {
-            userAuthenticationEmail = payerEmail
-        }
+        val request =
+            PayPalCheckoutRequest("1.00", true).apply {
+                userAuthenticationEmail = payerEmail
+            }
 
-        val requestBody = request.createRequestBody(
-            configuration = mockk<Configuration>(relaxed = true),
-            authorization = mockk<Authorization>(relaxed = true),
-            successUrl = "success_url",
-            cancelUrl = "cancel_url",
-            appLink = null
-        )
+        val requestBody =
+            request.createRequestBody(
+                configuration = mockk<Configuration>(relaxed = true),
+                authorization = mockk<Authorization>(relaxed = true),
+                successUrl = "success_url",
+                cancelUrl = "cancel_url",
+                appLink = null,
+            )
 
         assertFalse(requestBody.contains("\"payer_email\":" + "\"" + payerEmail + "\""))
     }
@@ -188,17 +192,19 @@ class PayPalCheckoutRequestUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `creates requestBody with paypal_campaigns when campaigns are set`() {
-        val request = PayPalCheckoutRequest("1.00", true).apply {
-            campaigns = listOf(PayPalCampaign("campaign-1"), PayPalCampaign("campaign-2"))
-        }
+        val request =
+            PayPalCheckoutRequest("1.00", true).apply {
+                campaigns = listOf(PayPalCampaign("campaign-1"), PayPalCampaign("campaign-2"))
+            }
 
-        val requestBody = request.createRequestBody(
-            configuration = mockk<Configuration>(relaxed = true),
-            authorization = mockk<Authorization>(relaxed = true),
-            successUrl = "success_url",
-            cancelUrl = "cancel_url",
-            appLink = null
-        )
+        val requestBody =
+            request.createRequestBody(
+                configuration = mockk<Configuration>(relaxed = true),
+                authorization = mockk<Authorization>(relaxed = true),
+                successUrl = "success_url",
+                cancelUrl = "cancel_url",
+                appLink = null,
+            )
 
         val campaigns = JSONObject(requestBody).getJSONArray("paypal_campaigns")
         assertEquals(2, campaigns.length())
@@ -211,13 +217,14 @@ class PayPalCheckoutRequestUnitTest {
     fun `creates requestBody without paypal_campaigns when campaigns are empty`() {
         val request = PayPalCheckoutRequest("1.00", true)
 
-        val requestBody = request.createRequestBody(
-            configuration = mockk<Configuration>(relaxed = true),
-            authorization = mockk<Authorization>(relaxed = true),
-            successUrl = "success_url",
-            cancelUrl = "cancel_url",
-            appLink = null
-        )
+        val requestBody =
+            request.createRequestBody(
+                configuration = mockk<Configuration>(relaxed = true),
+                authorization = mockk<Authorization>(relaxed = true),
+                successUrl = "success_url",
+                cancelUrl = "cancel_url",
+                appLink = null,
+            )
 
         assertFalse(JSONObject(requestBody).has("paypal_campaigns"))
     }
@@ -227,17 +234,19 @@ class PayPalCheckoutRequestUnitTest {
     fun `creates requestBody and sets shippingCallbackUri when not null`() {
         val urlString = "https://www.example.com/path"
         val uri = Uri.parse(urlString)
-        val request = PayPalCheckoutRequest("1.00", true).apply {
-            shippingCallbackUrl = uri
-        }
+        val request =
+            PayPalCheckoutRequest("1.00", true).apply {
+                shippingCallbackUrl = uri
+            }
 
-        val requestBody = request.createRequestBody(
-            configuration = mockk<Configuration>(relaxed = true),
-            authorization = mockk<Authorization>(relaxed = true),
-            successUrl = "success_url",
-            cancelUrl = "cancel_url",
-            appLink = "universal_url"
-        )
+        val requestBody =
+            request.createRequestBody(
+                configuration = mockk<Configuration>(relaxed = true),
+                authorization = mockk<Authorization>(relaxed = true),
+                successUrl = "success_url",
+                cancelUrl = "cancel_url",
+                appLink = "universal_url",
+            )
 
         val jsonObject = JSONObject(requestBody)
         assertEquals(urlString, jsonObject.getString("shipping_callback_url"))
@@ -247,21 +256,23 @@ class PayPalCheckoutRequestUnitTest {
     @ValueSource(strings = ["", "some@email.com"])
     @Throws(JSONException::class)
     fun `creates requestBody and sets appSwitchParameters regardless of userAuthenticationEmail value`(
-        payerEmail: String
+        payerEmail: String,
     ) {
-        val request = PayPalCheckoutRequest("1.00", true).apply {
-            enablePayPalAppSwitch = true
-            userAuthenticationEmail = payerEmail
-        }
+        val request =
+            PayPalCheckoutRequest("1.00", true).apply {
+                enablePayPalAppSwitch = true
+                userAuthenticationEmail = payerEmail
+            }
         val appLink = "universal_url"
 
-        val requestBody = request.createRequestBody(
-            configuration = mockk<Configuration>(relaxed = true),
-            authorization = mockk<Authorization>(relaxed = true),
-            successUrl = "success_url",
-            cancelUrl = "cancel_url",
-            appLink = appLink
-        )
+        val requestBody =
+            request.createRequestBody(
+                configuration = mockk<Configuration>(relaxed = true),
+                authorization = mockk<Authorization>(relaxed = true),
+                successUrl = "success_url",
+                cancelUrl = "cancel_url",
+                appLink = appLink,
+            )
 
         val jsonObject = JSONObject(requestBody)
         assertTrue(jsonObject.getBoolean("launch_paypal_app"))
@@ -275,17 +286,19 @@ class PayPalCheckoutRequestUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `creates requestBody and sets shopperInsightsSessionId`() {
-        val request = PayPalCheckoutRequest("1.00", true).apply {
-            shopperSessionId = "shopper-insights-id"
-        }
+        val request =
+            PayPalCheckoutRequest("1.00", true).apply {
+                shopperSessionId = "shopper-insights-id"
+            }
 
-        val requestBody = request.createRequestBody(
-            configuration = mockk<Configuration>(relaxed = true),
-            authorization = mockk<Authorization>(relaxed = true),
-            successUrl = "success_url",
-            cancelUrl = "cancel_url",
-            appLink = "universal_url"
-        )
+        val requestBody =
+            request.createRequestBody(
+                configuration = mockk<Configuration>(relaxed = true),
+                authorization = mockk<Authorization>(relaxed = true),
+                successUrl = "success_url",
+                cancelUrl = "cancel_url",
+                appLink = "universal_url",
+            )
 
         assertTrue(requestBody.contains("\"shopper_session_id\":" + "\"shopper-insights-id\""))
     }
@@ -295,13 +308,14 @@ class PayPalCheckoutRequestUnitTest {
     fun `creates requestBody and does not set shippingCallbackUri when null`() {
         val request = PayPalCheckoutRequest("1.00", true)
 
-        val requestBody = request.createRequestBody(
-            configuration = mockk<Configuration>(relaxed = true),
-            authorization = mockk<Authorization>(relaxed = true),
-            successUrl = "success_url",
-            cancelUrl = "cancel_url",
-            appLink = null
-        )
+        val requestBody =
+            request.createRequestBody(
+                configuration = mockk<Configuration>(relaxed = true),
+                authorization = mockk<Authorization>(relaxed = true),
+                successUrl = "success_url",
+                cancelUrl = "cancel_url",
+                appLink = null,
+            )
 
         val jsonObject = JSONObject(requestBody)
         assertFalse(jsonObject.has("shipping_callback_url"))
@@ -310,17 +324,19 @@ class PayPalCheckoutRequestUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `creates requestBody and does not set shippingCallbackUri when empty`() {
-        val request = PayPalCheckoutRequest("1.00", true).apply {
-            shippingCallbackUrl = Uri.parse("")
-        }
+        val request =
+            PayPalCheckoutRequest("1.00", true).apply {
+                shippingCallbackUrl = Uri.parse("")
+            }
 
-        val requestBody = request.createRequestBody(
-            configuration = mockk<Configuration>(relaxed = true),
-            authorization = mockk<Authorization>(relaxed = true),
-            successUrl = "success_url",
-            cancelUrl = "cancel_url",
-            appLink = null
-        )
+        val requestBody =
+            request.createRequestBody(
+                configuration = mockk<Configuration>(relaxed = true),
+                authorization = mockk<Authorization>(relaxed = true),
+                successUrl = "success_url",
+                cancelUrl = "cancel_url",
+                appLink = null,
+            )
 
         val jsonObject = JSONObject(requestBody)
         assertFalse(jsonObject.has("shipping_callback_url"))
@@ -329,17 +345,19 @@ class PayPalCheckoutRequestUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `creates requestBody and sets userPhoneNumber when not null`() {
-        val request = PayPalCheckoutRequest("1.00", true).apply {
-            userPhoneNumber = PayPalPhoneNumber("1", "1231231234")
-        }
+        val request =
+            PayPalCheckoutRequest("1.00", true).apply {
+                userPhoneNumber = PayPalPhoneNumber("1", "1231231234")
+            }
 
-        val requestBody = request.createRequestBody(
-            configuration = mockk<Configuration>(relaxed = true),
-            authorization = mockk<Authorization>(relaxed = true),
-            successUrl = "success_url",
-            cancelUrl = "cancel_url",
-            appLink = null
-        )
+        val requestBody =
+            request.createRequestBody(
+                configuration = mockk<Configuration>(relaxed = true),
+                authorization = mockk<Authorization>(relaxed = true),
+                successUrl = "success_url",
+                cancelUrl = "cancel_url",
+                appLink = null,
+            )
 
         assertTrue(requestBody.contains("\"payer_phone\":{\"country_code\":\"1\",\"national_number\":\"1231231234\"}"))
     }
@@ -347,39 +365,44 @@ class PayPalCheckoutRequestUnitTest {
     @Test
     @Throws(JSONException::class)
     fun `creates requestBody and sets contactInformation when not null`() {
-        val request = PayPalCheckoutRequest("1.00", true).apply {
-            contactInformation = PayPalContactInformation("some@email.com", PayPalPhoneNumber("1", "1234567890"))
-        }
+        val request =
+            PayPalCheckoutRequest("1.00", true).apply {
+                contactInformation = PayPalContactInformation("some@email.com", PayPalPhoneNumber("1", "1234567890"))
+            }
 
-        val requestBody = request.createRequestBody(
-            configuration = mockk<Configuration>(relaxed = true),
-            authorization = mockk<Authorization>(relaxed = true),
-            successUrl = "success_url",
-            cancelUrl = "cancel_url",
-            appLink = null
-        )
+        val requestBody =
+            request.createRequestBody(
+                configuration = mockk<Configuration>(relaxed = true),
+                authorization = mockk<Authorization>(relaxed = true),
+                successUrl = "success_url",
+                cancelUrl = "cancel_url",
+                appLink = null,
+            )
 
         assertTrue(requestBody.contains("\"recipient_email\":\"some@email.com\""))
-        assertTrue(requestBody.contains(
-            "\"international_phone\":{\"country_code\":\"1\",\"national_number\":\"1234567890\"}"
-            )
+        assertTrue(
+            requestBody.contains(
+                "\"international_phone\":{\"country_code\":\"1\",\"national_number\":\"1234567890\"}",
+            ),
         )
     }
 
     @Test
     @Throws(JSONException::class)
     fun `creates requestBody and sets contactPreference when not null`() {
-        val request = PayPalCheckoutRequest("1.00", true).apply {
-            contactPreference = PayPalContactPreference.UPDATE_CONTACT_INFORMATION
-        }
+        val request =
+            PayPalCheckoutRequest("1.00", true).apply {
+                contactPreference = PayPalContactPreference.UPDATE_CONTACT_INFORMATION
+            }
 
-        val requestBody = request.createRequestBody(
-            configuration = mockk<Configuration>(relaxed = true),
-            authorization = mockk<Authorization>(relaxed = true),
-            successUrl = "success_url",
-            cancelUrl = "cancel_url",
-            appLink = null
-        )
+        val requestBody =
+            request.createRequestBody(
+                configuration = mockk<Configuration>(relaxed = true),
+                authorization = mockk<Authorization>(relaxed = true),
+                successUrl = "success_url",
+                cancelUrl = "cancel_url",
+                appLink = null,
+            )
 
         assertTrue(requestBody.contains("\"contact_preference\":\"UPDATE_CONTACT_INFO\""))
     }
@@ -389,13 +412,14 @@ class PayPalCheckoutRequestUnitTest {
     fun `creates requestBody and does not set contactPreference when null`() {
         val request = PayPalCheckoutRequest("1.00", true)
 
-        val requestBody = request.createRequestBody(
-            configuration = mockk<Configuration>(relaxed = true),
-            authorization = mockk<Authorization>(relaxed = true),
-            successUrl = "success_url",
-            cancelUrl = "cancel_url",
-            appLink = null
-        )
+        val requestBody =
+            request.createRequestBody(
+                configuration = mockk<Configuration>(relaxed = true),
+                authorization = mockk<Authorization>(relaxed = true),
+                successUrl = "success_url",
+                cancelUrl = "cancel_url",
+                appLink = null,
+            )
 
         assertFalse(requestBody.contains("contact_preference"))
     }
@@ -412,18 +436,19 @@ class PayPalCheckoutRequestUnitTest {
                 handlingTotal = null,
                 insuranceTotal = null,
                 shippingDiscount = null,
-                discountTotal = null
+                discountTotal = null,
             )
 
         request.amountBreakdown = amountBreakdown
 
-        val requestBody = request.createRequestBody(
-            configuration = mockk<Configuration>(relaxed = true),
-            authorization = mockk<Authorization>(relaxed = true),
-            successUrl = "success_url",
-            cancelUrl = "cancel_url",
-            appLink = null
-        )
+        val requestBody =
+            request.createRequestBody(
+                configuration = mockk<Configuration>(relaxed = true),
+                authorization = mockk<Authorization>(relaxed = true),
+                successUrl = "success_url",
+                cancelUrl = "cancel_url",
+                appLink = null,
+            )
 
         assertTrue(requestBody.contains("\"item_total\":\"10.00\""))
         assertFalse(requestBody.contains("insurance"))
@@ -445,18 +470,19 @@ class PayPalCheckoutRequestUnitTest {
                 handlingTotal = "0.50",
                 insuranceTotal = "1.00",
                 shippingDiscount = "0.25",
-                discountTotal = "2.00"
+                discountTotal = "2.00",
             )
 
         request.amountBreakdown = breakdownWithAllFields
 
-        val requestBody = request.createRequestBody(
-            configuration = mockk<Configuration>(relaxed = true),
-            authorization = mockk<Authorization>(relaxed = true),
-            successUrl = "success_url",
-            cancelUrl = "cancel_url",
-            appLink = null
-        )
+        val requestBody =
+            request.createRequestBody(
+                configuration = mockk<Configuration>(relaxed = true),
+                authorization = mockk<Authorization>(relaxed = true),
+                successUrl = "success_url",
+                cancelUrl = "cancel_url",
+                appLink = null,
+            )
 
         assertTrue(requestBody.contains("\"item_total\":\"20.00\""))
         assertTrue(requestBody.contains("\"insurance\":\"1.00\""))
@@ -471,13 +497,14 @@ class PayPalCheckoutRequestUnitTest {
     fun `create requestBody and sets call shouldOfferCredit true`() {
         val request = PayPalCheckoutRequest("1.00", hasUserLocationConsent = false, shouldOfferCredit = true)
 
-        val requestBody = request.createRequestBody(
-            configuration = mockk<Configuration>(relaxed = true),
-            authorization = mockk<Authorization>(relaxed = true),
-            successUrl = "success_url",
-            cancelUrl = "cancel_url",
-            appLink = null
-        )
+        val requestBody =
+            request.createRequestBody(
+                configuration = mockk<Configuration>(relaxed = true),
+                authorization = mockk<Authorization>(relaxed = true),
+                successUrl = "success_url",
+                cancelUrl = "cancel_url",
+                appLink = null,
+            )
 
         assertTrue(requestBody.contains("\"offer_paypal_credit\":true"))
     }

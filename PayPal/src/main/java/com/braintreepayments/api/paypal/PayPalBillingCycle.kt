@@ -30,38 +30,37 @@ import org.json.JSONObject
  * false. Optional if [isTrial] is true.
  */
 @Parcelize
-data class PayPalBillingCycle @JvmOverloads constructor(
-    val isTrial: Boolean,
-    val numberOfExecutions: Int,
-    var interval: PayPalBillingInterval? = null,
-    var intervalCount: Int? = null,
-    var sequence: Int? = null,
-    var startDate: String? = null,
-    var pricing: PayPalBillingPricing? = null
-) : Parcelable {
-
-    fun toJson(): JSONObject {
-        return JSONObject().apply {
-            put(KEY_TRIAL, isTrial)
-            put(KEY_NUMBER_OF_EXECUTIONS, numberOfExecutions)
-            putOpt(KEY_INTERVAL, interval)
-            putOpt(KEY_INTERVAL_COUNT, intervalCount)
-            putOpt(KEY_SEQUENCE, sequence)
-            putOpt(KEY_START_DATE, startDate)
-            pricing?.let {
-                put(KEY_PRICING, it.toJson())
+data class PayPalBillingCycle
+    @JvmOverloads
+    constructor(
+        val isTrial: Boolean,
+        val numberOfExecutions: Int,
+        var interval: PayPalBillingInterval? = null,
+        var intervalCount: Int? = null,
+        var sequence: Int? = null,
+        var startDate: String? = null,
+        var pricing: PayPalBillingPricing? = null,
+    ) : Parcelable {
+        fun toJson(): JSONObject =
+            JSONObject().apply {
+                put(KEY_TRIAL, isTrial)
+                put(KEY_NUMBER_OF_EXECUTIONS, numberOfExecutions)
+                putOpt(KEY_INTERVAL, interval)
+                putOpt(KEY_INTERVAL_COUNT, intervalCount)
+                putOpt(KEY_SEQUENCE, sequence)
+                putOpt(KEY_START_DATE, startDate)
+                pricing?.let {
+                    put(KEY_PRICING, it.toJson())
+                }
             }
+
+        companion object {
+            private const val KEY_INTERVAL = "billing_frequency_unit"
+            private const val KEY_INTERVAL_COUNT = "billing_frequency"
+            private const val KEY_NUMBER_OF_EXECUTIONS = "number_of_executions"
+            private const val KEY_SEQUENCE = "sequence"
+            private const val KEY_START_DATE = "start_date"
+            private const val KEY_TRIAL = "trial"
+            private const val KEY_PRICING = "pricing_scheme"
         }
     }
-
-    companion object {
-
-        private const val KEY_INTERVAL = "billing_frequency_unit"
-        private const val KEY_INTERVAL_COUNT = "billing_frequency"
-        private const val KEY_NUMBER_OF_EXECUTIONS = "number_of_executions"
-        private const val KEY_SEQUENCE = "sequence"
-        private const val KEY_START_DATE = "start_date"
-        private const val KEY_TRIAL = "trial"
-        private const val KEY_PRICING = "pricing_scheme"
-    }
-}

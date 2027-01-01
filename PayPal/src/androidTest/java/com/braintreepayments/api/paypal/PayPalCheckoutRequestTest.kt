@@ -18,24 +18,25 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class PayPalCheckoutRequestTest {
-
     private val configuration = Configuration.fromJson(Fixtures.CONFIGURATION_WITH_LIVE_PAYPAL)
     private val authorization = Authorization.fromString(Fixtures.TOKENIZATION_KEY)
 
     @Test
     fun createRequestBody_withMinimalFields_returnsValidJson() {
-        val request = PayPalCheckoutRequest(
-            amount = "1.00",
-            hasUserLocationConsent = true
-        )
+        val request =
+            PayPalCheckoutRequest(
+                amount = "1.00",
+                hasUserLocationConsent = true,
+            )
 
-        val result = request.createRequestBody(
-            configuration,
-            authorization,
-            "https://example.com/success",
-            "https://example.com/cancel",
-            null
-        )
+        val result =
+            request.createRequestBody(
+                configuration,
+                authorization,
+                "https://example.com/success",
+                "https://example.com/cancel",
+                null,
+            )
 
         assertNotNull(result)
         val json = JSONObject(result)
@@ -50,52 +51,56 @@ class PayPalCheckoutRequestTest {
     @Suppress("LongMethod")
     @Test
     fun createRequestBody_withAllFields_returnsValidJson() {
-        val shippingAddress = PostalAddress().apply {
-            streetAddress = "123 Main St"
-            extendedAddress = "Apt 1"
-            locality = "Oakland"
-            region = "CA"
-            postalCode = "94602"
-            countryCodeAlpha2 = "US"
-            recipientName = "John Doe"
-        }
+        val shippingAddress =
+            PostalAddress().apply {
+                streetAddress = "123 Main St"
+                extendedAddress = "Apt 1"
+                locality = "Oakland"
+                region = "CA"
+                postalCode = "94602"
+                countryCodeAlpha2 = "US"
+                recipientName = "John Doe"
+            }
 
-        val request = PayPalCheckoutRequest(
-            amount = "10.00",
-            hasUserLocationConsent = true,
-            intent = PayPalPaymentIntent.SALE,
-            currencyCode = "USD",
-            shouldRequestBillingAgreement = true,
-            shouldOfferPayLater = true,
-            shouldOfferCredit = true,
-            localeCode = "en_US",
-            billingAgreementDescription = "Monthly subscription",
-            isShippingAddressRequired = true,
-            isShippingAddressEditable = false,
-            shippingAddressOverride = shippingAddress,
-            landingPageType = PayPalLandingPageType.LANDING_PAGE_TYPE_LOGIN,
-            displayName = "Test Merchant",
-            merchantAccountId = "merchant_123",
-            riskCorrelationId = "risk_123",
-            userAuthenticationEmail = "test@example.com",
-            userAction = PayPalPaymentUserAction.USER_ACTION_COMMIT,
-            lineItems = listOf(
-                PayPalLineItem(
-                    kind = PayPalLineItemKind.DEBIT,
-                    name = "Item 1",
-                    quantity = "2",
-                    unitAmount = "5.00"
-                )
+        val request =
+            PayPalCheckoutRequest(
+                amount = "10.00",
+                hasUserLocationConsent = true,
+                intent = PayPalPaymentIntent.SALE,
+                currencyCode = "USD",
+                shouldRequestBillingAgreement = true,
+                shouldOfferPayLater = true,
+                shouldOfferCredit = true,
+                localeCode = "en_US",
+                billingAgreementDescription = "Monthly subscription",
+                isShippingAddressRequired = true,
+                isShippingAddressEditable = false,
+                shippingAddressOverride = shippingAddress,
+                landingPageType = PayPalLandingPageType.LANDING_PAGE_TYPE_LOGIN,
+                displayName = "Test Merchant",
+                merchantAccountId = "merchant_123",
+                riskCorrelationId = "risk_123",
+                userAuthenticationEmail = "test@example.com",
+                userAction = PayPalPaymentUserAction.USER_ACTION_COMMIT,
+                lineItems =
+                    listOf(
+                        PayPalLineItem(
+                            kind = PayPalLineItemKind.DEBIT,
+                            name = "Item 1",
+                            quantity = "2",
+                            unitAmount = "5.00",
+                        ),
+                    ),
             )
-        )
 
-        val result = request.createRequestBody(
-            configuration,
-            authorization,
-            "https://example.com/success",
-            "https://example.com/cancel",
-            null
-        )
+        val result =
+            request.createRequestBody(
+                configuration,
+                authorization,
+                "https://example.com/success",
+                "https://example.com/cancel",
+                null,
+            )
 
         assertNotNull(result)
         val json = JSONObject(result)
@@ -134,32 +139,35 @@ class PayPalCheckoutRequestTest {
 
     @Test
     fun createRequestBody_withLineItems_includesItemsArray() {
-        val request = PayPalCheckoutRequest(
-            amount = "15.00",
-            hasUserLocationConsent = true,
-            lineItems = listOf(
-                PayPalLineItem(
-                    kind = PayPalLineItemKind.DEBIT,
-                    name = "Item 1",
-                    quantity = "1",
-                    unitAmount = "10.00"
-                ),
-                PayPalLineItem(
-                    kind = PayPalLineItemKind.DEBIT,
-                    name = "Item 2",
-                    quantity = "1",
-                    unitAmount = "5.00"
-                )
+        val request =
+            PayPalCheckoutRequest(
+                amount = "15.00",
+                hasUserLocationConsent = true,
+                lineItems =
+                    listOf(
+                        PayPalLineItem(
+                            kind = PayPalLineItemKind.DEBIT,
+                            name = "Item 1",
+                            quantity = "1",
+                            unitAmount = "10.00",
+                        ),
+                        PayPalLineItem(
+                            kind = PayPalLineItemKind.DEBIT,
+                            name = "Item 2",
+                            quantity = "1",
+                            unitAmount = "5.00",
+                        ),
+                    ),
             )
-        )
 
-        val result = request.createRequestBody(
-            configuration,
-            authorization,
-            "https://example.com/success",
-            "https://example.com/cancel",
-            null
-        )
+        val result =
+            request.createRequestBody(
+                configuration,
+                authorization,
+                "https://example.com/success",
+                "https://example.com/cancel",
+                null,
+            )
 
         val json = JSONObject(result)
         val lineItems = json.getJSONArray("line_items")
@@ -176,31 +184,34 @@ class PayPalCheckoutRequestTest {
 
     @Test
     fun createRequestBody_withShippingAddressOverride_includesAddressFields() {
-        val address = PostalAddress().apply {
-            streetAddress = "836486 of 22321 Park Lake"
-            extendedAddress = "Suite 200"
-            locality = "Den Haag"
-            region = "ZH"
-            postalCode = "2585 GJ"
-            countryCodeAlpha2 = "NL"
-            recipientName = "Jane Smith"
-        }
+        val address =
+            PostalAddress().apply {
+                streetAddress = "836486 of 22321 Park Lake"
+                extendedAddress = "Suite 200"
+                locality = "Den Haag"
+                region = "ZH"
+                postalCode = "2585 GJ"
+                countryCodeAlpha2 = "NL"
+                recipientName = "Jane Smith"
+            }
 
-        val request = PayPalCheckoutRequest(
-            amount = "1.00",
-            hasUserLocationConsent = true,
-            shippingAddressOverride = address,
-            isShippingAddressRequired = true,
-            isShippingAddressEditable = true
-        )
+        val request =
+            PayPalCheckoutRequest(
+                amount = "1.00",
+                hasUserLocationConsent = true,
+                shippingAddressOverride = address,
+                isShippingAddressRequired = true,
+                isShippingAddressEditable = true,
+            )
 
-        val result = request.createRequestBody(
-            configuration,
-            authorization,
-            "https://example.com/success",
-            "https://example.com/cancel",
-            null
-        )
+        val result =
+            request.createRequestBody(
+                configuration,
+                authorization,
+                "https://example.com/success",
+                "https://example.com/cancel",
+                null,
+            )
 
         val json = JSONObject(result)
         assertEquals("836486 of 22321 Park Lake", json.getString("line1"))
@@ -217,45 +228,50 @@ class PayPalCheckoutRequestTest {
 
     @Test
     fun createRequestBody_withShippingCallbackUrl_includesIt() {
-        val request = PayPalCheckoutRequest(
-            amount = "1.00",
-            hasUserLocationConsent = true,
-            shippingCallbackUrl = Uri.parse("https://example.com/shipping-callback")
-        )
+        val request =
+            PayPalCheckoutRequest(
+                amount = "1.00",
+                hasUserLocationConsent = true,
+                shippingCallbackUrl = Uri.parse("https://example.com/shipping-callback"),
+            )
 
-        val result = request.createRequestBody(
-            configuration,
-            authorization,
-            "https://example.com/success",
-            "https://example.com/cancel",
-            null
-        )
+        val result =
+            request.createRequestBody(
+                configuration,
+                authorization,
+                "https://example.com/success",
+                "https://example.com/cancel",
+                null,
+            )
 
         val json = JSONObject(result)
         assertEquals(
             "https://example.com/shipping-callback",
-            json.getString("shipping_callback_url")
+            json.getString("shipping_callback_url"),
         )
     }
 
     @Test
     fun createRequestBody_withUserPhoneNumber_includesPayerPhone() {
-        val request = PayPalCheckoutRequest(
-            amount = "1.00",
-            hasUserLocationConsent = true,
-            userPhoneNumber = PayPalPhoneNumber(
-                countryCode = "1",
-                nationalNumber = "4085551234"
+        val request =
+            PayPalCheckoutRequest(
+                amount = "1.00",
+                hasUserLocationConsent = true,
+                userPhoneNumber =
+                    PayPalPhoneNumber(
+                        countryCode = "1",
+                        nationalNumber = "4085551234",
+                    ),
             )
-        )
 
-        val result = request.createRequestBody(
-            configuration,
-            authorization,
-            "https://example.com/success",
-            "https://example.com/cancel",
-            null
-        )
+        val result =
+            request.createRequestBody(
+                configuration,
+                authorization,
+                "https://example.com/success",
+                "https://example.com/cancel",
+                null,
+            )
 
         val json = JSONObject(result)
         val payerPhone = json.getJSONObject("payer_phone")
@@ -265,25 +281,29 @@ class PayPalCheckoutRequestTest {
 
     @Test
     fun createRequestBody_withContactInformation_includesRecipientFields() {
-        val request = PayPalCheckoutRequest(
-            amount = "1.00",
-            hasUserLocationConsent = true,
-            contactInformation = PayPalContactInformation(
-                recipientEmail = "recipient@example.com",
-                recipentPhoneNumber = PayPalPhoneNumber(
-                    countryCode = "44",
-                    nationalNumber = "7911123456"
-                )
+        val request =
+            PayPalCheckoutRequest(
+                amount = "1.00",
+                hasUserLocationConsent = true,
+                contactInformation =
+                    PayPalContactInformation(
+                        recipientEmail = "recipient@example.com",
+                        recipentPhoneNumber =
+                            PayPalPhoneNumber(
+                                countryCode = "44",
+                                nationalNumber = "7911123456",
+                            ),
+                    ),
             )
-        )
 
-        val result = request.createRequestBody(
-            configuration,
-            authorization,
-            "https://example.com/success",
-            "https://example.com/cancel",
-            null
-        )
+        val result =
+            request.createRequestBody(
+                configuration,
+                authorization,
+                "https://example.com/success",
+                "https://example.com/cancel",
+                null,
+            )
 
         val json = JSONObject(result)
         assertEquals("recipient@example.com", json.getString("recipient_email"))
@@ -294,19 +314,21 @@ class PayPalCheckoutRequestTest {
 
     @Test
     fun createRequestBody_withContactPreference_includesPreference() {
-        val request = PayPalCheckoutRequest(
-            amount = "1.00",
-            hasUserLocationConsent = true,
-            contactPreference = PayPalContactPreference.RETAIN_CONTACT_INFORMATION
-        )
+        val request =
+            PayPalCheckoutRequest(
+                amount = "1.00",
+                hasUserLocationConsent = true,
+                contactPreference = PayPalContactPreference.RETAIN_CONTACT_INFORMATION,
+            )
 
-        val result = request.createRequestBody(
-            configuration,
-            authorization,
-            "https://example.com/success",
-            "https://example.com/cancel",
-            null
-        )
+        val result =
+            request.createRequestBody(
+                configuration,
+                authorization,
+                "https://example.com/success",
+                "https://example.com/cancel",
+                null,
+            )
 
         val json = JSONObject(result)
         assertEquals("RETAIN_CONTACT_INFO", json.getString("contact_preference"))
@@ -314,19 +336,21 @@ class PayPalCheckoutRequestTest {
 
     @Test
     fun createRequestBody_withAppSwitchEnabled_includesAppSwitchParams() {
-        val request = PayPalCheckoutRequest(
-            amount = "1.00",
-            hasUserLocationConsent = true,
-            enablePayPalAppSwitch = true
-        )
+        val request =
+            PayPalCheckoutRequest(
+                amount = "1.00",
+                hasUserLocationConsent = true,
+                enablePayPalAppSwitch = true,
+            )
 
-        val result = request.createRequestBody(
-            configuration,
-            authorization,
-            "https://example.com/success",
-            "https://example.com/cancel",
-            "https://merchant.example.com/applink"
-        )
+        val result =
+            request.createRequestBody(
+                configuration,
+                authorization,
+                "https://example.com/success",
+                "https://example.com/cancel",
+                "https://merchant.example.com/applink",
+            )
 
         val json = JSONObject(result)
         assertTrue(json.getBoolean("launch_paypal_app"))
@@ -338,19 +362,21 @@ class PayPalCheckoutRequestTest {
 
     @Test
     fun createRequestBody_withAppSwitchEnabledButNoAppLink_excludesAppSwitchParams() {
-        val request = PayPalCheckoutRequest(
-            amount = "1.00",
-            hasUserLocationConsent = true,
-            enablePayPalAppSwitch = true
-        )
+        val request =
+            PayPalCheckoutRequest(
+                amount = "1.00",
+                hasUserLocationConsent = true,
+                enablePayPalAppSwitch = true,
+            )
 
-        val result = request.createRequestBody(
-            configuration,
-            authorization,
-            "https://example.com/success",
-            "https://example.com/cancel",
-            null
-        )
+        val result =
+            request.createRequestBody(
+                configuration,
+                authorization,
+                "https://example.com/success",
+                "https://example.com/cancel",
+                null,
+            )
 
         val json = JSONObject(result)
         assertFalse(json.has("launch_paypal_app"))
@@ -362,55 +388,61 @@ class PayPalCheckoutRequestTest {
     @Suppress("LongMethod")
     @Test
     fun createRequestBody_withRecurringBillingDetails_includesPlanMetadata() {
-        val billingCycle = PayPalBillingCycle(
-            isTrial = false,
-            numberOfExecutions = 12,
-            interval = PayPalBillingInterval.MONTH,
-            intervalCount = 1,
-            sequence = 1,
-            startDate = "2025-01-01",
-            pricing = PayPalBillingPricing(
-                pricingModel = PayPalPricingModel.FIXED,
-                amount = "9.99",
-                reloadThresholdAmount = "5.00"
+        val billingCycle =
+            PayPalBillingCycle(
+                isTrial = false,
+                numberOfExecutions = 12,
+                interval = PayPalBillingInterval.MONTH,
+                intervalCount = 1,
+                sequence = 1,
+                startDate = "2025-01-01",
+                pricing =
+                    PayPalBillingPricing(
+                        pricingModel = PayPalPricingModel.FIXED,
+                        amount = "9.99",
+                        reloadThresholdAmount = "5.00",
+                    ),
             )
-        )
 
-        val trialCycle = PayPalBillingCycle(
-            isTrial = true,
-            numberOfExecutions = 1,
-            interval = PayPalBillingInterval.MONTH,
-            intervalCount = 1,
-            sequence = 0
-        )
+        val trialCycle =
+            PayPalBillingCycle(
+                isTrial = true,
+                numberOfExecutions = 1,
+                interval = PayPalBillingInterval.MONTH,
+                intervalCount = 1,
+                sequence = 0,
+            )
 
-        val recurringDetails = PayPalRecurringBillingDetails(
-            billingCycles = listOf(trialCycle, billingCycle),
-            totalAmount = "119.88",
-            currencyISOCode = "USD",
-            productName = "Premium Plan",
-            oneTimeFeeAmount = "10.00",
-            productDescription = "Monthly premium subscription",
-            productAmount = "9.99",
-            productQuantity = 1,
-            shippingAmount = "0.00",
-            taxAmount = "1.00"
-        )
+        val recurringDetails =
+            PayPalRecurringBillingDetails(
+                billingCycles = listOf(trialCycle, billingCycle),
+                totalAmount = "119.88",
+                currencyISOCode = "USD",
+                productName = "Premium Plan",
+                oneTimeFeeAmount = "10.00",
+                productDescription = "Monthly premium subscription",
+                productAmount = "9.99",
+                productQuantity = 1,
+                shippingAmount = "0.00",
+                taxAmount = "1.00",
+            )
 
-        val request = PayPalCheckoutRequest(
-            amount = "119.88",
-            hasUserLocationConsent = true,
-            recurringBillingDetails = recurringDetails,
-            recurringBillingPlanType = PayPalRecurringBillingPlanType.SUBSCRIPTION
-        )
+        val request =
+            PayPalCheckoutRequest(
+                amount = "119.88",
+                hasUserLocationConsent = true,
+                recurringBillingDetails = recurringDetails,
+                recurringBillingPlanType = PayPalRecurringBillingPlanType.SUBSCRIPTION,
+            )
 
-        val result = request.createRequestBody(
-            configuration,
-            authorization,
-            "https://example.com/success",
-            "https://example.com/cancel",
-            null
-        )
+        val result =
+            request.createRequestBody(
+                configuration,
+                authorization,
+                "https://example.com/success",
+                "https://example.com/cancel",
+                null,
+            )
 
         val json = JSONObject(result)
         assertEquals("SUBSCRIPTION", json.getString("plan_type"))
@@ -449,24 +481,25 @@ class PayPalCheckoutRequestTest {
 
     @Test
     fun parcels_correctly() {
-        val original = PayPalCheckoutRequest(
-            amount = "25.00",
-            hasUserLocationConsent = true,
-            intent = PayPalPaymentIntent.SALE,
-            currencyCode = "EUR",
-            shouldRequestBillingAgreement = true,
-            shouldOfferPayLater = true,
-            shouldOfferCredit = true,
-            localeCode = "de_DE",
-            billingAgreementDescription = "Test description",
-            isShippingAddressRequired = true,
-            isShippingAddressEditable = true,
-            displayName = "My Store",
-            merchantAccountId = "merchant_456",
-            riskCorrelationId = "risk_456",
-            userAuthenticationEmail = "user@example.com",
-            userAction = PayPalPaymentUserAction.USER_ACTION_COMMIT
-        )
+        val original =
+            PayPalCheckoutRequest(
+                amount = "25.00",
+                hasUserLocationConsent = true,
+                intent = PayPalPaymentIntent.SALE,
+                currencyCode = "EUR",
+                shouldRequestBillingAgreement = true,
+                shouldOfferPayLater = true,
+                shouldOfferCredit = true,
+                localeCode = "de_DE",
+                billingAgreementDescription = "Test description",
+                isShippingAddressRequired = true,
+                isShippingAddressEditable = true,
+                displayName = "My Store",
+                merchantAccountId = "merchant_456",
+                riskCorrelationId = "risk_456",
+                userAuthenticationEmail = "user@example.com",
+                userAction = PayPalPaymentUserAction.USER_ACTION_COMMIT,
+            )
 
         val parcel = Parcel.obtain()
         original.writeToParcel(parcel, 0)

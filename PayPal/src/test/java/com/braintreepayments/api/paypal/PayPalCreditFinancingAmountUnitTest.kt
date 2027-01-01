@@ -13,7 +13,6 @@ import kotlin.test.assertNull
 
 @ExtendWith(RobolectricExtension::class)
 class PayPalCreditFinancingAmountUnitTest {
-
     @Test
     fun `from JSON returns empty object if null`() {
         val creditFinancingAmount = PayPalCreditFinancingAmount.fromJson(null)
@@ -59,10 +58,11 @@ class PayPalCreditFinancingAmountUnitTest {
         val json = "{\"currency\": \"USD\", \"value\": \"123.45\"}"
         val preSerialized = PayPalCreditFinancingAmount.fromJson(JSONObject(json))
 
-        val parcel = Parcel.obtain().apply {
-            preSerialized.writeToParcel(this, 0)
-            setDataPosition(0)
-        }
+        val parcel =
+            Parcel.obtain().apply {
+                preSerialized.writeToParcel(this, 0)
+                setDataPosition(0)
+            }
 
         val creditFinancingAmount = parcelableCreator<PayPalCreditFinancingAmount>().createFromParcel(parcel)
 

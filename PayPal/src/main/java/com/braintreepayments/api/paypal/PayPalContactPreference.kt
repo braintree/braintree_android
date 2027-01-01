@@ -4,7 +4,7 @@ package com.braintreepayments.api.paypal
  * Contact information section preference within the payment flow
  */
 enum class PayPalContactPreference(
-    internal val stringValue: String
+    internal val stringValue: String,
 ) {
     /**
      * Disables the contact information section in the payment flow

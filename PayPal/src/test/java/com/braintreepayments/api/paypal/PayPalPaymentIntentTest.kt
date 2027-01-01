@@ -5,7 +5,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 
 class PayPalPaymentIntentTest {
-
     @Test
     fun `Test PayPalPaymentIntent fromString -- accepts case insensitive strings`() {
         assertEquals(PayPalPaymentIntent.ORDER, PayPalPaymentIntent.fromString("order"))

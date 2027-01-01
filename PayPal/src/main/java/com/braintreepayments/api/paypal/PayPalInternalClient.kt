@@ -31,67 +31,72 @@ internal class PayPalInternalClient(
     private val setAppSwitchUseCase: SetAppSwitchUseCase = SetAppSwitchUseCase(AppSwitchRepository.instance),
     private val getAppSwitchUseCase: GetAppSwitchUseCase = GetAppSwitchUseCase(AppSwitchRepository.instance),
     private val resolvePayPalUseCase: ResolvePayPalUseCase = ResolvePayPalUseCase(merchantRepository),
-    private val analyticsParamRepository: AnalyticsParamRepository = AnalyticsParamRepository.instance
+    private val analyticsParamRepository: AnalyticsParamRepository = AnalyticsParamRepository.instance,
 ) {
-
     suspend fun sendRequest(
         context: Context,
         payPalRequest: PayPalRequest,
-        configuration: Configuration
+        configuration: Configuration,
     ): PayPalPaymentAuthRequestParams {
-        val endpoint = if (payPalRequest.isBillingAgreement()) {
-            SETUP_BILLING_AGREEMENT_ENDPOINT
-        } else {
-            CREATE_SINGLE_PAYMENT_ENDPOINT
-        }
+        val endpoint =
+            if (payPalRequest.isBillingAgreement()) {
+                SETUP_BILLING_AGREEMENT_ENDPOINT
+            } else {
+                CREATE_SINGLE_PAYMENT_ENDPOINT
+            }
         val url = "/v1/$endpoint"
 
         if (payPalRequest.enablePayPalAppSwitch) {
             payPalRequest.enablePayPalAppSwitch =
-                deviceInspector.isPayPalInstalled() && resolvePayPalUseCase()
+                deviceInspector.isPayPalInstalled() &&
+                resolvePayPalUseCase()
         }
 
         val returnLinkResult = getReturnLinkUseCase()
-        val navigationLink: String = when (returnLinkResult) {
-            is GetReturnLinkUseCase.ReturnLinkResult.AppLink ->
-                returnLinkResult.appLinkReturnUri.toString()
+        val navigationLink: String =
+            when (returnLinkResult) {
+                is GetReturnLinkUseCase.ReturnLinkResult.AppLink ->
+                    returnLinkResult.appLinkReturnUri.toString()
 
-            is GetReturnLinkUseCase.ReturnLinkResult.DeepLink ->
-                returnLinkResult.deepLinkFallbackUrlScheme + "://onetouch/v1"
+                is GetReturnLinkUseCase.ReturnLinkResult.DeepLink ->
+                    returnLinkResult.deepLinkFallbackUrlScheme + "://onetouch/v1"
 
-            is GetReturnLinkUseCase.ReturnLinkResult.Failure ->
-                throw returnLinkResult.exception
-        }
+                is GetReturnLinkUseCase.ReturnLinkResult.Failure ->
+                    throw returnLinkResult.exception
+            }
 
         val successUrl = "$navigationLink/success"
         val cancelUrl = "$navigationLink/cancel"
 
-        val appLinkParam = if (returnLinkResult is GetReturnLinkUseCase.ReturnLinkResult.AppLink) {
-            merchantRepository.appLinkReturnUri?.toString()
-        } else {
-            null
-        }
+        val appLinkParam =
+            if (returnLinkResult is GetReturnLinkUseCase.ReturnLinkResult.AppLink) {
+                merchantRepository.appLinkReturnUri?.toString()
+            } else {
+                null
+            }
 
-        val baseRequestBody = payPalRequest.createRequestBody(
-            configuration = configuration,
-            authorization = merchantRepository.authorization,
-            successUrl = successUrl,
-            cancelUrl = cancelUrl,
-            appLink = appLinkParam
-        ) ?: throw JSONException("Error creating requestBody")
+        val baseRequestBody =
+            payPalRequest.createRequestBody(
+                configuration = configuration,
+                authorization = merchantRepository.authorization,
+                successUrl = successUrl,
+                cancelUrl = cancelUrl,
+                appLink = appLinkParam,
+            ) ?: throw JSONException("Error creating requestBody")
 
-        val requestBody = if (payPalRequest.enablePayPalAppSwitch && appLinkParam != null) {
-            appendDeviceInfo(context, baseRequestBody)
-        } else {
-            baseRequestBody
-        }
+        val requestBody =
+            if (payPalRequest.enablePayPalAppSwitch && appLinkParam != null) {
+                appendDeviceInfo(context, baseRequestBody)
+            } else {
+                baseRequestBody
+            }
 
         return sendPost(
             url = url,
             requestBody = requestBody,
             payPalRequest = payPalRequest,
             context = context,
-            configuration = configuration
+            configuration = configuration,
         )
     }
 
@@ -106,12 +111,13 @@ internal class PayPalInternalClient(
         requestBody: String,
         payPalRequest: PayPalRequest,
         context: Context,
-        configuration: Configuration
+        configuration: Configuration,
     ): PayPalPaymentAuthRequestParams {
-        val responseBody = braintreeClient.sendPOST(
-            url = url,
-            data = requestBody
-        )
+        val responseBody =
+            braintreeClient.sendPOST(
+                url = url,
+                data = requestBody,
+            )
 
         val payPalPaymentResource = PayPalPaymentResource.fromJson(responseBody)
         val parsedRedirectUri = Uri.parse(payPalPaymentResource.redirectUrl)
@@ -120,38 +126,42 @@ internal class PayPalInternalClient(
 
         setAppSwitchUseCase(
             merchantEnabledAppSwitch = payPalRequest.enablePayPalAppSwitch,
-            appSwitchFlowFromPayPalResponse = payPalPaymentResource.isAppSwitchFlow
+            appSwitchFlowFromPayPalResponse = payPalPaymentResource.isAppSwitchFlow,
         )
 
         val contextId = extractContextId(parsedRedirectUri)
-        val clientMetadataId = payPalRequest.riskCorrelationId ?: run {
-            val dataCollectorRequest = DataCollectorInternalRequest(
-                payPalRequest.hasUserLocationConsent
-            ).apply {
-                applicationGuid = dataCollector.getPayPalInstallationGUID(context)
-                clientMetadataId = contextId
+        val clientMetadataId =
+            payPalRequest.riskCorrelationId ?: run {
+                val dataCollectorRequest =
+                    DataCollectorInternalRequest(
+                        payPalRequest.hasUserLocationConsent,
+                    ).apply {
+                        applicationGuid = dataCollector.getPayPalInstallationGUID(context)
+                        clientMetadataId = contextId
+                    }
+                dataCollector.getClientMetadataId(context, dataCollectorRequest, configuration)
             }
-            dataCollector.getClientMetadataId(context, dataCollectorRequest, configuration)
-        }
 
-        val returnLink: String = when (val returnLinkResult = getReturnLinkUseCase(parsedRedirectUri)) {
-            is GetReturnLinkUseCase.ReturnLinkResult.AppLink ->
-                returnLinkResult.appLinkReturnUri.toString()
+        val returnLink: String =
+            when (val returnLinkResult = getReturnLinkUseCase(parsedRedirectUri)) {
+                is GetReturnLinkUseCase.ReturnLinkResult.AppLink ->
+                    returnLinkResult.appLinkReturnUri.toString()
 
-            is GetReturnLinkUseCase.ReturnLinkResult.DeepLink ->
-                returnLinkResult.deepLinkFallbackUrlScheme + "://onetouch/v1"
+                is GetReturnLinkUseCase.ReturnLinkResult.DeepLink ->
+                    returnLinkResult.deepLinkFallbackUrlScheme + "://onetouch/v1"
 
-            is GetReturnLinkUseCase.ReturnLinkResult.Failure ->
-                throw returnLinkResult.exception
-        }
+                is GetReturnLinkUseCase.ReturnLinkResult.Failure ->
+                    throw returnLinkResult.exception
+            }
 
-        val paymentAuthRequest = PayPalPaymentAuthRequestParams(
-            payPalRequest = payPalRequest,
-            browserSwitchOptions = null,
-            clientMetadataId = clientMetadataId,
-            contextId = contextId,
-            successUrl = "$returnLink/success"
-        )
+        val paymentAuthRequest =
+            PayPalPaymentAuthRequestParams(
+                payPalRequest = payPalRequest,
+                browserSwitchOptions = null,
+                clientMetadataId = clientMetadataId,
+                contextId = contextId,
+                successUrl = "$returnLink/success",
+            )
 
         if (getAppSwitchUseCase()) {
             if (!contextId.isNullOrEmpty()) {
@@ -182,12 +192,13 @@ internal class PayPalInternalClient(
     private fun createAppSwitchUri(
         uri: Uri,
         merchantId: String,
-        payPalRequest: PayPalRequest
+        payPalRequest: PayPalRequest,
     ): Uri {
         val flowType = if (payPalRequest.isBillingAgreement()) "va" else "ecs"
         val fundingSource = payPalRequest.getFundingSource()
 
-        return uri.buildUpon()
+        return uri
+            .buildUpon()
             .appendQueryParameter("source", "braintree_sdk")
             .appendQueryParameter("switch_initiated_time", System.currentTimeMillis().toString())
             .appendQueryParameter("merchant", merchantId)
@@ -196,25 +207,32 @@ internal class PayPalInternalClient(
             .build()
     }
 
-    private fun appendDeviceInfo(context: Context, requestBody: String): String {
+    private fun appendDeviceInfo(
+        context: Context,
+        requestBody: String,
+    ): String {
         val activityManager =
             context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return requestBody
         val memInfo = ActivityManager.MemoryInfo().also { activityManager.getMemoryInfo(it) }
-        return JSONObject(requestBody).apply {
-            val appSwitchContext = optJSONObject(PayPalRequest.APP_SWITCH_CONTEXT_KEY)
-                ?: JSONObject().also { put(PayPalRequest.APP_SWITCH_CONTEXT_KEY, it) }
-            appSwitchContext.put(PayPalRequest.DEVICE_INFO_KEY, JSONObject().apply {
-                put(PayPalRequest.DEVICE_MODEL_KEY, Build.MODEL)
-                put(PayPalRequest.MEMORY_AVAILABLE_MB_KEY, (memInfo.availMem / BYTES_PER_MB).toInt())
-                put(PayPalRequest.MEMORY_TOTAL_MB_KEY, (memInfo.totalMem / BYTES_PER_MB).toInt())
-            })
-        }.toString()
+        return JSONObject(requestBody)
+            .apply {
+                val appSwitchContext =
+                    optJSONObject(PayPalRequest.APP_SWITCH_CONTEXT_KEY)
+                        ?: JSONObject().also { put(PayPalRequest.APP_SWITCH_CONTEXT_KEY, it) }
+                appSwitchContext.put(
+                    PayPalRequest.DEVICE_INFO_KEY,
+                    JSONObject().apply {
+                        put(PayPalRequest.DEVICE_MODEL_KEY, Build.MODEL)
+                        put(PayPalRequest.MEMORY_AVAILABLE_MB_KEY, (memInfo.availMem / BYTES_PER_MB).toInt())
+                        put(PayPalRequest.MEMORY_TOTAL_MB_KEY, (memInfo.totalMem / BYTES_PER_MB).toInt())
+                    },
+                )
+            }.toString()
     }
 
-    private fun extractContextId(redirectUri: Uri): String? {
-        return redirectUri.getQueryParameter("ba_token")
+    private fun extractContextId(redirectUri: Uri): String? =
+        redirectUri.getQueryParameter("ba_token")
             ?: redirectUri.getQueryParameter("token")
-    }
 
     private fun PayPalRequest.isBillingAgreement(): Boolean = this is PayPalVaultRequest
 

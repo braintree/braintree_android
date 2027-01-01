@@ -6,5 +6,5 @@ package com.braintreepayments.api.paypal
 enum class PayPalPricingModel {
     FIXED,
     VARIABLE,
-    AUTO_RELOAD
+    AUTO_RELOAD,
 }

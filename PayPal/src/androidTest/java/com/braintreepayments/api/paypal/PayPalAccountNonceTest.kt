@@ -15,7 +15,6 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4ClassRunner::class)
 class PayPalAccountNonceTest {
-
     @Test
     fun fromJSON_withFullResponse_parsesAllFields() {
         val json = JSONObject(Fixtures.PAYMENT_METHODS_PAYPAL_ACCOUNT_RESPONSE)
@@ -55,9 +54,10 @@ class PayPalAccountNonceTest {
 
     @Test
     fun fromJSON_withCreditFinancingWithoutFullData_parsesTerm() {
-        val json = JSONObject(
-            Fixtures.PAYMENT_METHODS_PAYPAL_ACCOUNT_RESPONSE_WITHOUT_CREDIT_FINANCING_DATA
-        )
+        val json =
+            JSONObject(
+                Fixtures.PAYMENT_METHODS_PAYPAL_ACCOUNT_RESPONSE_WITHOUT_CREDIT_FINANCING_DATA,
+            )
 
         val nonce = PayPalAccountNonce.fromJSON(json)
 
@@ -101,7 +101,7 @@ class PayPalAccountNonceTest {
         assertEquals(original.creditFinancing?.term, restored.creditFinancing?.term)
         assertEquals(
             original.creditFinancing?.isCardAmountImmutable,
-            restored.creditFinancing?.isCardAmountImmutable
+            restored.creditFinancing?.isCardAmountImmutable,
         )
     }
 }

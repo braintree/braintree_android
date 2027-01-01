@@ -31,21 +31,20 @@ internal data class PayPalAccount(
     val paymentType: String?,
     override var sessionId: String? = null,
     override var source: String? = DEFAULT_SOURCE,
-    override var integration: IntegrationType? = IntegrationType.CUSTOM
+    override var integration: IntegrationType? = IntegrationType.CUSTOM,
 ) : PaymentMethod {
-
-    private fun buildMetadataJSON(): JSONObject {
-        return MetadataBuilder()
+    private fun buildMetadataJSON(): JSONObject =
+        MetadataBuilder()
             .sessionId(sessionId)
             .source(source)
             .integration(integration)
             .build()
-    }
 
     @Throws(JSONException::class)
     override fun buildJSON(): JSONObject {
-        val json = JSONObject()
-            .put(MetadataBuilder.META_KEY, buildMetadataJSON())
+        val json =
+            JSONObject()
+                .put(MetadataBuilder.META_KEY, buildMetadataJSON())
 
         val paymentMethodNonceJson = JSONObject()
         paymentMethodNonceJson.put(CORRELATION_ID_KEY, clientMetadataId)

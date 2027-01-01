@@ -99,14 +99,12 @@ abstract class PayPalRequest internal constructor(
     open var userPhoneNumber: PayPalPhoneNumber? = null,
     open var recurringBillingDetails: PayPalRecurringBillingDetails? = null,
     open var recurringBillingPlanType: PayPalRecurringBillingPlanType? = null,
-
     @property:ExperimentalBetaApi
     open var shopperSessionId: String? = null,
     open var lineItems: List<PayPalLineItem> = emptyList(),
     open var userAction: PayPalPaymentUserAction = PayPalPaymentUserAction.USER_ACTION_DEFAULT,
-    open var shouldOfferCredit: Boolean = false
+    open var shouldOfferCredit: Boolean = false,
 ) : Parcelable {
-
     @Throws(JSONException::class)
     @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
     abstract fun createRequestBody(
@@ -114,7 +112,7 @@ abstract class PayPalRequest internal constructor(
         authorization: Authorization?,
         successUrl: String?,
         cancelUrl: String?,
-        appLink: String?
+        appLink: String?,
     ): String?
 
     companion object {

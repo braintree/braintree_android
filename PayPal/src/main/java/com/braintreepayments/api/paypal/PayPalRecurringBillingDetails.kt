@@ -30,49 +30,51 @@ import org.json.JSONObject
  */
 
 @Parcelize
-data class PayPalRecurringBillingDetails @JvmOverloads constructor(
-    val billingCycles: List<PayPalBillingCycle>,
-    val totalAmount: String,
-    val currencyISOCode: String,
-    var productName: String? = null,
-    var oneTimeFeeAmount: String? = null,
-    var productDescription: String? = null,
-    var productAmount: String? = null,
-    var productQuantity: Int? = null,
-    var shippingAmount: String? = null,
-    var taxAmount: String? = null,
-) : Parcelable {
+data class PayPalRecurringBillingDetails
+    @JvmOverloads
+    constructor(
+        val billingCycles: List<PayPalBillingCycle>,
+        val totalAmount: String,
+        val currencyISOCode: String,
+        var productName: String? = null,
+        var oneTimeFeeAmount: String? = null,
+        var productDescription: String? = null,
+        var productAmount: String? = null,
+        var productQuantity: Int? = null,
+        var shippingAmount: String? = null,
+        var taxAmount: String? = null,
+    ) : Parcelable {
+        fun toJson(): JSONObject =
+            JSONObject().apply {
+                put(
+                    KEY_BILLING_CYCLES,
+                    JSONArray().apply {
+                        for (billingCycle in billingCycles) {
+                            put(billingCycle.toJson())
+                        }
+                    },
+                )
+                put(KEY_TOTAL_AMOUNT, totalAmount)
+                put(KEY_CURRENCY_ISO_CODE, currencyISOCode)
+                putOpt(KEY_PRODUCT_NAME, productName)
+                putOpt(KEY_ONE_TIME_FEE_AMOUNT, oneTimeFeeAmount)
+                putOpt(KEY_PRODUCT_DESCRIPTION, productDescription)
+                putOpt(KEY_PRODUCT_PRICE, productAmount)
+                putOpt(KEY_PRODUCT_QUANTITY, productQuantity)
+                putOpt(KEY_SHIPPING_AMOUNT, shippingAmount)
+                putOpt(KEY_TAX_AMOUNT, taxAmount)
+            }
 
-    fun toJson(): JSONObject {
-        return JSONObject().apply {
-            put(KEY_BILLING_CYCLES, JSONArray().apply {
-                for (billingCycle in billingCycles) {
-                    put(billingCycle.toJson())
-                }
-            })
-            put(KEY_TOTAL_AMOUNT, totalAmount)
-            put(KEY_CURRENCY_ISO_CODE, currencyISOCode)
-            putOpt(KEY_PRODUCT_NAME, productName)
-            putOpt(KEY_ONE_TIME_FEE_AMOUNT, oneTimeFeeAmount)
-            putOpt(KEY_PRODUCT_DESCRIPTION, productDescription)
-            putOpt(KEY_PRODUCT_PRICE, productAmount)
-            putOpt(KEY_PRODUCT_QUANTITY, productQuantity)
-            putOpt(KEY_SHIPPING_AMOUNT, shippingAmount)
-            putOpt(KEY_TAX_AMOUNT, taxAmount)
+        companion object {
+            private const val KEY_BILLING_CYCLES = "billing_cycles"
+            private const val KEY_CURRENCY_ISO_CODE = "currency_iso_code"
+            private const val KEY_PRODUCT_NAME = "name"
+            private const val KEY_ONE_TIME_FEE_AMOUNT = "one_time_fee_amount"
+            private const val KEY_PRODUCT_DESCRIPTION = "product_description"
+            private const val KEY_PRODUCT_PRICE = "product_price"
+            private const val KEY_PRODUCT_QUANTITY = "product_quantity"
+            private const val KEY_SHIPPING_AMOUNT = "shipping_amount"
+            private const val KEY_TAX_AMOUNT = "tax_amount"
+            private const val KEY_TOTAL_AMOUNT = "total_amount"
         }
     }
-
-    companion object {
-
-        private const val KEY_BILLING_CYCLES = "billing_cycles"
-        private const val KEY_CURRENCY_ISO_CODE = "currency_iso_code"
-        private const val KEY_PRODUCT_NAME = "name"
-        private const val KEY_ONE_TIME_FEE_AMOUNT = "one_time_fee_amount"
-        private const val KEY_PRODUCT_DESCRIPTION = "product_description"
-        private const val KEY_PRODUCT_PRICE = "product_price"
-        private const val KEY_PRODUCT_QUANTITY = "product_quantity"
-        private const val KEY_SHIPPING_AMOUNT = "shipping_amount"
-        private const val KEY_TAX_AMOUNT = "tax_amount"
-        private const val KEY_TOTAL_AMOUNT = "total_amount"
-    }
-}

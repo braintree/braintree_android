@@ -3,7 +3,9 @@ package com.braintreepayments.api.paypal
 /**
  * Funding sources available when creating a PayPal payment.
  */
-internal enum class PayPalFundingSource(val value: String) {
+internal enum class PayPalFundingSource(
+    val value: String,
+) {
     /**
      * Standard PayPal balance or linked bank account funding.
      */
@@ -24,8 +26,9 @@ internal enum class PayPalFundingSource(val value: String) {
 /**
  * Returns the [PayPalFundingSource] of a PayPalRequest based on its type and parameters
  */
-internal fun PayPalRequest.getFundingSource(): PayPalFundingSource = when {
-    this is PayPalCheckoutRequest && shouldOfferPayLater -> PayPalFundingSource.PAY_LATER
-    shouldOfferCredit -> PayPalFundingSource.CREDIT
-    else -> PayPalFundingSource.PAYPAL
-}
+internal fun PayPalRequest.getFundingSource(): PayPalFundingSource =
+    when {
+        this is PayPalCheckoutRequest && shouldOfferPayLater -> PayPalFundingSource.PAY_LATER
+        shouldOfferCredit -> PayPalFundingSource.CREDIT
+        else -> PayPalFundingSource.PAYPAL
+    }

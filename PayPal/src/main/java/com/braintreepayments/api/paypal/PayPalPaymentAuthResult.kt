@@ -6,19 +6,20 @@ import com.braintreepayments.api.BrowserSwitchFinalResult
  * Result of the PayPal web flow received from [PayPalLauncher.handleReturnToApp].
  */
 sealed class PayPalPaymentAuthResult {
-
     /**
      * A successful result that should be passed to [PayPalClient.tokenize] to complete the flow
      */
     class Success internal constructor(
-        internal val browserSwitchSuccess: BrowserSwitchFinalResult.Success
+        internal val browserSwitchSuccess: BrowserSwitchFinalResult.Success,
     ) : PayPalPaymentAuthResult()
 
     /**
      * The browser switch failed.
      * @property [error] Error detailing the reason for the browser switch failure.
      */
-    class Failure internal constructor(val error: Exception) : PayPalPaymentAuthResult()
+    class Failure internal constructor(
+        val error: Exception,
+    ) : PayPalPaymentAuthResult()
 
     /**
      * If no matching result can be found for the [PayPalPendingRequest.Started] passed to

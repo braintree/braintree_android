@@ -19,18 +19,16 @@ data class PayPalCreditFinancingAmount internal constructor(
     val currency: String?,
     val value: String?,
 ) : Parcelable {
-
     companion object {
         private const val CURRENCY_KEY = "currency"
         private const val VALUE_KEY = "value"
 
         @JvmStatic
         @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
-        fun fromJson(amount: JSONObject?): PayPalCreditFinancingAmount {
-            return PayPalCreditFinancingAmount(
+        fun fromJson(amount: JSONObject?): PayPalCreditFinancingAmount =
+            PayPalCreditFinancingAmount(
                 currency = Json.optString(amount, CURRENCY_KEY, null),
-                value = Json.optString(amount, VALUE_KEY, null)
+                value = Json.optString(amount, VALUE_KEY, null),
             )
-        }
     }
 }
